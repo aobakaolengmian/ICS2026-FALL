@@ -400,7 +400,7 @@ body.no-terms .term{border-bottom:none;cursor:inherit;background:none!important}
 </details>
 </aside>
 <main><div class="wrap">
-<section class="doc-pane active" id="pane-home" data-title="ICS 复习讲义"><header class="hero"><h1>ICS 复习讲义</h1><p>计算机系统导论（ICS，CS:APP 第 3 版）复习讲义：课程讲义、Lab 讲义与考试讲义。</p><p>每份讲义都有三种格式：在线阅读（本网页）、PDF（下载即用）、Word（方便自己修改）。先读<a href="#author-note"><strong>作者的话（必读！！）</strong></a>与<a href="#readme">讲义使用说明</a>。</p></header><section class="sim-banner"><div><h2>交互式网页版模拟器</h2><p>配套实验工具，单文件离线可用（已更新至第 20 讲）：支持 PIPE/SEQ 流水线、存储器山与缓存可视化、HCL、程序优化、数据编码、结构体对齐、栈帧、链接、进程图、信号位向量、文件表与缓冲、地址翻译，以及多级页表/PTE、内存映射与写时复制、Linux 区域与缺页。</p></div><a class="sim-btn" href="simulator.html" target="_blank" rel="noopener">打开网页版模拟器 ↗</a></section><section class="cl-card"><div class="cl-card-head"><h2>最近更新</h2><a class="cl-more" href="#changelog">查看全部更新日志 →</a></div><p class="cl-card-title">2026-11-30｜新增与完善第 21 讲、补全第 20 讲研讨题及全站总结段落列表化修订</p><ul><li><strong>新增并完善第 21 讲《动态内存分配》</strong>：覆盖 <code>malloc</code>/<code>free</code> 与堆、吞吐率与峰值利用率、内/外部碎片、隐式/显式/分离空闲链表、边界标记与常数时间合并、伙伴系统、常见内存错误与 Valgrind/AddressSanitizer、标记-清除与保守垃圾收集，补全 21 幅新插图与《附录：课件代码逐段讲解》，附实测、研讨题、作业题与自测题；首页与《讲义使用说明》同步更新至第 1–21 讲。</li><li><strong>第 20 讲补全研讨题</strong>：《ICS20-虚拟内存系统-复习讲义》补齐小班研讨题解答，「参考答案专题」同步接入快捷跳转。</li><li><strong>全站长总结段落改写为列表</strong>：按修订规范排查全站讲义，将第 11–17、19–20 讲、Arch/Cache/Data/L0/Shell Lab 及第 9–17 讲冲刺讲义中共 51 处并列长总结与易错点段落改写为清晰的项目/编号列表（保留全部原文数据与推导）。</li><li><strong>术语与缩写专题扩充</strong>：补入第 21 讲 15 条核心词条（全站共 172 条），正文标注与全文搜索同步覆盖第 21 讲。</li><li><strong>第 1–21 讲开篇视觉知识地图与语句润色</strong>：仿第 21 讲大字极简三层结构，为第 1–21 讲全部 20 份课程讲义统一配备开篇「知识框架」图，并为第 21 讲补齐 C 代码块级/行内注释及概念示意图；同步排查并润色第 1–21 讲第一、二梯队语句可读性问题（共 59 处）。</li></ul></section><section class="group"><h2>课程讲义</h2><div class="cards"><div class="card"><a class="t" href="#ics01-02">课程概览与位字节整数</a><p class="k">第 1–2 讲</p><p class="d">课程概览；位、字节与整数（编码、扩展截断、加法乘法、移位）</p><p class="dl"><a href="#ics01-02">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS01-02-%E8%AF%BE%E7%A8%8B%E6%A6%82%E8%A7%88%E4%B8%8E%E4%BD%8D%E5%AD%97%E8%8A%82%E6%95%B4%E6%95%B0-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS01-02-%E8%AF%BE%E7%A8%8B%E6%A6%82%E8%A7%88%E4%B8%8E%E4%BD%8D%E5%AD%97%E8%8A%82%E6%95%B4%E6%95%B0-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics03">浮点数</a><p class="k">第 3 讲</p><p class="d">IEEE 754 编码、舍入、浮点运算的性质</p><p class="dl"><a href="#ics03">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS03-%E6%B5%AE%E7%82%B9%E6%95%B0-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS03-%E6%B5%AE%E7%82%B9%E6%95%B0-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics04">机器级编程基础</a><p class="k">第 4 讲</p><p class="d">x86-64 寄存器、寻址模式、mov/lea、算术逻辑指令</p><p class="dl"><a href="#ics04">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS04-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS04-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics05">机器级编程控制</a><p class="k">第 5 讲</p><p class="d">条件码、条件跳转与条件传送、循环、switch</p><p class="dl"><a href="#ics05">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS05-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E6%8E%A7%E5%88%B6-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS05-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E6%8E%A7%E5%88%B6-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics06">机器级编程过程</a><p class="k">第 6 讲</p><p class="d">栈与栈帧、参数传递、寄存器保存约定、递归</p><p class="dl"><a href="#ics06">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS06-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E8%BF%87%E7%A8%8B-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS06-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E8%BF%87%E7%A8%8B-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics07">机器级编程数据</a><p class="k">第 7 讲</p><p class="d">数组、多维数组、结构体与对齐、浮点指令</p><p class="dl"><a href="#ics07">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS07-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E6%95%B0%E6%8D%AE-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS07-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E6%95%B0%E6%8D%AE-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics08">机器级编程高级主题</a><p class="k">第 8 讲</p><p class="d">联合、字节序、内存布局、缓冲区溢出的原理与防御</p><p class="dl"><a href="#ics08">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS08-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS08-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics09">处理器体系结构ISA与逻辑设计</a><p class="k">第 9 讲</p><p class="d">Y86-64 指令集与编码、组合逻辑、HCL、存储部件</p><p class="dl"><a href="#ics09">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS09-%E5%A4%84%E7%90%86%E5%99%A8%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84ISA%E4%B8%8E%E9%80%BB%E8%BE%91%E8%AE%BE%E8%AE%A1-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS09-%E5%A4%84%E7%90%86%E5%99%A8%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84ISA%E4%B8%8E%E9%80%BB%E8%BE%91%E8%AE%BE%E8%AE%A1-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics10">处理器体系结构顺序实现SEQ</a><p class="k">第 10 讲</p><p class="d">SEQ 的六个阶段、各阶段逻辑与 HCL、时序</p><p class="dl"><a href="#ics10">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS10-%E5%A4%84%E7%90%86%E5%99%A8%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84%E9%A1%BA%E5%BA%8F%E5%AE%9E%E7%8E%B0SEQ-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS10-%E5%A4%84%E7%90%86%E5%99%A8%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84%E9%A1%BA%E5%BA%8F%E5%AE%9E%E7%8E%B0SEQ-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics11">处理器体系结构流水线PIPE</a><p class="k">第 11 讲</p><p class="d">流水线原理、PIPE 的结构、数据与控制冒险（转发、暂停、预测）、现代 CPU 对比</p><p class="dl"><a href="#ics11">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS11-%E5%A4%84%E7%90%86%E5%99%A8%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84%E6%B5%81%E6%B0%B4%E7%BA%BFPIPE-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS11-%E5%A4%84%E7%90%86%E5%99%A8%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84%E6%B5%81%E6%B0%B4%E7%BA%BFPIPE-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics12">存储器层次结构</a><p class="k">第 12 讲</p><p class="d">SRAM 与 DRAM、磁盘与 SSD 的结构和访问时间、局部性、存储器层次结构与三类缓存不命中</p><p class="dl"><a href="#ics12">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS12-%E5%AD%98%E5%82%A8%E5%99%A8%E5%B1%82%E6%AC%A1%E7%BB%93%E6%9E%84-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS12-%E5%AD%98%E5%82%A8%E5%99%A8%E5%B1%82%E6%AC%A1%E7%BB%93%E6%9E%84-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics13">高速缓存存储器</a><p class="k">第 13 讲</p><p class="d">缓存的组织（S, E, B）与地址划分、直接映射与组相联、写策略、存储器山、矩阵乘法的循环次序与分块、算不命中率的方法</p><p class="dl"><a href="#ics13">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS13-%E9%AB%98%E9%80%9F%E7%BC%93%E5%AD%98%E5%AD%98%E5%82%A8%E5%99%A8-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS13-%E9%AB%98%E9%80%9F%E7%BC%93%E5%AD%98%E5%AD%98%E5%82%A8%E5%99%A8-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics14">程序优化</a><p class="k">第 14 讲</p><p class="d">代码移动、强度削减、公共子表达式；过程调用与内存别名；CPE、现代乱序处理器、延迟界限与吞吐量界限、循环展开与多个累积变量、SIMD、分支预测与条件传送；专题：在 Y86-64 PIPE 上从源程序、汇编到 HCL 优化一个函数</p><p class="dl"><a href="#ics14">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS14-%E7%A8%8B%E5%BA%8F%E4%BC%98%E5%8C%96-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS14-%E7%A8%8B%E5%BA%8F%E4%BC%98%E5%8C%96-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics15">链接</a><p class="k">第 15 讲</p><p class="d">编译驱动程序、ELF 目标文件、符号解析（强弱符号）、重定位（PC 相对与绝对引用的完整算例）、加载；静态库与命令行顺序；共享库、位置无关代码、GOT 与 PLT、dlopen；库打桩的三种方式</p><p class="dl"><a href="#ics15">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS15-%E9%93%BE%E6%8E%A5-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS15-%E9%93%BE%E6%8E%A5-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics16">异常控制流异常与进程</a><p class="k">第 16 讲</p><p class="d">异常与异常表、四类异常、系统调用（x86-64 调用约定与 strace 实测）、缺页；进程的两个抽象、并发、用户模式与内核模式、上下文切换；错误处理与包装函数、fork 与进程图（全部可行输出的枚举与实测）、僵死与回收、wait 与 waitpid、execve 与启动时的栈；专题：数 fork</p><p class="dl"><a href="#ics16">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS16-%E5%BC%82%E5%B8%B8%E6%8E%A7%E5%88%B6%E6%B5%81%E5%BC%82%E5%B8%B8%E4%B8%8E%E8%BF%9B%E7%A8%8B-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS16-%E5%BC%82%E5%B8%B8%E6%8E%A7%E5%88%B6%E6%B5%81%E5%BC%82%E5%B8%B8%E4%B8%8E%E8%BF%9B%E7%A8%8B-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics17">异常控制流信号与非本地跳转</a><p class="k">第 17 讲</p><p class="d">shell 与前台、后台作业；信号的待处理位与阻塞位、发送（进程组、kill、键盘）与接收（pnb、默认行为）；处理程序、嵌套与隐式阻塞、sigprocmask；安全的处理程序（G0–G5，均有实测）；信号不排队、addjob 与 deletejob 的竞争、sigsuspend；setjmp 与 longjmp；专题：带信号的程序的输出</p><p class="dl"><a href="#ics17">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS17-%E5%BC%82%E5%B8%B8%E6%8E%A7%E5%88%B6%E6%B5%81%E4%BF%A1%E5%8F%B7%E4%B8%8E%E9%9D%9E%E6%9C%AC%E5%9C%B0%E8%B7%B3%E8%BD%AC-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS17-%E5%BC%82%E5%B8%B8%E6%8E%A7%E5%88%B6%E6%B5%81%E4%BF%A1%E5%8F%B7%E4%B8%8E%E9%9D%9E%E6%9C%AC%E5%9C%B0%E8%B7%B3%E8%BD%AC-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics18">系统级IO</a><p class="k">第 18 讲</p><p class="d">Unix I/O 与“一切皆文件”；open、read、write 与不足值（strace 实测）；stat 与元数据；描述符表、打开文件表、v-node 表；fork 与 dup2 后的共享；I/O 重定向；标准 I/O 的三种缓冲；RIO 包；三套 I/O 的选择；拓展：Shell Lab 中的 I/O 重定向</p><p class="dl"><a href="#ics18">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS18-%E7%B3%BB%E7%BB%9F%E7%BA%A7IO-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS18-%E7%B3%BB%E7%BB%9F%E7%BA%A7IO-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics19">虚拟内存概念</a><p class="k">第 19 讲</p><p class="d">虚拟寻址与地址空间；虚拟内存作为缓存（页、页表、页命中与缺页、按需调页、工作集与抖动）、内存管理与内存保护的工具；地址翻译；TLB（含覆盖范围实测）；多级页表；专题：手算地址翻译（教材小内存系统）</p><p class="dl"><a href="#ics19">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS19-%E8%99%9A%E6%8B%9F%E5%86%85%E5%AD%98%E6%A6%82%E5%BF%B5-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS19-%E8%99%9A%E6%8B%9F%E5%86%85%E5%AD%98%E6%A6%82%E5%BF%B5-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics20">虚拟内存系统</a><p class="k">第 20 讲</p><p class="d">页表项与 TLB；多级页表与页表的实际大小（VmPTE 实测）；上下文切换与 TLB；小内存系统的三个例子与一道反向翻译的考题；Core i7 的内存系统、页表项格式与四级页表；虚拟索引、物理标记；Linux 的区域与缺页处理；内存映射、共享对象与写时复制（零页、fork、私有与共享映射实测）；再看 fork 与 execve；mmap</p><p class="dl"><a href="#ics20">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS20-%E8%99%9A%E6%8B%9F%E5%86%85%E5%AD%98%E7%B3%BB%E7%BB%9F-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS20-%E8%99%9A%E6%8B%9F%E5%86%85%E5%AD%98%E7%B3%BB%E7%BB%9F-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics21">动态内存分配</a><p class="k">第 21 讲</p><p class="d">malloc 与堆（glibc 的对齐、头部、最小块实测）；吞吐率、峰值利用率与内部、外部碎片；隐式空闲链表；首次、下一次、最佳适配与分割；边界标记与常数时间合并；已分配块不要脚部；显式空闲链表（LIFO 与按地址）；分离的空闲链表与伙伴系统（各方案开销与搜索量实测）；常见内存错误与 gdb、valgrind、AddressSanitizer；标记-清除与保守的垃圾收集</p><p class="dl"><a href="#ics21">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS21-%E5%8A%A8%E6%80%81%E5%86%85%E5%AD%98%E5%88%86%E9%85%8D-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS21-%E5%8A%A8%E6%80%81%E5%86%85%E5%AD%98%E5%88%86%E9%85%8D-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div></div></section><section class="group"><h2>Lab 讲义</h2><div class="cards"><div class="card"><a class="t" href="#lab-archlab">ArchLab</a><p class="k">Lab 专题</p><p class="d">Arch Lab：Y86-64 汇编与编码，从 gcc 的 x86-64 输出逐行翻译再化简；由 irmovq、OPq 推出 iopq，七个填空架构逐空分析（配流水线时间线，含模板笔误）；ncopy 从第 11 讲的办法到循环展开、余数阶梯，再用关键路径分析降低 ac（成功与失败的尝试均有实测）；Lab 测验单选例题与自测；第 0 部分：上手、测评与 Part/Phase 起步路线</p><p class="dl"><a href="#lab-archlab">在线阅读</a><a href="pdf/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-ArchLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-ArchLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#lab-attacklab">AttackLab</a><p class="k">Lab 专题</p><p class="d">Attack Lab：Gets 漏洞与栈帧账本，hex2raw 与 gdb，Phase 1–6 的 Payload 推导，NX/ASLR/Canary 与 ROP，Lab 测验单选例题与自测；第 0 部分：上手、测评与 Part/Phase 起步路线</p><p class="dl"><a href="#lab-attacklab">在线阅读</a><a href="pdf/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-AttackLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-AttackLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#lab-bomblab">BombLab</a><p class="k">Lab 专题</p><p class="d">Bomb Lab：炸弹结构与评分，objdump 与 gdb，方法工具箱（调用约定、循环、switch、递归、链表、二叉树），phase 1–6 与隐藏关逐关详解，常见变体、Lab 测验单选例题与自测；第 0 部分：上手、测评与 Part/Phase 起步路线</p><p class="dl"><a href="#lab-bomblab">在线阅读</a><a href="pdf/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-BombLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-BombLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#lab-cachelab">CacheLab</a><p class="k">Lab 专题</p><p class="d">Cache Lab：评分与工具，缓存模拟器（地址划分、LRU、读 trace、完整代码），转置的分析方法（组号、下界、用 trace 定位），32×32、64×64、60×68 的逐步改进，Lab 测验单选例题与自测；第 0 部分：上手、测评与 Part/Phase 起步路线；第 8 部分：60×68 的 1270 次与 1025 下界证明</p><p class="dl"><a href="#lab-cachelab">在线阅读</a><a href="pdf/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-CacheLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-CacheLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#lab-datalab">DataLab</a><p class="k">Lab 专题</p><p class="d">Data Lab：编码规则与 dlc 计数、方法工具箱、本学期 16 题逐题详解、历年题库拓展 16 题、Lab 测验单选例题与自测；第 0 部分：上手、测评与 Part/Phase 起步路线</p><p class="dl"><a href="#lab-datalab">在线阅读</a><a href="pdf/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-DataLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-DataLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#lab-l0">L0 · Linux环境与工具</a><p class="k">Lab 专题</p><p class="d">L0：做各个 Lab 都要用到的 Linux 命令行与工具——文件与目录（ls、cd、rm、mkdir）、权限与 chmod、grep 与重定向、ssh 密钥登录与 scp、tar、gcc 的常用选项与 make（默认目标、模式规则、.PHONY）、汇编与反汇编、objdump、nm、strings、ldd；所有命令在 Linux 容器中实测；Lab 测验单选例题与自测</p><p class="dl"><a href="#lab-l0">在线阅读</a><a href="pdf/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-L0-Linux%E7%8E%AF%E5%A2%83%E4%B8%8E%E5%B7%A5%E5%85%B7-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-L0-Linux%E7%8E%AF%E5%A2%83%E4%B8%8E%E5%B7%A5%E5%85%B7-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#lab-shelllab">ShellLab</a><p class="k">Lab 专题</p><p class="d">Shell Lab：tsh.c 已给部分的全部定义与辅助函数（逐块讲解并实测），eval 与处理程序要用的系统调用（用 strace 观察 tshref），按动手顺序写出完整的 tsh——内置命令、运行外部程序与重定向、信号处理程序、竞争与阻塞，每一步先给最先想到的写法、用 trace 或实验找出问题再改正（错误写法均实测），参考解答 sdriver 满分；检查返回值、风格与调试方法；Lab 测验单选例题与自测；第 0 部分：上手、测评与 trace 分组的起步路线</p><p class="dl"><a href="#lab-shelllab">在线阅读</a><a href="pdf/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-ShellLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-ShellLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div></div></section><section class="group"><h2>考试讲义</h2><div class="cards"><div class="card"><a class="t" href="#test2026-1">2026 年第 1 次阶段测验 · 试题解析</a><p class="k">第 2–8 讲</p><p class="d">2026 年第 1 次阶段测验逐题解析</p><p class="dl"><a href="#test2026-1">在线阅读</a><a href="pdf/%E8%80%83%E8%AF%95%E8%AE%B2%E4%B9%89/ICS2026%E7%AC%AC1%E6%AC%A1%E9%98%B6%E6%AE%B5%E6%B5%8B%E9%AA%8C-%E8%AF%95%E9%A2%98%E8%A7%A3%E6%9E%90.pdf">PDF</a><a href="word/%E8%80%83%E8%AF%95%E8%AE%B2%E4%B9%89/ICS2026%E7%AC%AC1%E6%AC%A1%E9%98%B6%E6%AE%B5%E6%B5%8B%E9%AA%8C-%E8%AF%95%E9%A2%98%E8%A7%A3%E6%9E%90.docx" download>Word</a></p></div><div class="card"><a class="t" href="#test2026-2">2026 年第 2 次阶段测验 · 试题解析</a><p class="k">第 9–17 讲</p><p class="d">2026 年第 2 次阶段测验逐题解析（官方答案均已用模拟器和实测核对）、易错点表与期末复习建议</p><p class="dl"><a href="#test2026-2">在线阅读</a><a href="pdf/%E8%80%83%E8%AF%95%E8%AE%B2%E4%B9%89/ICS2026%E7%AC%AC2%E6%AC%A1%E9%98%B6%E6%AE%B5%E6%B5%8B%E9%AA%8C-%E8%AF%95%E9%A2%98%E8%A7%A3%E6%9E%90.pdf">PDF</a><a href="word/%E8%80%83%E8%AF%95%E8%AE%B2%E4%B9%89/ICS2026%E7%AC%AC2%E6%AC%A1%E9%98%B6%E6%AE%B5%E6%B5%8B%E9%AA%8C-%E8%AF%95%E9%A2%98%E8%A7%A3%E6%9E%90.docx" download>Word</a></p></div><div class="card"><a class="t" href="#sprint-2-8">阶段测验冲刺复习讲义 · 第2-8讲</a><p class="k">第 2–8 讲</p><p class="d">第 1 次阶段测验的考点、题型、解题模板与陷阱</p><p class="dl"><a href="#sprint-2-8">在线阅读</a><a href="pdf/%E8%80%83%E8%AF%95%E8%AE%B2%E4%B9%89/ICS%E9%98%B6%E6%AE%B5%E6%B5%8B%E9%AA%8C%E5%86%B2%E5%88%BA%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89-%E7%AC%AC2-8%E8%AE%B2.pdf">PDF</a><a href="word/%E8%80%83%E8%AF%95%E8%AE%B2%E4%B9%89/ICS%E9%98%B6%E6%AE%B5%E6%B5%8B%E9%AA%8C%E5%86%B2%E5%88%BA%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89-%E7%AC%AC2-8%E8%AE%B2.docx" download>Word</a></p></div><div class="card"><a class="t" href="#sprint-9-17">阶段测验冲刺复习讲义 · 第9-17讲</a><p class="k">第 9–17 讲</p><p class="d">第 9–17 讲的考情分析（2025 年第 2 次测验结构、今年范围的判断）、必背公式与规则、分讲题型与例题、2025 年试卷逐题解析（三处官方答案与课件定义不一致之处）、往年期中期末代表题、陷阱清单与考前检查；第 17 讲暂据 2025 版课件</p><p class="dl"><a href="#sprint-9-17">在线阅读</a><a href="pdf/%E8%80%83%E8%AF%95%E8%AE%B2%E4%B9%89/ICS%E9%98%B6%E6%AE%B5%E6%B5%8B%E9%AA%8C%E5%86%B2%E5%88%BA%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89-%E7%AC%AC9-17%E8%AE%B2.pdf">PDF</a><a href="word/%E8%80%83%E8%AF%95%E8%AE%B2%E4%B9%89/ICS%E9%98%B6%E6%AE%B5%E6%B5%8B%E9%AA%8C%E5%86%B2%E5%88%BA%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89-%E7%AC%AC9-17%E8%AE%B2.docx" download>Word</a></p></div></div></section></section><section class="doc-pane" id="pane-readme" data-title="讲义使用说明 · ICS 复习讲义"><header class="cover"><h1 class="title">讲义使用说明</h1></header><h3 id="readme-s1">1　这套讲义是什么<a class="anchor" href="#readme-s1">#</a></h3>
+<section class="doc-pane active" id="pane-home" data-title="ICS 复习讲义"><header class="hero"><h1>ICS 复习讲义</h1><p>计算机系统导论（ICS，CS:APP 第 3 版）复习讲义：课程讲义、Lab 讲义与考试讲义。</p><p>每份讲义都有三种格式：在线阅读（本网页）、PDF（下载即用）、Word（方便自己修改）。先读<a href="#author-note"><strong>作者的话（必读！！）</strong></a>与<a href="#readme">讲义使用说明</a>。</p></header><section class="sim-banner"><div><h2>交互式网页版模拟器</h2><p>配套实验工具，单文件离线可用（已更新至第 20 讲）：支持 PIPE/SEQ 流水线、存储器山与缓存可视化、HCL、程序优化、数据编码、结构体对齐、栈帧、链接、进程图、信号位向量、文件表与缓冲、地址翻译，以及多级页表/PTE、内存映射与写时复制、Linux 区域与缺页。</p></div><a class="sim-btn" href="simulator.html" target="_blank" rel="noopener">打开网页版模拟器 ↗</a></section><section class="cl-card"><div class="cl-card-head"><h2>最近更新</h2><a class="cl-more" href="#changelog">查看全部更新日志 →</a></div><p class="cl-card-title">2026-11-30｜新增与完善第 21 讲、补全第 20 讲研讨题及全站总结段落列表化修订</p><ul><li><strong>新增并完善第 21 讲《动态内存分配》</strong>：覆盖 <code>malloc</code>/<code>free</code> 与堆、吞吐率与峰值利用率、内/外部碎片、隐式/显式/分离空闲链表、边界标记与常数时间合并、伙伴系统、常见内存错误与 Valgrind/AddressSanitizer、标记-清除与保守垃圾收集，补全 21 幅新插图与《附录：课件代码逐段讲解》，附实测、研讨题、作业题与自测题；首页与《讲义使用说明》同步更新至第 1–21 讲。</li><li><strong>第 20 讲补全研讨题</strong>：《ICS20-虚拟内存系统-复习讲义》补齐小班研讨题解答，「参考答案专题」同步接入快捷跳转。</li><li><strong>全站长总结段落改写为列表</strong>：按修订规范排查全站讲义，将第 11–17、19–20 讲、Arch/Cache/Data/L0/Shell Lab 及第 9–17 讲冲刺讲义中共 51 处并列长总结与易错点段落改写为清晰的项目/编号列表（保留全部原文数据与推导）。</li><li><strong>术语与缩写专题扩充</strong>：补入第 21 讲 15 条核心词条（全站共 172 条），正文标注与全文搜索同步覆盖第 21 讲。</li><li><strong>第 1–21 讲开篇视觉知识地图与语句润色</strong>：仿第 21 讲大字极简三层结构，为第 1–21 讲全部 20 份课程讲义统一配备开篇「知识框架」图，并为第 13–21 讲核心 C 源码补齐块级分段与行内关键注释，并为第 21 讲新增概念示意图；同步排查并润色第 1–21 讲第一、二梯队语句可读性问题（共 59 处）。</li></ul></section><section class="group"><h2>课程讲义</h2><div class="cards"><div class="card"><a class="t" href="#ics01-02">课程概览与位字节整数</a><p class="k">第 1–2 讲</p><p class="d">课程概览；位、字节与整数（编码、扩展截断、加法乘法、移位）</p><p class="dl"><a href="#ics01-02">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS01-02-%E8%AF%BE%E7%A8%8B%E6%A6%82%E8%A7%88%E4%B8%8E%E4%BD%8D%E5%AD%97%E8%8A%82%E6%95%B4%E6%95%B0-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS01-02-%E8%AF%BE%E7%A8%8B%E6%A6%82%E8%A7%88%E4%B8%8E%E4%BD%8D%E5%AD%97%E8%8A%82%E6%95%B4%E6%95%B0-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics03">浮点数</a><p class="k">第 3 讲</p><p class="d">IEEE 754 编码、舍入、浮点运算的性质</p><p class="dl"><a href="#ics03">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS03-%E6%B5%AE%E7%82%B9%E6%95%B0-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS03-%E6%B5%AE%E7%82%B9%E6%95%B0-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics04">机器级编程基础</a><p class="k">第 4 讲</p><p class="d">x86-64 寄存器、寻址模式、mov/lea、算术逻辑指令</p><p class="dl"><a href="#ics04">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS04-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS04-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics05">机器级编程控制</a><p class="k">第 5 讲</p><p class="d">条件码、条件跳转与条件传送、循环、switch</p><p class="dl"><a href="#ics05">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS05-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E6%8E%A7%E5%88%B6-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS05-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E6%8E%A7%E5%88%B6-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics06">机器级编程过程</a><p class="k">第 6 讲</p><p class="d">栈与栈帧、参数传递、寄存器保存约定、递归</p><p class="dl"><a href="#ics06">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS06-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E8%BF%87%E7%A8%8B-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS06-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E8%BF%87%E7%A8%8B-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics07">机器级编程数据</a><p class="k">第 7 讲</p><p class="d">数组、多维数组、结构体与对齐、浮点指令</p><p class="dl"><a href="#ics07">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS07-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E6%95%B0%E6%8D%AE-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS07-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E6%95%B0%E6%8D%AE-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics08">机器级编程高级主题</a><p class="k">第 8 讲</p><p class="d">联合、字节序、内存布局、缓冲区溢出的原理与防御</p><p class="dl"><a href="#ics08">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS08-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS08-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics09">处理器体系结构ISA与逻辑设计</a><p class="k">第 9 讲</p><p class="d">Y86-64 指令集与编码、组合逻辑、HCL、存储部件</p><p class="dl"><a href="#ics09">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS09-%E5%A4%84%E7%90%86%E5%99%A8%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84ISA%E4%B8%8E%E9%80%BB%E8%BE%91%E8%AE%BE%E8%AE%A1-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS09-%E5%A4%84%E7%90%86%E5%99%A8%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84ISA%E4%B8%8E%E9%80%BB%E8%BE%91%E8%AE%BE%E8%AE%A1-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics10">处理器体系结构顺序实现SEQ</a><p class="k">第 10 讲</p><p class="d">SEQ 的六个阶段、各阶段逻辑与 HCL、时序</p><p class="dl"><a href="#ics10">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS10-%E5%A4%84%E7%90%86%E5%99%A8%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84%E9%A1%BA%E5%BA%8F%E5%AE%9E%E7%8E%B0SEQ-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS10-%E5%A4%84%E7%90%86%E5%99%A8%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84%E9%A1%BA%E5%BA%8F%E5%AE%9E%E7%8E%B0SEQ-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics11">处理器体系结构流水线PIPE</a><p class="k">第 11 讲</p><p class="d">流水线原理、PIPE 的结构、数据与控制冒险（转发、暂停、预测）、现代 CPU 对比</p><p class="dl"><a href="#ics11">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS11-%E5%A4%84%E7%90%86%E5%99%A8%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84%E6%B5%81%E6%B0%B4%E7%BA%BFPIPE-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS11-%E5%A4%84%E7%90%86%E5%99%A8%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84%E6%B5%81%E6%B0%B4%E7%BA%BFPIPE-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics12">存储器层次结构</a><p class="k">第 12 讲</p><p class="d">SRAM 与 DRAM、磁盘与 SSD 的结构和访问时间、局部性、存储器层次结构与三类缓存不命中</p><p class="dl"><a href="#ics12">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS12-%E5%AD%98%E5%82%A8%E5%99%A8%E5%B1%82%E6%AC%A1%E7%BB%93%E6%9E%84-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS12-%E5%AD%98%E5%82%A8%E5%99%A8%E5%B1%82%E6%AC%A1%E7%BB%93%E6%9E%84-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics13">高速缓存存储器</a><p class="k">第 13 讲</p><p class="d">缓存的组织（S, E, B）与地址划分、直接映射与组相联、写策略、存储器山、矩阵乘法的循环次序与分块、算不命中率的方法</p><p class="dl"><a href="#ics13">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS13-%E9%AB%98%E9%80%9F%E7%BC%93%E5%AD%98%E5%AD%98%E5%82%A8%E5%99%A8-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS13-%E9%AB%98%E9%80%9F%E7%BC%93%E5%AD%98%E5%AD%98%E5%82%A8%E5%99%A8-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics14">程序优化</a><p class="k">第 14 讲</p><p class="d">代码移动、强度削减、公共子表达式；过程调用与内存别名；CPE、现代乱序处理器、延迟界限与吞吐量界限、循环展开与多个累积变量、SIMD、分支预测与条件传送；专题：在 Y86-64 PIPE 上从源程序、汇编到 HCL 优化一个函数</p><p class="dl"><a href="#ics14">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS14-%E7%A8%8B%E5%BA%8F%E4%BC%98%E5%8C%96-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS14-%E7%A8%8B%E5%BA%8F%E4%BC%98%E5%8C%96-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics15">链接</a><p class="k">第 15 讲</p><p class="d">编译驱动程序、ELF 目标文件、符号解析（强弱符号）、重定位（PC 相对与绝对引用的完整算例）、加载；静态库与命令行顺序；共享库、位置无关代码、GOT 与 PLT、dlopen；库打桩的三种方式</p><p class="dl"><a href="#ics15">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS15-%E9%93%BE%E6%8E%A5-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS15-%E9%93%BE%E6%8E%A5-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics16">异常控制流异常与进程</a><p class="k">第 16 讲</p><p class="d">异常与异常表、四类异常、系统调用（x86-64 调用约定与 strace 实测）、缺页；进程的两个抽象、并发、用户模式与内核模式、上下文切换；错误处理与包装函数、fork 与进程图（全部可行输出的枚举与实测）、僵死与回收、wait 与 waitpid、execve 与启动时的栈；专题：数 fork</p><p class="dl"><a href="#ics16">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS16-%E5%BC%82%E5%B8%B8%E6%8E%A7%E5%88%B6%E6%B5%81%E5%BC%82%E5%B8%B8%E4%B8%8E%E8%BF%9B%E7%A8%8B-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS16-%E5%BC%82%E5%B8%B8%E6%8E%A7%E5%88%B6%E6%B5%81%E5%BC%82%E5%B8%B8%E4%B8%8E%E8%BF%9B%E7%A8%8B-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics17">异常控制流信号与非本地跳转</a><p class="k">第 17 讲</p><p class="d">shell 与前台、后台作业；信号的待处理位与阻塞位、发送（进程组、kill、键盘）与接收（pnb、默认行为）；处理程序、嵌套与隐式阻塞、sigprocmask；安全的处理程序（G0–G5，均有实测）；信号不排队、addjob 与 deletejob 的竞争、sigsuspend；setjmp 与 longjmp；专题：带信号的程序的输出</p><p class="dl"><a href="#ics17">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS17-%E5%BC%82%E5%B8%B8%E6%8E%A7%E5%88%B6%E6%B5%81%E4%BF%A1%E5%8F%B7%E4%B8%8E%E9%9D%9E%E6%9C%AC%E5%9C%B0%E8%B7%B3%E8%BD%AC-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS17-%E5%BC%82%E5%B8%B8%E6%8E%A7%E5%88%B6%E6%B5%81%E4%BF%A1%E5%8F%B7%E4%B8%8E%E9%9D%9E%E6%9C%AC%E5%9C%B0%E8%B7%B3%E8%BD%AC-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics18">系统级IO</a><p class="k">第 18 讲</p><p class="d">Unix I/O 与“一切皆文件”；open、read、write 与不足值（strace 实测）；stat 与元数据；描述符表、打开文件表、v-node 表；fork 与 dup2 后的共享；I/O 重定向；标准 I/O 的三种缓冲；RIO 包；三套 I/O 的选择；拓展：Shell Lab 中的 I/O 重定向</p><p class="dl"><a href="#ics18">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS18-%E7%B3%BB%E7%BB%9F%E7%BA%A7IO-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS18-%E7%B3%BB%E7%BB%9F%E7%BA%A7IO-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics19">虚拟内存概念</a><p class="k">第 19 讲</p><p class="d">虚拟寻址与地址空间；虚拟内存作为缓存（页、页表、页命中与缺页、按需调页、工作集与抖动）、内存管理与内存保护的工具；地址翻译；TLB（含覆盖范围实测）；多级页表；专题：手算地址翻译（教材小内存系统）</p><p class="dl"><a href="#ics19">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS19-%E8%99%9A%E6%8B%9F%E5%86%85%E5%AD%98%E6%A6%82%E5%BF%B5-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS19-%E8%99%9A%E6%8B%9F%E5%86%85%E5%AD%98%E6%A6%82%E5%BF%B5-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics20">虚拟内存系统</a><p class="k">第 20 讲</p><p class="d">页表项与 TLB；多级页表与页表的实际大小（VmPTE 实测）；上下文切换与 TLB；小内存系统的三个例子与一道反向翻译的考题；Core i7 的内存系统、页表项格式与四级页表；虚拟索引、物理标记；Linux 的区域与缺页处理；内存映射、共享对象与写时复制（零页、fork、私有与共享映射实测）；再看 fork 与 execve；mmap</p><p class="dl"><a href="#ics20">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS20-%E8%99%9A%E6%8B%9F%E5%86%85%E5%AD%98%E7%B3%BB%E7%BB%9F-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS20-%E8%99%9A%E6%8B%9F%E5%86%85%E5%AD%98%E7%B3%BB%E7%BB%9F-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics21">动态内存分配</a><p class="k">第 21 讲</p><p class="d">malloc 与堆（glibc 的对齐、头部、最小块实测）；吞吐率、峰值利用率与内部、外部碎片；隐式空闲链表；首次、下一次、最佳适配与分割；边界标记与常数时间合并；已分配块不要脚部；显式空闲链表（LIFO 与按地址）；分离的空闲链表与伙伴系统（各方案开销与搜索量实测）；常见内存错误与 gdb、valgrind、AddressSanitizer；标记-清除与保守的垃圾收集</p><p class="dl"><a href="#ics21">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS21-%E5%8A%A8%E6%80%81%E5%86%85%E5%AD%98%E5%88%86%E9%85%8D-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS21-%E5%8A%A8%E6%80%81%E5%86%85%E5%AD%98%E5%88%86%E9%85%8D-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div></div></section><section class="group"><h2>Lab 讲义</h2><div class="cards"><div class="card"><a class="t" href="#lab-archlab">ArchLab</a><p class="k">Lab 专题</p><p class="d">Arch Lab：Y86-64 汇编与编码，从 gcc 的 x86-64 输出逐行翻译再化简；由 irmovq、OPq 推出 iopq，七个填空架构逐空分析（配流水线时间线，含模板笔误）；ncopy 从第 11 讲的办法到循环展开、余数阶梯，再用关键路径分析降低 ac（成功与失败的尝试均有实测）；Lab 测验单选例题与自测；第 0 部分：上手、测评与 Part/Phase 起步路线</p><p class="dl"><a href="#lab-archlab">在线阅读</a><a href="pdf/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-ArchLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-ArchLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#lab-attacklab">AttackLab</a><p class="k">Lab 专题</p><p class="d">Attack Lab：Gets 漏洞与栈帧账本，hex2raw 与 gdb，Phase 1–6 的 Payload 推导，NX/ASLR/Canary 与 ROP，Lab 测验单选例题与自测；第 0 部分：上手、测评与 Part/Phase 起步路线</p><p class="dl"><a href="#lab-attacklab">在线阅读</a><a href="pdf/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-AttackLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-AttackLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#lab-bomblab">BombLab</a><p class="k">Lab 专题</p><p class="d">Bomb Lab：炸弹结构与评分，objdump 与 gdb，方法工具箱（调用约定、循环、switch、递归、链表、二叉树），phase 1–6 与隐藏关逐关详解，常见变体、Lab 测验单选例题与自测；第 0 部分：上手、测评与 Part/Phase 起步路线</p><p class="dl"><a href="#lab-bomblab">在线阅读</a><a href="pdf/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-BombLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-BombLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#lab-cachelab">CacheLab</a><p class="k">Lab 专题</p><p class="d">Cache Lab：评分与工具，缓存模拟器（地址划分、LRU、读 trace、完整代码），转置的分析方法（组号、下界、用 trace 定位），32×32、64×64、60×68 的逐步改进，Lab 测验单选例题与自测；第 0 部分：上手、测评与 Part/Phase 起步路线；第 8 部分：60×68 的 1270 次与 1025 下界证明</p><p class="dl"><a href="#lab-cachelab">在线阅读</a><a href="pdf/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-CacheLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-CacheLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#lab-datalab">DataLab</a><p class="k">Lab 专题</p><p class="d">Data Lab：编码规则与 dlc 计数、方法工具箱、本学期 16 题逐题详解、历年题库拓展 16 题、Lab 测验单选例题与自测；第 0 部分：上手、测评与 Part/Phase 起步路线</p><p class="dl"><a href="#lab-datalab">在线阅读</a><a href="pdf/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-DataLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-DataLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#lab-l0">L0 · Linux环境与工具</a><p class="k">Lab 专题</p><p class="d">L0：做各个 Lab 都要用到的 Linux 命令行与工具——文件与目录（ls、cd、rm、mkdir）、权限与 chmod、grep 与重定向、ssh 密钥登录与 scp、tar、gcc 的常用选项与 make（默认目标、模式规则、.PHONY）、汇编与反汇编、objdump、nm、strings、ldd；所有命令在 Linux 容器中实测；Lab 测验单选例题与自测</p><p class="dl"><a href="#lab-l0">在线阅读</a><a href="pdf/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-L0-Linux%E7%8E%AF%E5%A2%83%E4%B8%8E%E5%B7%A5%E5%85%B7-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-L0-Linux%E7%8E%AF%E5%A2%83%E4%B8%8E%E5%B7%A5%E5%85%B7-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#lab-shelllab">ShellLab</a><p class="k">Lab 专题</p><p class="d">Shell Lab：tsh.c 已给部分的全部定义与辅助函数（逐块讲解并实测），eval 与处理程序要用的系统调用（用 strace 观察 tshref），按动手顺序写出完整的 tsh——内置命令、运行外部程序与重定向、信号处理程序、竞争与阻塞，每一步先给最先想到的写法、用 trace 或实验找出问题再改正（错误写法均实测），参考解答 sdriver 满分；检查返回值、风格与调试方法；Lab 测验单选例题与自测；第 0 部分：上手、测评与 trace 分组的起步路线</p><p class="dl"><a href="#lab-shelllab">在线阅读</a><a href="pdf/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-ShellLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-ShellLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div></div></section><section class="group"><h2>考试讲义</h2><div class="cards"><div class="card"><a class="t" href="#test2026-1">2026 年第 1 次阶段测验 · 试题解析</a><p class="k">第 2–8 讲</p><p class="d">2026 年第 1 次阶段测验逐题解析</p><p class="dl"><a href="#test2026-1">在线阅读</a><a href="pdf/%E8%80%83%E8%AF%95%E8%AE%B2%E4%B9%89/ICS2026%E7%AC%AC1%E6%AC%A1%E9%98%B6%E6%AE%B5%E6%B5%8B%E9%AA%8C-%E8%AF%95%E9%A2%98%E8%A7%A3%E6%9E%90.pdf">PDF</a><a href="word/%E8%80%83%E8%AF%95%E8%AE%B2%E4%B9%89/ICS2026%E7%AC%AC1%E6%AC%A1%E9%98%B6%E6%AE%B5%E6%B5%8B%E9%AA%8C-%E8%AF%95%E9%A2%98%E8%A7%A3%E6%9E%90.docx" download>Word</a></p></div><div class="card"><a class="t" href="#test2026-2">2026 年第 2 次阶段测验 · 试题解析</a><p class="k">第 9–17 讲</p><p class="d">2026 年第 2 次阶段测验逐题解析（官方答案均已用模拟器和实测核对）、易错点表与期末复习建议</p><p class="dl"><a href="#test2026-2">在线阅读</a><a href="pdf/%E8%80%83%E8%AF%95%E8%AE%B2%E4%B9%89/ICS2026%E7%AC%AC2%E6%AC%A1%E9%98%B6%E6%AE%B5%E6%B5%8B%E9%AA%8C-%E8%AF%95%E9%A2%98%E8%A7%A3%E6%9E%90.pdf">PDF</a><a href="word/%E8%80%83%E8%AF%95%E8%AE%B2%E4%B9%89/ICS2026%E7%AC%AC2%E6%AC%A1%E9%98%B6%E6%AE%B5%E6%B5%8B%E9%AA%8C-%E8%AF%95%E9%A2%98%E8%A7%A3%E6%9E%90.docx" download>Word</a></p></div><div class="card"><a class="t" href="#sprint-2-8">阶段测验冲刺复习讲义 · 第2-8讲</a><p class="k">第 2–8 讲</p><p class="d">第 1 次阶段测验的考点、题型、解题模板与陷阱</p><p class="dl"><a href="#sprint-2-8">在线阅读</a><a href="pdf/%E8%80%83%E8%AF%95%E8%AE%B2%E4%B9%89/ICS%E9%98%B6%E6%AE%B5%E6%B5%8B%E9%AA%8C%E5%86%B2%E5%88%BA%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89-%E7%AC%AC2-8%E8%AE%B2.pdf">PDF</a><a href="word/%E8%80%83%E8%AF%95%E8%AE%B2%E4%B9%89/ICS%E9%98%B6%E6%AE%B5%E6%B5%8B%E9%AA%8C%E5%86%B2%E5%88%BA%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89-%E7%AC%AC2-8%E8%AE%B2.docx" download>Word</a></p></div><div class="card"><a class="t" href="#sprint-9-17">阶段测验冲刺复习讲义 · 第9-17讲</a><p class="k">第 9–17 讲</p><p class="d">第 9–17 讲的考情分析（2025 年第 2 次测验结构、今年范围的判断）、必背公式与规则、分讲题型与例题、2025 年试卷逐题解析（三处官方答案与课件定义不一致之处）、往年期中期末代表题、陷阱清单与考前检查；第 17 讲暂据 2025 版课件</p><p class="dl"><a href="#sprint-9-17">在线阅读</a><a href="pdf/%E8%80%83%E8%AF%95%E8%AE%B2%E4%B9%89/ICS%E9%98%B6%E6%AE%B5%E6%B5%8B%E9%AA%8C%E5%86%B2%E5%88%BA%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89-%E7%AC%AC9-17%E8%AE%B2.pdf">PDF</a><a href="word/%E8%80%83%E8%AF%95%E8%AE%B2%E4%B9%89/ICS%E9%98%B6%E6%AE%B5%E6%B5%8B%E9%AA%8C%E5%86%B2%E5%88%BA%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89-%E7%AC%AC9-17%E8%AE%B2.docx" download>Word</a></p></div></div></section></section><section class="doc-pane" id="pane-readme" data-title="讲义使用说明 · ICS 复习讲义"><header class="cover"><h1 class="title">讲义使用说明</h1></header><h3 id="readme-s1">1　这套讲义是什么<a class="anchor" href="#readme-s1">#</a></h3>
 <p>这是一套为北京大学《计算机系统导论》（ICS）自编的复习讲义，按课堂讲授的顺序，把每一讲课件的全部重要知识点整理成连贯的文字，并配上自绘的图、原生 Word 表格、完整的研讨题和作业题解答、复习速查与自测题。它的目标有两个：一是让没有课件在手的读者也能读懂每一个知识点，课件中的图、例子、数值和代码都在讲义里完整呈现，“课件 p.x”只作为出处标注；二是把课堂上一带而过的推导、前提和边界条件讲透，例如浮点舍入的每一位如何得到、某段汇编为什么这样分配寄存器、某个硬件信号为什么取这个值。</p>
 <p>讲义不是课程的官方材料，也不能代替听课和读教材。它由一名选课学生在复习过程中与 AI 助手合作编写，所有数值结论都用程序实际运行核对过（见第 6 节），但仍可能有疏漏。遇到与老师课堂讲法、教材或助教答复不一致的地方，请以后者为准，也欢迎把发现的问题反馈给分享者。</p>
 <p>除了下载本地文件，全套讲义也同步发布在课程网站 <a href="https://aobakaolengmian.github.io/ICS2026-FALL/"><span style="color:#2E75B6">https://aobakaolengmian.github.io/ICS2026-FALL/</span></a>，支持在线阅读（带多级目录折叠、全站小节搜索与自测答案隐藏）、按讲下载 PDF 与 Word，并内置了配套的交互式网页版模拟器。每次讲义定稿或修订后都会同步更新该网站，习惯在浏览器里直接查阅或用平板、手机看讲义的同学可以直接访问。</p>
@@ -5754,10 +5754,11 @@ void mmm(double *a, double *b, double *c, int n) {
 /* 分块矩阵乘法（课件 p.54）：假设 n 是 B 的倍数 */
 void mmm(double *a, double *b, double *c, int n) {
     int i, j, k, i1, j1, k1;
+    /* === [1] 外层三循环按 B x B 块步进 === */
     for (i = 0; i &lt; n; i += B)
         for (j = 0; j &lt; n; j += B)
             for (k = 0; k &lt; n; k += B)
-                /* B x B 小矩阵乘法 */
+                /* === [2] 块内做 B x B 小矩阵乘法，子块常驻 L1 缓存 === */
                 for (i1 = i; i1 &lt; i+B; i1++)
                     for (j1 = j; j1 &lt; j+B; j1++)
                         for (k1 = k; k1 &lt; k+B; k1++)
@@ -7646,11 +7647,13 @@ void *malloc(size_t size)
     void *(*mallocp)(size_t size);
     char *error;
 
+    /* === [1] 通过 RTLD_NEXT 找到 libc 中真正的 malloc === */
     mallocp = dlsym(RTLD_NEXT, "malloc");
     if ((error = dlerror()) != NULL) {
         fputs(error, stderr);
         exit(1);
     }
+    /* === [2] 调用真实 malloc，并用 busy 标志防止 printf 内部重入递归 === */
     char *ptr = mallocp(size);
     if (!busy) {               /* 只有最外层的调用才打印 */
         busy = 1;
@@ -8398,28 +8401,30 @@ int main(int argc, char **argv)
     char *end;
     pid_t pid;
 
+    /* === [1] 解析 -n 次数参数并做完整边界检查 === */
     while ((opt = getopt(argc, argv, "n:")) != -1) {
         if (opt != 'n')
             usage(argv[0]);
-        errno = 0;
+        errno = 0;                             /* 调用 strtol 前须先清零 errno */
         n = strtol(optarg, &amp;end, 10);
         if (end == optarg || *end != '\0' || errno == ERANGE || n &lt; 1 || n &gt; 1000) {
             fprintf(stderr, "%s: bad count '%s'\n", argv[0], optarg);
             usage(argv[0]);
         }
     }
-    if (optind &gt;= argc)                        /* no program given */
+    if (optind &gt;= argc)                        /* 缺少待执行的目标程序名 */
         usage(argv[0]);
 
+    /* === [2] 循环创建子进程执行目标程序，并逐次回收统计失败数 === */
     for (i = 0; i &lt; n; i++) {
         if ((pid = fork()) &lt; 0)
             unix_error("fork");
-        if (pid == 0) {                        /* child */
+        if (pid == 0) {                        /* 子进程：直接 execve 替换映像 */
             execve(argv[optind], &amp;argv[optind], environ);
             fprintf(stderr, "%s: %s\n", argv[optind], strerror(errno));
-            _exit(127);                        /* never fall back into the loop */
+            _exit(127);                        /* execve 失败必须立刻退出，防重入循环 */
         }
-        if (waitpid(pid, &amp;status, 0) &lt; 0)
+        if (waitpid(pid, &amp;status, 0) &lt; 0)      /* 父进程阻塞等待当前子进程结束 */
             unix_error("waitpid");
         if (WIFEXITED(status) &amp;&amp; WEXITSTATUS(status) == 0)
             continue;
@@ -8657,9 +8662,10 @@ int main(void)
     int status = 0;
     pid_t pid, r;    /* 先调用 wait 再读 status：写在同一个参数表里，求值顺序没有保证 */
 
-    setvbuf(stdout, NULL, _IOLBF, 0);   /* 行缓冲：未输出的内容不会在 fork 时被复制 */
+    setvbuf(stdout, NULL, _IOLBF, 0);   /* 行缓冲：避免缓冲在 fork 时被复制 */
     r = wait(&amp;status);  report("没有子进程时 wait：", r, status);
 
+    /* === [1] 正常终止：退出码仅保留低 8 位 (status &amp; 0xff) === */
     if ((pid = fork()) == 0) exit(7);
     r = waitpid(pid, &amp;status, 0);  report("子进程 exit(7)：", r, status);
     if ((pid = fork()) == 0) exit(256 + 3);
@@ -8669,6 +8675,7 @@ int main(void)
     if ((pid = fork()) == 0) return 42;                    /* 从 main 返回 */
     r = waitpid(pid, &amp;status, 0);  report("子进程从 main return 42：", r, status);
 
+    /* === [2] 异常终止：SIGFPE / SIGSEGV / SIGKILL === */
     if ((pid = fork()) == 0) {
         volatile int z = 0;
         return 100 / z;    /* 不写 1 / z：gcc 会把它化简成不做除法的比较 */
@@ -8680,6 +8687,7 @@ int main(void)
     kill(pid, SIGKILL);
     r = waitpid(pid, &amp;status, 0);  report("子进程被 kill -9：", r, status);
 
+    /* === [3] 非阻塞 WNOHANG 与重复回收 (ECHILD) === */
     if ((pid = fork()) == 0) { sleep(1); exit(5); }
     r = waitpid(pid, &amp;status, WNOHANG);  report("WNOHANG，子进程还在运行：", r, status);
     r = waitpid(pid, &amp;status, 0);  report("再阻塞等待它：", r, status);
@@ -8766,17 +8774,19 @@ int main(int argc, char **argv)
     char *myargv[] = { argc &gt; 1 ? argv[1] : "/bin/ls", "-lt", "/usr/include", NULL };
     char *myenv[] = { "USER=droh", "PWD=/usr/droh", NULL };
 
+    /* === [1] fork 前先冲洗 stdout，避免子进程继承未输出的缓冲 === */
     printf("parent: pid = %d\n", (int)getpid());
     fflush(stdout);
-    if ((pid = fork()) == 0) {   /* Child runs program */
+    if ((pid = fork()) == 0) {   /* 子进程：用 execve 载入目标程序 */
         printf("child : pid = %d, about to execve %s\n", (int)getpid(), myargv[0]);
         fflush(stdout);
         if (execve(myargv[0], myargv, argc &gt; 2 ? myenv : environ) &lt; 0) {
             printf("%s: Command not found.\n", myargv[0]);
             exit(1);
         }
-        printf("this line is never printed\n");
+        printf("this line is never printed\n");  /* execve 成功永不返回 */
     }
+    /* === [2] 父进程阻塞等待子进程结束并打印退出码 === */
     waitpid(pid, &amp;status, 0);
     printf("parent: child %d exited with status %d\n", (int)pid, WEXITSTATUS(status));
     return 0;
@@ -9214,6 +9224,7 @@ static void show_pending(const char *when)
 int main(void)
 {
     sigset_t mask, prev;
+    /* === [1] 安装 4 个信号的处理程序，并先全部阻塞 === */
     Signal(SIGINT, handler);
     Signal(SIGUSR1, handler);
     Signal(SIGUSR2, handler);
@@ -9224,17 +9235,19 @@ int main(void)
     Sigaddset(&amp;mask, SIGUSR2); Sigaddset(&amp;mask, SIGTERM);
     Sigprocmask(SIG_BLOCK, &amp;mask, &amp;prev);
 
+    /* === [2] 阻塞期间连发 10 次信号，观察 pending 位向量合并 === */
     show_pending("before");
-    for (int i = 0; i &lt; 5; i++)          /* 5 次 SIGUSR2 */
+    for (int i = 0; i &lt; 5; i++)          /* 5 次 SIGUSR2 只记 1 位 */
         Kill(getpid(), SIGUSR2);
     Kill(getpid(), SIGTERM);
-    for (int i = 0; i &lt; 3; i++)          /* 3 次 SIGUSR1 */
+    for (int i = 0; i &lt; 3; i++)          /* 3 次 SIGUSR1 只记 1 位 */
         Kill(getpid(), SIGUSR1);
     Kill(getpid(), SIGINT);
     show_pending("after 10 kills");
 
+    /* === [3] 解除阻塞：内核在返回用户态前逐一交付待处理信号 === */
     printf("unblocking\n"); fflush(stdout);
-    Sigprocmask(SIG_SETMASK, &amp;prev, NULL);  /* 返回用户模式之前就会接收 */
+    Sigprocmask(SIG_SETMASK, &amp;prev, NULL);
     printf("back in main\n");
     show_pending("finally");
     return 0;
@@ -9450,14 +9463,16 @@ int main(void)
     Signal(SIGUSR1, handler_S);
     Signal(SIGUSR2, handler_T);
     if (Fork() == 0) {                   /* 子进程按时间表发信号 */
+        /* [1] 50ms 发 USR1 -&gt; 触发 S；150ms 发 USR2 -&gt; 嵌套打断 S */
         usleep(50000);  Sio_puts("[child] USR1\n"); Kill(parent, SIGUSR1);
         usleep(100000); Sio_puts("[child] USR2\n"); Kill(parent, SIGUSR2);
+        /* [2] 250ms 连发 3 次 USR1：S 尚未结束，同类阻塞且只保留 1 次 */
         usleep(100000); Sio_puts("[child] USR1 x3\n");
         Kill(parent, SIGUSR1); Kill(parent, SIGUSR1); Kill(parent, SIGUSR1);
         _exit(0);
     }
     Sio_puts("main: working\n");
-    busy(1500);
+    busy(1500);                          /* 父进程持续忙等，等待全部信号交付 */
     Sio_puts("main: done\n");
     return 0;
 }</code></pre></figure>
@@ -9523,16 +9538,19 @@ volatile sig_atomic_t hits = 0;
 
 void handler(int sig)
 {
-    void *p = malloc(64);              /* 不安全 */
+    /* [反例] 在处理程序中调用不可重入的 malloc/free，易与主程序抢锁死锁 */
+    void *p = malloc(64);
     free(p);
     hits++;
 }
 
 int main(void)
 {
-    struct itimerval t = {{0, 50}, {0, 50}};   /* 每 50 微秒一次 SIGALRM */
+    /* === [1] 启动每 50 微秒触发一次的高频定时器信号 === */
+    struct itimerval t = {{0, 50}, {0, 50}};
     signal(SIGALRM, handler);
     setitimer(ITIMER_REAL, &amp;t, NULL);
+    /* === [2] 主程序密集调用 malloc/free，故意制造与 handler 的重入冲突 === */
     for (long i = 0; i &lt; 200000000L; i++) {
         void *p = malloc(100 + i % 1000);
         free(p);
@@ -9616,15 +9634,16 @@ int main(void)
 <figure class="code"><pre><code>volatile int ccount = 0;
 
 void child_handler(int sig) {
-    int olderrno = errno;
+    int olderrno = errno;                  /* 保护主程序的 errno */
     pid_t pid;
+    /* [缺陷] 只调一次 wait：并发到达的多个 SIGCHLD 会被合并而漏收 */
     if ((pid = wait(NULL)) &lt; 0)
         Sio_error("wait error");
     ccount--;
     Sio_puts("Handler reaped child ");
     Sio_putl((long)pid);
     Sio_puts(" \n");
-    sleep(1);
+    sleep(1);                              /* 故意拉长处理时间，放大信号合并窗口 */
     errno = olderrno;
 }
 
@@ -9831,14 +9850,15 @@ void foo(void), bar(void);
 
 int main()
 {
+    /* setjmp 首次直接调用返回 0；经 longjmp 跳回时返回非 0 状态码 */
     switch(setjmp(buf)) {
-    case 0:
+    case 0:                                /* 首次进入：正常调用嵌套函数 */
         foo();
         break;
-    case 1:
+    case 1:                                /* 由 foo() 里的 longjmp(buf, 1) 跳回 */
         printf("Detected an error1 condition in foo\n");
         break;
-    case 2:
+    case 2:                                /* 由 bar() 里的 longjmp(buf, 2) 跳回 */
         printf("Detected an error2 condition in foo\n");
         break;
     default:
@@ -9894,13 +9914,15 @@ void handler(int sig)
 
 int main()
 {
+    /* [1] 先建好跳回点再安装处理程序，防止跳转前收到信号；savesigs=1 保存屏蔽字 */
     if (!sigsetjmp(buf, 1)) {
         Signal(SIGINT, handler);
         Sio_puts("starting\n");
     }
-    else
+    else                                   /* 每次按 Ctrl-C 经 siglongjmp 回到这里 */
         Sio_puts("restarting\n");
 
+    /* [2] 主循环：被打断后自动重回上方重启 */
     while(1) {
         Sleep(1);
         Sio_puts("processing...\n");
@@ -10351,19 +10373,21 @@ int main(void)
     int p[2];
     char buf[100];
     if (pipe(p) &lt; 0) unix_error("pipe");
+    /* === [1] 子进程分两次写管道，中间间隔 200ms 制造不足值 === */
     if (Fork() == 0) {
-        Close(p[0]);
+        Close(p[0]);                           /* 子进程只写，关闭读端 */
         Write(p[1], "hello", 5);
         usleep(200000);
         Write(p[1], "world", 5);
         exit(0);
     }
-    Close(p[1]);
-    ssize_t n = read(p[0], buf, 10);
+    /* === [2] 父进程对比原生 read 与 rio_readn 的返回字节数 === */
+    Close(p[1]);                               /* 父进程必须关写端，否则读不到 EOF */
+    ssize_t n = read(p[0], buf, 10);           /* 仅拿到先到的 5 字节即返回 */
     printf("read(fd, buf, 10)      返回 %zd\n", n);
-    n = rio_readn(p[0], buf, 10);
+    n = rio_readn(p[0], buf, 10);              /* 循环续读，凑满或遇 EOF 才停 */
     printf("rio_readn(fd, buf, 10) 返回 %zd（读到 EOF 才停）\n", n);
-    n = read(p[0], buf, 10);
+    n = read(p[0], buf, 10);                   /* 管道写端已关，返回 0 (EOF) */
     printf("再 read 一次           返回 %zd（EOF）\n", n);
     return 0;
 }</code></pre></figure>
@@ -10454,6 +10478,7 @@ int main(int argc, char *argv[])
     if (argc == 2) {
         infd = Open(argv[1], O_RDONLY, 0);
     }
+    /* 关联描述符与内部缓冲区，按行稳健读取并完整写出 */
     Rio_readinitb(&amp;rio, infd);
     while ((nread = Rio_readlineb(&amp;rio, buf, MLINE)) != 0)
         Rio_writen(STDOUT_FILENO, buf, nread);
@@ -10539,14 +10564,14 @@ int main(void)
 int main(void)
 {
     char c;
-    int fd = Open("abcde.txt", O_RDONLY, 0);
+    int fd = Open("abcde.txt", O_RDONLY, 0);   /* fork 前打开：父子共享打开文件表项 */
     if (Fork() == 0) {
-        Read(fd, &amp;c, 1);
+        Read(fd, &amp;c, 1);                       /* 子进程读走 'a'，文件位置 pos 变为 1 */
         printf("child  read %c\n", c);
         exit(0);
     }
     Wait(NULL);
-    Read(fd, &amp;c, 1);
+    Read(fd, &amp;c, 1);                           /* 父进程接着从 pos=1 读到 'b' */
     printf("parent read %c\n", c);
     return 0;
 }</code></pre></figure>
@@ -10576,12 +10601,17 @@ static void show(const char *tag)
 int main(void)
 {
     char c;
+    /* === [1] 两次独立 open：各自拥有独立打开文件表项与偏移 === */
     int fd3 = Open("abcde.txt", O_RDONLY, 0);
     int fd4 = Open("abcde.txt", O_RDONLY, 0);
-    Read(fd3, &amp;c, 1); Read(fd3, &amp;c, 1);
+    Read(fd3, &amp;c, 1); Read(fd3, &amp;c, 1);        /* fd3 偏移推进到 2，fd4 仍为 0 */
     show("两次 open 同一个文件，fd 3 读了 2 个字节：");
+
+    /* === [2] dup2(3, 4)：关闭旧 fd4，让 fd4 指向 fd3 的表项 === */
     Dup2(fd3, fd4);
     show("dup2(3, 4) 之后：");
+
+    /* === [3] 经 fd4 读 1 字节，fd3 与 fd4 的位置同步推进到 3 === */
     Read(fd4, &amp;c, 1);
     show("从 fd 4 读 1 个字节（读到的是 c）之后：");
     printf("  读到 %c\n", c);
@@ -10806,21 +10836,23 @@ typedef struct {
     int n, rc;
     char c, *bufp = usrbuf;
 
+    /* === [1] 最多读 maxlen-1 字节，留 1 字节给末尾 '\0' === */
     for (n = 1; n &lt; maxlen; n++) {
-        if ((rc = rio_read(rp, &amp;c, 1)) == 1) {
+        if ((rc = rio_read(rp, &amp;c, 1)) == 1) { /* 从内部缓冲区取 1 字节 */
             *bufp++ = c;
-            if (c == '\n') {
+            if (c == '\n') {                   /* 遇换行符即结束本行，并计入长度 */
                 n++;
                 break;
             }
         } else if (rc == 0) {
             if (n == 1)
-                return 0; /* EOF, no data read */
+                return 0;                      /* 遇 EOF 且未读到任何数据 */
             else
-                break;    /* EOF, some data was read */
+                break;                         /* 遇 EOF 但已读到部分数据 */
         } else
-            return -1;    /* Error */
+            return -1;                         /* 读取出错 */
     }
+    /* === [2] 补字符串结束符并返回实际读入的字节数 === */
     *bufp = 0;
     return n-1;
 }</code></pre></figure>
@@ -11136,13 +11168,16 @@ static long minflt(void)
 }
 int main(void)
 {
-    const size_t N = 64UL &lt;&lt; 20;                 /* 64 MB = 16384 页 */
+    const size_t N = 64UL &lt;&lt; 20;               /* 64 MB = 16384 页 */
+    /* === [1] 仅分配虚拟地址空间，不触碰页面 -&gt; 几乎不缺页 === */
     long f0 = minflt();
     char *p = malloc(N);
     long f1 = minflt();
-    for (size_t i = 0; i &lt; N; i += 4096) p[i] = 1;   /* 每页写一个字节 */
+    /* === [2] 第一遍逐页写：按需调页，触发约 16384 次次缺页 === */
+    for (size_t i = 0; i &lt; N; i += 4096) p[i] = 1;
     long f2 = minflt();
-    for (size_t i = 0; i &lt; N; i += 4096) p[i] = 2;   /* 再写一遍 */
+    /* === [3] 第二遍再写：物理页均已映射，缺页次数为 0 === */
+    for (size_t i = 0; i &lt; N; i += 4096) p[i] = 2;
     long f3 = minflt();
     printf("malloc 64 MB 之后  缺页 %ld 次\n", f1 - f0);
     printf("第一遍逐页写       缺页 %ld 次\n", f2 - f1);
@@ -11799,18 +11834,21 @@ int main(void)
 
     sigaction(SIGSEGV, &amp;sa, NULL);
 
+    /* === [1] 地址不在任何 vm_area_struct 区域内 -&gt; SEGV_MAPERR === */
     printf("1. 读一个不属于任何区域的地址 0x100000\n");
     if (sigsetjmp(env, 1) == 0)
         printf("  读到 %d\n", *(volatile char *)0x100000);
     else
         report();
 
+    /* === [2] 落在 .rodata 区域但无写权限 -&gt; SEGV_ACCERR === */
     printf("2. 写只读的字符串常量\n");
     if (sigsetjmp(env, 1) == 0)
         *(volatile char *)ro = 'R';
     else
         report();
 
+    /* === [3] 落在合法可写匿名区域 -&gt; 正常缺页并分配物理页 === */
     printf("3. 写一块刚 mmap 的匿名内存（100 页）\n");
     p = mmap(NULL, 100 * 4096, PROT_READ | PROT_WRITE,
              MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
@@ -11874,6 +11912,7 @@ int main(void)
     long t, sum = 0;
     int i;
 
+    /* === [1] 只读未写过的匿名页：全部映射到同一个全局只读零页 === */
     t = minflt();
     for (i = 0; i &lt; NP; i++)
         sum += a[i * PG];
@@ -11881,6 +11920,8 @@ int main(void)
     printf("   第 0、1、999 页的物理页号：%#llx %#llx %#llx\n",
            (unsigned long long)pfn(a), (unsigned long long)pfn(a + PG),
            (unsigned long long)pfn(a + 999 * PG));
+
+    /* === [2] 再写这些页：触发写时复制，各自获得独立物理页 === */
     t = minflt();
     for (i = 0; i &lt; NP; i++)
         a[i * PG] = 1;
@@ -11888,6 +11929,8 @@ int main(void)
     printf("   第 0、1、999 页的物理页号：%#llx %#llx %#llx\n",
            (unsigned long long)pfn(a), (unsigned long long)pfn(a + PG),
            (unsigned long long)pfn(a + 999 * PG));
+
+    /* === [3] 直接写 b：一步到位分配清零的私有物理页，只缺页 NP 次 === */
     t = minflt();
     for (i = 0; i &lt; NP; i++)
         b[i * PG] = 1;
@@ -12011,18 +12054,23 @@ int main(void)
 
     memset(a, 1, NP * PG);                    /* fork 之前父进程已写过每一页 */
     if (fork() == 0) {
+        /* === [1] fork 后父子共享物理页：子进程只读不缺页 === */
         printf("fork 之后：父进程第 0 页 %#llx，子进程第 0 页 %#llx\n",
                (unsigned long long)pfn(parent, a), (unsigned long long)pfn(getpid(), a));
         t = minflt();
         for (i = 0; i &lt; NP; i++)
             sum += a[i * PG];
         printf("子进程读 %d 页：缺页 %ld 次\n", NP, minflt() - t);
+
+        /* === [2] 首次写入触发写时复制 (COW)，父子物理页分离 === */
         t = minflt();
         for (i = 0; i &lt; NP; i++)
             a[i * PG] = 2;
         printf("子进程写 %d 页：缺页 %ld 次\n", NP, minflt() - t);
         printf("写之后：  父进程第 0 页 %#llx，子进程第 0 页 %#llx\n",
                (unsigned long long)pfn(parent, a), (unsigned long long)pfn(getpid(), a));
+
+        /* === [3] 再次写入：页已为子进程私有可写，不再缺页 === */
         t = minflt();
         for (i = 0; i &lt; NP; i++)
             a[i * PG] = 3;
@@ -12129,15 +12177,17 @@ int main(void)
     if (fd &lt; 0 || write(fd, buf, sizeof buf) != sizeof buf)   /* 文件只有 100 字节 */
         return 1;
 
+    /* === [1] offset 不是页大小倍数 -&gt; mmap 失败并返回 EINVAL === */
     p = mmap(NULL, 4096, PROT_READ, MAP_PRIVATE, fd, 100);
     printf("offset = 100：%s\n", p == MAP_FAILED ? strerror(errno) : "成功");
 
+    /* === [2] 同页超出文件末尾部分补 0；跨入文件外整页触发 SIGBUS === */
     p = mmap(NULL, 2 * 4096, PROT_READ, MAP_PRIVATE, fd, 0);
     printf("映射 8192 字节：p[99] = '%c'，p[100] = %d，p[4095] = %d\n",
            p[99], p[100], p[4095]);
     signal(SIGBUS, on_bus);
     if (sigsetjmp(env, 1) == 0)
-        printf("p[4096] = %d\n", p[4096]);
+        printf("p[4096] = %d\n", p[4096]);   /* 第 2 页完全超出文件末尾 */
     else
         printf("读 p[4096]：收到 SIGBUS（这一页完全在文件末尾之外）\n");
     return 0;
@@ -12248,12 +12298,13 @@ int main(void)
         perror("/proc/self/maps");
         return 1;
     }
+    /* 逐行解析 /proc/self/maps，按页大小切分并输出所有可访问 VPN */
     while (fgets(line, sizeof line, f)) {
         name[0] = '\0';
         if (sscanf(line, "%lx-%lx %7s %*s %*s %*s %255[^\n]",
                    &amp;start, &amp;end, perm, name) &lt; 3)
             continue;
-        if (strcmp(perm, "---p") == 0)        /* 没有任何权限的区域：访问必然出错 */
+        if (strcmp(perm, "---p") == 0)        /* 保护页无任何权限，跳过 */
             continue;
         printf("# %s %s，共 %lu 页\n", perm, name[0] ? name : "（匿名）",
                (end - start) / ps);
@@ -12324,6 +12375,7 @@ int main(void)
     long ps = sysconf(_SC_PAGESIZE);
     FILE *f = fopen("/proc/self/maps", "r");
 
+    /* === [1] 从 /proc/self/maps 收集全部可读区域 [s[i], e[i]) === */
     while (n &lt; 64 &amp;&amp; fgets(line, sizeof line, f))
         if (sscanf(line, "%lx-%lx %7s %*s %*s %*s %63s", &amp;s[n], &amp;e[n], perm, nm[n]) &gt;= 3
             &amp;&amp; perm[0] == 'r') {
@@ -12332,6 +12384,8 @@ int main(void)
             n++;
         }
     fclose(f);
+
+    /* === [2] 安装 SIGSEGV/SIGBUS 捕获，逐页实测区域内每一页 === */
     signal(SIGSEGV, h);
     signal(SIGBUS, h);
     for (i = 0; i &lt; n; i++)
@@ -12342,6 +12396,8 @@ int main(void)
             } else
                 ok++;
         }
+
+    /* === [3] 探测每个区域前后紧邻的边界页，验证区域外触发 SIGSEGV === */
     for (i = 0; i &lt; n; i++) {
         if (touch(s[i] - ps) == SIGSEGV) segv_out++;
         if (touch(e[i]) == SIGSEGV) segv_out++;
@@ -21977,7 +22033,7 @@ int main() {
 <p>最后，如果你有任何问题，请一定一定要向我反馈！无论是直接在树洞8640564下面留言，还是填写讲义里的问卷<a href="https://v.wjx.cn/vm/YJhvn3d.aspx" target="_blank" rel="noopener">https://v.wjx.cn/vm/YJhvn3d.aspx</a>，我都会第一时间看到并研究改进！欧内盖！</p>
 <p>2026.11.26追加：个人搭建的课程网站已上线，涵盖目前所有讲义以及网页版模拟器，嫌下载讲义麻烦的同学可以看看<a href="https://aobakaolengmian.github.io/ICS2026-FALL/" target="_blank" rel="noopener">https://aobakaolengmian.github.io/ICS2026-FALL/</a>（今后的讲义也会同步更新在这里）:D</p></div></section>
 <section class="doc-pane" id="pane-changelog" data-title="更新日志 · ICS 复习讲义"><header class="cover"><h1 class="title">更新日志</h1></header><p class="cl-intro">本页按对外发布的批次记录讲义新增、集中修订与网站/实验工具的重要更新。</p>
-<section class="cl-entry"><h2 id="changelog-s1">2026-11-30｜新增与完善第 21 讲、补全第 20 讲研讨题及全站总结段落列表化修订<a class="anchor" href="#changelog/changelog-s1">#</a></h2><ul><li><strong>新增并完善第 21 讲《动态内存分配》</strong>：覆盖 <code>malloc</code>/<code>free</code> 与堆、吞吐率与峰值利用率、内/外部碎片、隐式/显式/分离空闲链表、边界标记与常数时间合并、伙伴系统、常见内存错误与 Valgrind/AddressSanitizer、标记-清除与保守垃圾收集，补全 21 幅新插图与《附录：课件代码逐段讲解》，附实测、研讨题、作业题与自测题；首页与《讲义使用说明》同步更新至第 1–21 讲。</li><li><strong>第 20 讲补全研讨题</strong>：《ICS20-虚拟内存系统-复习讲义》补齐小班研讨题解答，「参考答案专题」同步接入快捷跳转。</li><li><strong>全站长总结段落改写为列表</strong>：按修订规范排查全站讲义，将第 11–17、19–20 讲、Arch/Cache/Data/L0/Shell Lab 及第 9–17 讲冲刺讲义中共 51 处并列长总结与易错点段落改写为清晰的项目/编号列表（保留全部原文数据与推导）。</li><li><strong>术语与缩写专题扩充</strong>：补入第 21 讲 15 条核心词条（全站共 172 条），正文标注与全文搜索同步覆盖第 21 讲。</li><li><strong>第 1–21 讲开篇视觉知识地图与语句润色</strong>：仿第 21 讲大字极简三层结构，为第 1–21 讲全部 20 份课程讲义统一配备开篇「知识框架」图，并为第 21 讲补齐 C 代码块级/行内注释及概念示意图；同步排查并润色第 1–21 讲第一、二梯队语句可读性问题（共 59 处）。</li></ul></section>
+<section class="cl-entry"><h2 id="changelog-s1">2026-11-30｜新增与完善第 21 讲、补全第 20 讲研讨题及全站总结段落列表化修订<a class="anchor" href="#changelog/changelog-s1">#</a></h2><ul><li><strong>新增并完善第 21 讲《动态内存分配》</strong>：覆盖 <code>malloc</code>/<code>free</code> 与堆、吞吐率与峰值利用率、内/外部碎片、隐式/显式/分离空闲链表、边界标记与常数时间合并、伙伴系统、常见内存错误与 Valgrind/AddressSanitizer、标记-清除与保守垃圾收集，补全 21 幅新插图与《附录：课件代码逐段讲解》，附实测、研讨题、作业题与自测题；首页与《讲义使用说明》同步更新至第 1–21 讲。</li><li><strong>第 20 讲补全研讨题</strong>：《ICS20-虚拟内存系统-复习讲义》补齐小班研讨题解答，「参考答案专题」同步接入快捷跳转。</li><li><strong>全站长总结段落改写为列表</strong>：按修订规范排查全站讲义，将第 11–17、19–20 讲、Arch/Cache/Data/L0/Shell Lab 及第 9–17 讲冲刺讲义中共 51 处并列长总结与易错点段落改写为清晰的项目/编号列表（保留全部原文数据与推导）。</li><li><strong>术语与缩写专题扩充</strong>：补入第 21 讲 15 条核心词条（全站共 172 条），正文标注与全文搜索同步覆盖第 21 讲。</li><li><strong>第 1–21 讲开篇视觉知识地图与语句润色</strong>：仿第 21 讲大字极简三层结构，为第 1–21 讲全部 20 份课程讲义统一配备开篇「知识框架」图，并为第 13–21 讲核心 C 源码补齐块级分段与行内关键注释，并为第 21 讲新增概念示意图；同步排查并润色第 1–21 讲第一、二梯队语句可读性问题（共 59 处）。</li></ul></section>
 <section class="cl-entry"><h2 id="changelog-s2">2026-11-28｜网页版新增「术语与缩写」专题、全文搜索与第 20 讲模拟器<a class="anchor" href="#changelog/changelog-s2">#</a></h2><ul><li><strong>网页版模拟器更新至第 20 讲</strong>：「系统」视图新增「多级页表与映射」三个子页——48 位四级页表与 64 位 PTE 编解码（含 2 MB/1 GB 大页、页表大小计算、VIPT 与 <code>mmap</code> 参数检查）、内存映射与写时复制（COW）逐步演示、Linux 区域（<code>/proc/&lt;pid&gt;/maps</code>）与三步缺页判定；地址翻译页签同步加入第 20 讲例题与物理地址反推虚拟地址。</li><li><strong>新增「术语与缩写」专题（仅网页版）</strong>：汇总全书第 1–20 讲、各 Lab 常用工具及跨讲符号共 157 条核心术语与缩写，支持按中英文与缩写即时筛选、按类别过滤，并可直达主要出处与相关词条。</li><li><strong>正文术语悬停与跳转</strong>：每份讲义每小节首次出现的术语自动以细虚下划线标注，悬停（手机端轻触）显示简短释义卡片，点击直达词条详情，侧栏新增「标注术语：开/关」开关（本地记住状态）。</li><li><strong>新增「出现位置」与全站正文搜索</strong>：侧栏搜索框支持切换「搜标题 / 搜正文」，可列出任意术语、缩写或关键词在全站讲义正文中的全部出现位置及上下文（可选“包括代码框”与“区分英文大小写”），点击直达并短暂高亮；右下角提供统一悬浮返回按钮，支持逐级退回搜索结果或原讲义位置。</li><li><strong>新增「作者的话（必读！！）」</strong>：侧栏与首页顶部新增入口，介绍这套讲义的由来、特点、历届仓库参考与反馈渠道。</li><li><strong>第 20 讲补全附加页内容</strong>：补充 Attack Lab 换栈与 <code>mmap</code> 可执行栈代码逐行解析，新增切换前/后地址空间对照图。</li></ul></section>
 <section class="cl-entry"><h2 id="changelog-s3">2026-11-27｜课程网站上线、模拟器接入与目录优化<a class="anchor" href="#changelog/changelog-s3">#</a></h2><ul><li><strong>新增课程讲义</strong>：第 20 讲《虚拟内存：系统》（页表项与 TLB、多级页表的实际大小、Core i7 的四级页表与页表项、Linux 的区域与缺页处理、内存映射与写时复制、fork/execve/mmap，附十余个实测程序与 16 幅自绘插图）；本讲研讨题与作业题发布后补充。</li><li><strong>课程网站正式上线</strong>：收录全部课程讲义（第 1–19 讲，共 18 份）、Lab 讲义（L0 与 Data/Bomb/Attack/Arch/Cache/Shell Lab，共 7 份）、考试讲义（第 1、2 次阶段测验解析与冲刺讲义，共 4 份）及《讲义使用说明》，支持在线阅读、全站小节搜索与自测答案一键隐藏。</li><li><strong>支持 PDF / Word 一键下载</strong>：首页与每份讲义顶部均提供 PDF 和 Word（<code>.docx</code>）下载，与在线网页版同步更新。</li><li><strong>接入交互式网页版模拟器</strong>：左侧栏与首页新增入口，涵盖流水线（SEQ/PIPE）、存储器山与缓存、HCL、程序优化、数据编码、结构体对齐、栈帧、链接、进程、信号、系统级 I/O 与虚拟内存等模块，并优化了宽屏紧凑排版。</li><li><strong>阅读与目录交互改进</strong>：左侧目录支持各讲与多级子标题收起/展开，修复同篇内点击小节时目录跳回顶部的问题。</li></ul></section>
 <section class="cl-entry"><h2 id="changelog-s4">2026-11-22 – 11-26｜新增第 18–19 讲、Shell Lab 讲义与多份讲义修订<a class="anchor" href="#changelog/changelog-s4">#</a></h2><ul><li><strong>新增课程讲义</strong>：第 18 讲《系统级 I/O》、第 19 讲《虚拟内存：概念》（含实测程序、自绘示意图与常见问题方框）。</li><li><strong>新增 Lab 讲义</strong>：《Shell Lab 复习讲义》（完整涵盖 <code>tsh.c</code> 定义与辅助函数、系统调用、内置命令、信号处理与竞争阻塞、完整实现与单选自测）。</li><li><strong>Lab 讲义集中完善</strong>：L0 讲义重写「权限」章节；Bomb、Attack、Arch、Cache、Shell Lab 讲义补充常见卡点、报错现象速查与调试习惯。</li><li><strong>脱离课件可读与题面补全</strong>：为第 6、12、15–19 讲及部分 Lab 讲义补齐正文涉及的完整源码块；为第 2 次阶段测验解析与冲刺讲义补全完整题面与卷面插图。</li></ul></section></section>

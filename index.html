@@ -311,6 +311,158 @@ body.no-terms .term{border-bottom:none;cursor:inherit;background:none!important}
   .gl-badge-sym{color:#c99be8}
   .fs-hit mark,.gl-hit-flash{background:rgba(255,204,0,.35)}
 }
+
+
+/* ---- 首页交互式知识地图：hello 的一生 ---- */
+.km-map{
+  --km-todo:#94a3b8;
+  --km-hw:#eef2f7; --km-hw-bd:#9aa8ba; --km-on:#FFE699; --km-on-bd:#c99a00; --km-on-fg:#5c4400;
+  --km-sw:#f2f7fc; --km-sw-bd:#9dc3e6;
+  --km-pill-bg:#eaf3fc; --km-pill-bd:#b8d4f0; --km-pill-fg:#1f4e79;
+  --km-lab-bg:#f3ebfa; --km-lab-bd:#c9a9e8; --km-lab-fg:#6b21a8;
+  margin:14px 0 20px; border:1px solid var(--line); background:var(--side);
+  border-radius:12px; padding:14px 16px;
+}
+@media (prefers-color-scheme: dark){
+  .km-map{
+    --km-todo:#5b6575;
+    --km-hw:#232833; --km-hw-bd:#4a5566; --km-on:#5c4a12; --km-on-bd:#e6c24d; --km-on-fg:#f5d565;
+    --km-sw:#1b2633; --km-sw-bd:#355980;
+    --km-pill-bg:#1e2e40; --km-pill-bd:#3a5c82; --km-pill-fg:#a5cdf5;
+    --km-lab-bg:#2d1f3a; --km-lab-bd:#69468c; --km-lab-fg:#d8b4fe;
+  }
+}
+.km-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.km-head h2{margin:0;padding:0;border:0;font-size:17px;color:var(--head);display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.km-head .km-sub{font-size:13px;color:var(--muted);font-weight:400}
+.km-ctrl{display:flex;gap:6px;align-items:center}
+.km-ctrl button{
+  font:inherit;font-size:12.5px;padding:3px 10px;border-radius:6px;
+  border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;
+  transition:border-color .15s,color .15s;
+}
+.km-ctrl button:hover{border-color:var(--accent);color:var(--accent)}
+.km-ctrl button.playing{background:var(--km-pill-bg);border-color:var(--accent);color:var(--accent);font-weight:600}
+.km-map.collapsed .km-content{display:none}
+
+.km-line{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px 4px;position:relative;margin-top:6px}
+.km-st{
+  position:relative;background:none;border:0;padding:2px 2px 4px;cursor:pointer;
+  text-align:center;font:inherit;color:var(--fg);border-radius:8px;transition:background .15s;
+}
+.km-st:hover{background:rgba(46,117,182,.07)}
+.km-st::after{
+  content:'';position:absolute;top:19px;left:calc(50% + 16px);right:calc(-50% + 16px);
+  height:2.5px;background:var(--km-pill-bd);z-index:0;pointer-events:none;
+}
+.km-st:nth-child(6)::after,.km-st:last-child::after{display:none}
+.km-st.done::after{background:var(--accent)}
+.km-st .km-dot{
+  display:flex;align-items:center;justify-content:center;margin:2px auto 4px;
+  width:29px;height:29px;border-radius:50%;
+  background:var(--bg);border:2.2px solid var(--accent);color:var(--accent);
+  font-weight:700;font-size:13px;position:relative;z-index:1;
+  transition:transform .15s,background .15s,box-shadow .15s;
+}
+.km-st .km-nm{display:block;font-size:12.5px;font-weight:700;line-height:1.3;color:var(--head)}
+.km-st .km-lc{display:block;font-size:11px;color:var(--muted);line-height:1.3;margin-top:1px}
+.km-st:hover .km-dot{transform:scale(1.08)}
+.km-st.cur{background:rgba(46,117,182,.09)}
+.km-st.cur .km-dot{background:var(--accent);color:#fff;transform:scale(1.12);box-shadow:0 0 0 3px rgba(46,117,182,.18)}
+.km-st.todo .km-dot{border-color:var(--km-todo);color:var(--km-todo);border-style:dashed}
+.km-st.todo .km-nm{color:var(--km-todo)}
+.km-st:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.km-prog{height:2px;background:transparent;border-radius:2px;overflow:hidden;margin:8px 0 0}
+.km-prog i{display:block;height:100%;width:0;background:var(--accent)}
+.km-prog.run{background:var(--line)}
+
+.km-body{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.15fr);gap:12px;margin-top:10px;align-items:stretch}
+.km-card{
+  background:var(--bg);border:1px solid var(--line);border-radius:10px;
+  padding:13px 15px 12px;display:flex;flex-direction:column;
+}
+.km-card .km-step{font-size:12px;color:var(--muted)}
+.km-card h3{margin:2px 0 8px;font-size:18px;color:var(--head);line-height:1.35}
+.km-card .km-now{
+  margin:0 0 10px;padding:8px 11px;border-left:3px solid var(--km-on-bd);
+  background:var(--side);border-radius:0 7px 7px 0;font-size:13.8px;line-height:1.6;
+  text-indent:0!important;text-align:left;
+}
+.km-card .km-now b{color:var(--km-on-fg)}
+.km-card .km-qt{font-size:12.5px;font-weight:700;color:var(--muted);margin:2px 0 4px}
+.km-card ul{margin:0 0 10px;padding-left:18px;font-size:13.5px;line-height:1.58;flex:1}
+.km-card li{margin:2px 0}
+.km-pills{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:2px}
+.km-pill{
+  display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;
+  font-size:12.5px;font-weight:600;text-decoration:none;
+  background:var(--km-pill-bg);border:1px solid var(--km-pill-bd);color:var(--km-pill-fg);
+  transition:filter .12s,transform .12s;
+}
+.km-pill:hover{filter:brightness(.94);transform:translateY(-1px)}
+.km-pill.lab{background:var(--km-lab-bg);border-color:var(--km-lab-bd);color:var(--km-lab-fg)}
+.km-pill.todo{background:transparent;border:1px dashed var(--km-todo);color:var(--km-todo);cursor:default}
+.km-pill.todo:hover{filter:none;transform:none}
+.km-nav{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-top:10px;padding-top:8px;border-top:1px solid var(--line);gap:8px;
+}
+.km-nav button{
+  font:inherit;font-size:12.5px;padding:3px 10px;border-radius:6px;
+  border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;
+}
+.km-nav button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.km-nav button:disabled{opacity:.38;cursor:default}
+.km-nav .km-hint{font-size:11.5px;color:var(--muted)}
+
+.km-fig{
+  background:var(--bg);border:1px solid var(--line);border-radius:10px;
+  padding:8px 8px 6px;display:flex;flex-direction:column;justify-content:space-between;
+}
+.km-fig svg{width:100%;height:auto;display:block}
+.km-fig .km-cap{font-size:12px;color:var(--muted);text-align:center;margin:4px 0 2px}
+#km-sys text{font-family:inherit;fill:var(--fg);font-size:13.5px;pointer-events:none}
+#km-sys .km-ts{font-size:11.5px;fill:var(--muted)}
+#km-sys .km-th{font-size:12.5px;font-weight:700;fill:var(--muted)}
+#km-sys .km-grp{fill:none;stroke:var(--km-hw-bd);stroke-width:1.4;stroke-dasharray:4 3}
+#km-sys .km-rg{cursor:pointer}
+#km-sys .km-rg rect{fill:var(--km-hw);stroke:var(--km-hw-bd);stroke-width:1.3;rx:6;transition:fill .2s,stroke .2s,opacity .2s}
+#km-sys .km-rg.sw rect{fill:var(--km-sw);stroke:var(--km-sw-bd)}
+#km-sys .km-rg.todo-rg rect{fill:transparent;stroke:var(--km-todo);stroke-dasharray:4 3}
+#km-sys .km-rg.todo-rg text{fill:var(--km-todo)}
+#km-sys .km-rg:hover rect{stroke:var(--accent);stroke-width:2.2}
+#km-sys .km-rg.on rect{fill:var(--km-on);stroke:var(--km-on-bd);stroke-width:2.3}
+#km-sys .km-rg.on text{fill:var(--km-on-fg);font-weight:700}
+#km-sys .km-rg.on .km-ts{fill:var(--km-on-fg);font-weight:400}
+#km-sys.dim .km-rg:not(.on){opacity:.4}
+#km-sys .km-wire{stroke:var(--km-hw-bd);stroke-width:3;fill:none;stroke-linecap:round;transition:stroke .2s,opacity .2s}
+#km-sys .km-wire.on{stroke:var(--km-on-bd);stroke-width:3.4}
+#km-sys.dim .km-wire:not(.on){opacity:.4}
+#km-sys .km-va{stroke:var(--km-sw-bd);stroke-width:1.6;fill:none;stroke-dasharray:5 3;transition:stroke .2s,opacity .2s}
+#km-sys .km-va.on{stroke:var(--km-on-bd);stroke-width:2.4;stroke-dasharray:none}
+#km-sys.dim .km-va:not(.on){opacity:.35}
+#km-sys .km-vatag{transition:opacity .2s}
+#km-sys .km-vatag.on rect{fill:var(--km-on);stroke:var(--km-on-bd);stroke-width:1.4}
+#km-sys .km-vatag.on text{fill:var(--km-on-fg)}
+#km-sys.dim .km-vatag:not(.on){opacity:.4}
+
+.km-foot{font-size:12.5px;color:var(--muted);margin-top:10px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.km-foot a{color:var(--accent);text-decoration:none;font-weight:600}
+.km-foot a:hover{text-decoration:underline}
+
+@media (max-width:740px){
+  .km-body{grid-template-columns:1fr}
+  .km-line{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .km-st:nth-child(6)::after{display:block}
+  .km-st:nth-child(4n)::after{display:none}
+  .km-nav .km-hint{display:none}
+}
+@media (max-width:460px){
+  .km-line{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .km-st:nth-child(4n)::after{display:block}
+  .km-st:nth-child(3n)::after{display:none}
+}
 </style>
 </head><body>
 <button class="menu" onclick="document.body.classList.toggle('nav-open')">☰ 目录</button>
@@ -400,7 +552,88 @@ body.no-terms .term{border-bottom:none;cursor:inherit;background:none!important}
 </details>
 </aside>
 <main><div class="wrap">
-<section class="doc-pane active" id="pane-home" data-title="ICS 复习讲义"><header class="hero"><h1>ICS 复习讲义</h1><p>计算机系统导论（ICS，CS:APP 第 3 版）复习讲义：课程讲义、Lab 讲义与考试讲义。</p><p>每份讲义都有三种格式：在线阅读（本网页）、PDF（下载即用）、Word（方便自己修改）。先读<a href="#author-note"><strong>作者的话（必读！！）</strong></a>与<a href="#readme">讲义使用说明</a>。</p></header><section class="sim-banner"><div><h2>交互式网页版模拟器</h2><p>配套实验工具，单文件离线可用（已更新至第 20 讲）：支持 PIPE/SEQ 流水线、存储器山与缓存可视化、HCL、程序优化、数据编码、结构体对齐、栈帧、链接、进程图、信号位向量、文件表与缓冲、地址翻译，以及多级页表/PTE、内存映射与写时复制、Linux 区域与缺页。</p></div><a class="sim-btn" href="simulator.html" target="_blank" rel="noopener">打开网页版模拟器 ↗</a></section><section class="cl-card"><div class="cl-card-head"><h2>最近更新</h2><a class="cl-more" href="#changelog">查看全部更新日志 →</a></div><p class="cl-card-title">2026-11-30｜新增与完善第 21 讲、补全第 20 讲研讨题及全站总结段落列表化修订</p><ul><li><strong>新增并完善第 21 讲《动态内存分配》</strong>：覆盖 <code>malloc</code>/<code>free</code> 与堆、吞吐率与峰值利用率、内/外部碎片、隐式/显式/分离空闲链表、边界标记与常数时间合并、伙伴系统、常见内存错误与 Valgrind/AddressSanitizer、标记-清除与保守垃圾收集，补全 21 幅新插图与《附录：课件代码逐段讲解》，附实测、研讨题、作业题与自测题；首页与《讲义使用说明》同步更新至第 1–21 讲。</li><li><strong>第 20 讲补全研讨题</strong>：《ICS20-虚拟内存系统-复习讲义》补齐小班研讨题解答，「参考答案专题」同步接入快捷跳转。</li><li><strong>全站长总结段落改写为列表</strong>：按修订规范排查全站讲义，将第 11–17、19–20 讲、Arch/Cache/Data/L0/Shell Lab 及第 9–17 讲冲刺讲义中共 51 处并列长总结与易错点段落改写为清晰的项目/编号列表（保留全部原文数据与推导）。</li><li><strong>术语与缩写专题扩充</strong>：补入第 21 讲 15 条核心词条（全站共 172 条），正文标注与全文搜索同步覆盖第 21 讲。</li><li><strong>第 1–21 讲开篇视觉知识地图与语句润色</strong>：仿第 21 讲大字极简三层结构，为第 1–21 讲全部 20 份课程讲义统一配备开篇「知识框架」图，并为第 13–21 讲核心 C 源码补齐块级分段与行内关键注释，并为第 21 讲新增概念示意图；同步排查并润色第 1–21 讲第一、二梯队语句可读性问题（共 59 处）。</li></ul></section><section class="group"><h2>课程讲义</h2><div class="cards"><div class="card"><a class="t" href="#ics01-02">课程概览与位字节整数</a><p class="k">第 1–2 讲</p><p class="d">课程概览；位、字节与整数（编码、扩展截断、加法乘法、移位）</p><p class="dl"><a href="#ics01-02">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS01-02-%E8%AF%BE%E7%A8%8B%E6%A6%82%E8%A7%88%E4%B8%8E%E4%BD%8D%E5%AD%97%E8%8A%82%E6%95%B4%E6%95%B0-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS01-02-%E8%AF%BE%E7%A8%8B%E6%A6%82%E8%A7%88%E4%B8%8E%E4%BD%8D%E5%AD%97%E8%8A%82%E6%95%B4%E6%95%B0-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics03">浮点数</a><p class="k">第 3 讲</p><p class="d">IEEE 754 编码、舍入、浮点运算的性质</p><p class="dl"><a href="#ics03">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS03-%E6%B5%AE%E7%82%B9%E6%95%B0-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS03-%E6%B5%AE%E7%82%B9%E6%95%B0-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics04">机器级编程基础</a><p class="k">第 4 讲</p><p class="d">x86-64 寄存器、寻址模式、mov/lea、算术逻辑指令</p><p class="dl"><a href="#ics04">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS04-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS04-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics05">机器级编程控制</a><p class="k">第 5 讲</p><p class="d">条件码、条件跳转与条件传送、循环、switch</p><p class="dl"><a href="#ics05">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS05-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E6%8E%A7%E5%88%B6-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS05-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E6%8E%A7%E5%88%B6-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics06">机器级编程过程</a><p class="k">第 6 讲</p><p class="d">栈与栈帧、参数传递、寄存器保存约定、递归</p><p class="dl"><a href="#ics06">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS06-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E8%BF%87%E7%A8%8B-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS06-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E8%BF%87%E7%A8%8B-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics07">机器级编程数据</a><p class="k">第 7 讲</p><p class="d">数组、多维数组、结构体与对齐、浮点指令</p><p class="dl"><a href="#ics07">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS07-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E6%95%B0%E6%8D%AE-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS07-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E6%95%B0%E6%8D%AE-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics08">机器级编程高级主题</a><p class="k">第 8 讲</p><p class="d">联合、字节序、内存布局、缓冲区溢出的原理与防御</p><p class="dl"><a href="#ics08">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS08-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS08-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics09">处理器体系结构ISA与逻辑设计</a><p class="k">第 9 讲</p><p class="d">Y86-64 指令集与编码、组合逻辑、HCL、存储部件</p><p class="dl"><a href="#ics09">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS09-%E5%A4%84%E7%90%86%E5%99%A8%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84ISA%E4%B8%8E%E9%80%BB%E8%BE%91%E8%AE%BE%E8%AE%A1-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS09-%E5%A4%84%E7%90%86%E5%99%A8%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84ISA%E4%B8%8E%E9%80%BB%E8%BE%91%E8%AE%BE%E8%AE%A1-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics10">处理器体系结构顺序实现SEQ</a><p class="k">第 10 讲</p><p class="d">SEQ 的六个阶段、各阶段逻辑与 HCL、时序</p><p class="dl"><a href="#ics10">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS10-%E5%A4%84%E7%90%86%E5%99%A8%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84%E9%A1%BA%E5%BA%8F%E5%AE%9E%E7%8E%B0SEQ-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS10-%E5%A4%84%E7%90%86%E5%99%A8%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84%E9%A1%BA%E5%BA%8F%E5%AE%9E%E7%8E%B0SEQ-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics11">处理器体系结构流水线PIPE</a><p class="k">第 11 讲</p><p class="d">流水线原理、PIPE 的结构、数据与控制冒险（转发、暂停、预测）、现代 CPU 对比</p><p class="dl"><a href="#ics11">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS11-%E5%A4%84%E7%90%86%E5%99%A8%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84%E6%B5%81%E6%B0%B4%E7%BA%BFPIPE-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS11-%E5%A4%84%E7%90%86%E5%99%A8%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84%E6%B5%81%E6%B0%B4%E7%BA%BFPIPE-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics12">存储器层次结构</a><p class="k">第 12 讲</p><p class="d">SRAM 与 DRAM、磁盘与 SSD 的结构和访问时间、局部性、存储器层次结构与三类缓存不命中</p><p class="dl"><a href="#ics12">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS12-%E5%AD%98%E5%82%A8%E5%99%A8%E5%B1%82%E6%AC%A1%E7%BB%93%E6%9E%84-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS12-%E5%AD%98%E5%82%A8%E5%99%A8%E5%B1%82%E6%AC%A1%E7%BB%93%E6%9E%84-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics13">高速缓存存储器</a><p class="k">第 13 讲</p><p class="d">缓存的组织（S, E, B）与地址划分、直接映射与组相联、写策略、存储器山、矩阵乘法的循环次序与分块、算不命中率的方法</p><p class="dl"><a href="#ics13">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS13-%E9%AB%98%E9%80%9F%E7%BC%93%E5%AD%98%E5%AD%98%E5%82%A8%E5%99%A8-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS13-%E9%AB%98%E9%80%9F%E7%BC%93%E5%AD%98%E5%AD%98%E5%82%A8%E5%99%A8-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics14">程序优化</a><p class="k">第 14 讲</p><p class="d">代码移动、强度削减、公共子表达式；过程调用与内存别名；CPE、现代乱序处理器、延迟界限与吞吐量界限、循环展开与多个累积变量、SIMD、分支预测与条件传送；专题：在 Y86-64 PIPE 上从源程序、汇编到 HCL 优化一个函数</p><p class="dl"><a href="#ics14">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS14-%E7%A8%8B%E5%BA%8F%E4%BC%98%E5%8C%96-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS14-%E7%A8%8B%E5%BA%8F%E4%BC%98%E5%8C%96-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics15">链接</a><p class="k">第 15 讲</p><p class="d">编译驱动程序、ELF 目标文件、符号解析（强弱符号）、重定位（PC 相对与绝对引用的完整算例）、加载；静态库与命令行顺序；共享库、位置无关代码、GOT 与 PLT、dlopen；库打桩的三种方式</p><p class="dl"><a href="#ics15">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS15-%E9%93%BE%E6%8E%A5-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS15-%E9%93%BE%E6%8E%A5-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics16">异常控制流异常与进程</a><p class="k">第 16 讲</p><p class="d">异常与异常表、四类异常、系统调用（x86-64 调用约定与 strace 实测）、缺页；进程的两个抽象、并发、用户模式与内核模式、上下文切换；错误处理与包装函数、fork 与进程图（全部可行输出的枚举与实测）、僵死与回收、wait 与 waitpid、execve 与启动时的栈；专题：数 fork</p><p class="dl"><a href="#ics16">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS16-%E5%BC%82%E5%B8%B8%E6%8E%A7%E5%88%B6%E6%B5%81%E5%BC%82%E5%B8%B8%E4%B8%8E%E8%BF%9B%E7%A8%8B-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS16-%E5%BC%82%E5%B8%B8%E6%8E%A7%E5%88%B6%E6%B5%81%E5%BC%82%E5%B8%B8%E4%B8%8E%E8%BF%9B%E7%A8%8B-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics17">异常控制流信号与非本地跳转</a><p class="k">第 17 讲</p><p class="d">shell 与前台、后台作业；信号的待处理位与阻塞位、发送（进程组、kill、键盘）与接收（pnb、默认行为）；处理程序、嵌套与隐式阻塞、sigprocmask；安全的处理程序（G0–G5，均有实测）；信号不排队、addjob 与 deletejob 的竞争、sigsuspend；setjmp 与 longjmp；专题：带信号的程序的输出</p><p class="dl"><a href="#ics17">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS17-%E5%BC%82%E5%B8%B8%E6%8E%A7%E5%88%B6%E6%B5%81%E4%BF%A1%E5%8F%B7%E4%B8%8E%E9%9D%9E%E6%9C%AC%E5%9C%B0%E8%B7%B3%E8%BD%AC-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS17-%E5%BC%82%E5%B8%B8%E6%8E%A7%E5%88%B6%E6%B5%81%E4%BF%A1%E5%8F%B7%E4%B8%8E%E9%9D%9E%E6%9C%AC%E5%9C%B0%E8%B7%B3%E8%BD%AC-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics18">系统级IO</a><p class="k">第 18 讲</p><p class="d">Unix I/O 与“一切皆文件”；open、read、write 与不足值（strace 实测）；stat 与元数据；描述符表、打开文件表、v-node 表；fork 与 dup2 后的共享；I/O 重定向；标准 I/O 的三种缓冲；RIO 包；三套 I/O 的选择；拓展：Shell Lab 中的 I/O 重定向</p><p class="dl"><a href="#ics18">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS18-%E7%B3%BB%E7%BB%9F%E7%BA%A7IO-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS18-%E7%B3%BB%E7%BB%9F%E7%BA%A7IO-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics19">虚拟内存概念</a><p class="k">第 19 讲</p><p class="d">虚拟寻址与地址空间；虚拟内存作为缓存（页、页表、页命中与缺页、按需调页、工作集与抖动）、内存管理与内存保护的工具；地址翻译；TLB（含覆盖范围实测）；多级页表；专题：手算地址翻译（教材小内存系统）</p><p class="dl"><a href="#ics19">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS19-%E8%99%9A%E6%8B%9F%E5%86%85%E5%AD%98%E6%A6%82%E5%BF%B5-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS19-%E8%99%9A%E6%8B%9F%E5%86%85%E5%AD%98%E6%A6%82%E5%BF%B5-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics20">虚拟内存系统</a><p class="k">第 20 讲</p><p class="d">页表项与 TLB；多级页表与页表的实际大小（VmPTE 实测）；上下文切换与 TLB；小内存系统的三个例子与一道反向翻译的考题；Core i7 的内存系统、页表项格式与四级页表；虚拟索引、物理标记；Linux 的区域与缺页处理；内存映射、共享对象与写时复制（零页、fork、私有与共享映射实测）；再看 fork 与 execve；mmap</p><p class="dl"><a href="#ics20">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS20-%E8%99%9A%E6%8B%9F%E5%86%85%E5%AD%98%E7%B3%BB%E7%BB%9F-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS20-%E8%99%9A%E6%8B%9F%E5%86%85%E5%AD%98%E7%B3%BB%E7%BB%9F-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics21">动态内存分配</a><p class="k">第 21 讲</p><p class="d">malloc 与堆（glibc 的对齐、头部、最小块实测）；吞吐率、峰值利用率与内部、外部碎片；隐式空闲链表；首次、下一次、最佳适配与分割；边界标记与常数时间合并；已分配块不要脚部；显式空闲链表（LIFO 与按地址）；分离的空闲链表与伙伴系统（各方案开销与搜索量实测）；常见内存错误与 gdb、valgrind、AddressSanitizer；标记-清除与保守的垃圾收集</p><p class="dl"><a href="#ics21">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS21-%E5%8A%A8%E6%80%81%E5%86%85%E5%AD%98%E5%88%86%E9%85%8D-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS21-%E5%8A%A8%E6%80%81%E5%86%85%E5%AD%98%E5%88%86%E9%85%8D-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div></div></section><section class="group"><h2>Lab 讲义</h2><div class="cards"><div class="card"><a class="t" href="#lab-archlab">ArchLab</a><p class="k">Lab 专题</p><p class="d">Arch Lab：Y86-64 汇编与编码，从 gcc 的 x86-64 输出逐行翻译再化简；由 irmovq、OPq 推出 iopq，七个填空架构逐空分析（配流水线时间线，含模板笔误）；ncopy 从第 11 讲的办法到循环展开、余数阶梯，再用关键路径分析降低 ac（成功与失败的尝试均有实测）；Lab 测验单选例题与自测；第 0 部分：上手、测评与 Part/Phase 起步路线</p><p class="dl"><a href="#lab-archlab">在线阅读</a><a href="pdf/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-ArchLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-ArchLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#lab-attacklab">AttackLab</a><p class="k">Lab 专题</p><p class="d">Attack Lab：Gets 漏洞与栈帧账本，hex2raw 与 gdb，Phase 1–6 的 Payload 推导，NX/ASLR/Canary 与 ROP，Lab 测验单选例题与自测；第 0 部分：上手、测评与 Part/Phase 起步路线</p><p class="dl"><a href="#lab-attacklab">在线阅读</a><a href="pdf/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-AttackLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-AttackLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#lab-bomblab">BombLab</a><p class="k">Lab 专题</p><p class="d">Bomb Lab：炸弹结构与评分，objdump 与 gdb，方法工具箱（调用约定、循环、switch、递归、链表、二叉树），phase 1–6 与隐藏关逐关详解，常见变体、Lab 测验单选例题与自测；第 0 部分：上手、测评与 Part/Phase 起步路线</p><p class="dl"><a href="#lab-bomblab">在线阅读</a><a href="pdf/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-BombLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-BombLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#lab-cachelab">CacheLab</a><p class="k">Lab 专题</p><p class="d">Cache Lab：评分与工具，缓存模拟器（地址划分、LRU、读 trace、完整代码），转置的分析方法（组号、下界、用 trace 定位），32×32、64×64、60×68 的逐步改进，Lab 测验单选例题与自测；第 0 部分：上手、测评与 Part/Phase 起步路线；第 8 部分：60×68 的 1270 次与 1025 下界证明</p><p class="dl"><a href="#lab-cachelab">在线阅读</a><a href="pdf/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-CacheLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-CacheLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#lab-datalab">DataLab</a><p class="k">Lab 专题</p><p class="d">Data Lab：编码规则与 dlc 计数、方法工具箱、本学期 16 题逐题详解、历年题库拓展 16 题、Lab 测验单选例题与自测；第 0 部分：上手、测评与 Part/Phase 起步路线</p><p class="dl"><a href="#lab-datalab">在线阅读</a><a href="pdf/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-DataLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-DataLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#lab-l0">L0 · Linux环境与工具</a><p class="k">Lab 专题</p><p class="d">L0：做各个 Lab 都要用到的 Linux 命令行与工具——文件与目录（ls、cd、rm、mkdir）、权限与 chmod、grep 与重定向、ssh 密钥登录与 scp、tar、gcc 的常用选项与 make（默认目标、模式规则、.PHONY）、汇编与反汇编、objdump、nm、strings、ldd；所有命令在 Linux 容器中实测；Lab 测验单选例题与自测</p><p class="dl"><a href="#lab-l0">在线阅读</a><a href="pdf/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-L0-Linux%E7%8E%AF%E5%A2%83%E4%B8%8E%E5%B7%A5%E5%85%B7-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-L0-Linux%E7%8E%AF%E5%A2%83%E4%B8%8E%E5%B7%A5%E5%85%B7-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#lab-shelllab">ShellLab</a><p class="k">Lab 专题</p><p class="d">Shell Lab：tsh.c 已给部分的全部定义与辅助函数（逐块讲解并实测），eval 与处理程序要用的系统调用（用 strace 观察 tshref），按动手顺序写出完整的 tsh——内置命令、运行外部程序与重定向、信号处理程序、竞争与阻塞，每一步先给最先想到的写法、用 trace 或实验找出问题再改正（错误写法均实测），参考解答 sdriver 满分；检查返回值、风格与调试方法；Lab 测验单选例题与自测；第 0 部分：上手、测评与 trace 分组的起步路线</p><p class="dl"><a href="#lab-shelllab">在线阅读</a><a href="pdf/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-ShellLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-ShellLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div></div></section><section class="group"><h2>考试讲义</h2><div class="cards"><div class="card"><a class="t" href="#test2026-1">2026 年第 1 次阶段测验 · 试题解析</a><p class="k">第 2–8 讲</p><p class="d">2026 年第 1 次阶段测验逐题解析</p><p class="dl"><a href="#test2026-1">在线阅读</a><a href="pdf/%E8%80%83%E8%AF%95%E8%AE%B2%E4%B9%89/ICS2026%E7%AC%AC1%E6%AC%A1%E9%98%B6%E6%AE%B5%E6%B5%8B%E9%AA%8C-%E8%AF%95%E9%A2%98%E8%A7%A3%E6%9E%90.pdf">PDF</a><a href="word/%E8%80%83%E8%AF%95%E8%AE%B2%E4%B9%89/ICS2026%E7%AC%AC1%E6%AC%A1%E9%98%B6%E6%AE%B5%E6%B5%8B%E9%AA%8C-%E8%AF%95%E9%A2%98%E8%A7%A3%E6%9E%90.docx" download>Word</a></p></div><div class="card"><a class="t" href="#test2026-2">2026 年第 2 次阶段测验 · 试题解析</a><p class="k">第 9–17 讲</p><p class="d">2026 年第 2 次阶段测验逐题解析（官方答案均已用模拟器和实测核对）、易错点表与期末复习建议</p><p class="dl"><a href="#test2026-2">在线阅读</a><a href="pdf/%E8%80%83%E8%AF%95%E8%AE%B2%E4%B9%89/ICS2026%E7%AC%AC2%E6%AC%A1%E9%98%B6%E6%AE%B5%E6%B5%8B%E9%AA%8C-%E8%AF%95%E9%A2%98%E8%A7%A3%E6%9E%90.pdf">PDF</a><a href="word/%E8%80%83%E8%AF%95%E8%AE%B2%E4%B9%89/ICS2026%E7%AC%AC2%E6%AC%A1%E9%98%B6%E6%AE%B5%E6%B5%8B%E9%AA%8C-%E8%AF%95%E9%A2%98%E8%A7%A3%E6%9E%90.docx" download>Word</a></p></div><div class="card"><a class="t" href="#sprint-2-8">阶段测验冲刺复习讲义 · 第2-8讲</a><p class="k">第 2–8 讲</p><p class="d">第 1 次阶段测验的考点、题型、解题模板与陷阱</p><p class="dl"><a href="#sprint-2-8">在线阅读</a><a href="pdf/%E8%80%83%E8%AF%95%E8%AE%B2%E4%B9%89/ICS%E9%98%B6%E6%AE%B5%E6%B5%8B%E9%AA%8C%E5%86%B2%E5%88%BA%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89-%E7%AC%AC2-8%E8%AE%B2.pdf">PDF</a><a href="word/%E8%80%83%E8%AF%95%E8%AE%B2%E4%B9%89/ICS%E9%98%B6%E6%AE%B5%E6%B5%8B%E9%AA%8C%E5%86%B2%E5%88%BA%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89-%E7%AC%AC2-8%E8%AE%B2.docx" download>Word</a></p></div><div class="card"><a class="t" href="#sprint-9-17">阶段测验冲刺复习讲义 · 第9-17讲</a><p class="k">第 9–17 讲</p><p class="d">第 9–17 讲的考情分析（2025 年第 2 次测验结构、今年范围的判断）、必背公式与规则、分讲题型与例题、2025 年试卷逐题解析（三处官方答案与课件定义不一致之处）、往年期中期末代表题、陷阱清单与考前检查；第 17 讲暂据 2025 版课件</p><p class="dl"><a href="#sprint-9-17">在线阅读</a><a href="pdf/%E8%80%83%E8%AF%95%E8%AE%B2%E4%B9%89/ICS%E9%98%B6%E6%AE%B5%E6%B5%8B%E9%AA%8C%E5%86%B2%E5%88%BA%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89-%E7%AC%AC9-17%E8%AE%B2.pdf">PDF</a><a href="word/%E8%80%83%E8%AF%95%E8%AE%B2%E4%B9%89/ICS%E9%98%B6%E6%AE%B5%E6%B5%8B%E9%AA%8C%E5%86%B2%E5%88%BA%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89-%E7%AC%AC9-17%E8%AE%B2.docx" download>Word</a></p></div></div></section></section><section class="doc-pane" id="pane-readme" data-title="讲义使用说明 · ICS 复习讲义"><header class="cover"><h1 class="title">讲义使用说明</h1></header><h3 id="readme-s1">1　这套讲义是什么<a class="anchor" href="#readme-s1">#</a></h3>
+<section class="doc-pane active" id="pane-home" data-title="ICS 复习讲义"><header class="hero"><h1>ICS 复习讲义</h1><p>计算机系统导论（ICS，CS:APP 第 3 版）复习讲义：课程讲义、Lab 讲义与考试讲义。</p><p>每份讲义都有三种格式：在线阅读（本网页）、PDF（下载即用）、Word（方便自己修改）。先读<a href="#author-note"><strong>作者的话（必读！！）</strong></a>与<a href="#readme">讲义使用说明</a>。</p></header>
+<section class="km-map" id="km-map" aria-label="计算机系统知识地图">
+  <div class="km-head">
+    <h2>hello 的一生 <span class="km-sub">从写下 hello.c 到 Ctrl-C 结束，每一站对应哪几讲</span></h2>
+    <div class="km-ctrl">
+      <button type="button" id="km-play">▶ 逐站播放</button>
+      <button type="button" id="km-fold">收起</button>
+    </div>
+  </div>
+  <div class="km-content">
+    <div class="km-line" id="km-line" role="tablist"></div>
+    <div class="km-prog" id="km-prog"><i></i></div>
+    <div class="km-body">
+      <article class="km-card" id="km-card" aria-live="polite"></article>
+      <div class="km-fig">
+        <svg id="km-sys" viewBox="0 0 640 436" role="img" aria-label="计算机系统剖面图">
+          <rect class="km-grp" x="8" y="14" width="246" height="264" rx="10"/>
+          <text class="km-th" x="20" y="34">CPU 芯片</text>
+          <g class="km-rg" data-r="regs"><title>寄存器文件</title><rect x="20" y="44" width="106" height="40"/><text x="73" y="69" text-anchor="middle">寄存器文件</text></g>
+          <g class="km-rg" data-r="alu"><title>PC 与 ALU</title><rect x="134" y="44" width="108" height="40"/><text x="188" y="69" text-anchor="middle">PC · ALU</text></g>
+          <g class="km-rg" data-r="pipe"><title>流水线与乱序执行功能单元</title><rect x="20" y="92" width="222" height="38"/><text x="131" y="116" text-anchor="middle">流水线 · 乱序功能单元</text></g>
+          <g class="km-rg" data-r="mmu"><title>MMU 与 TLB 地址翻译</title><rect x="20" y="138" width="222" height="36"/><text x="131" y="161" text-anchor="middle">MMU · TLB（地址翻译）</text></g>
+          <g class="km-rg" data-r="cache"><title>L1 指令/数据高速缓存</title><rect x="20" y="182" width="106" height="36"/><text x="73" y="205" text-anchor="middle">L1 i / L1 d</text></g>
+          <g class="km-rg" data-r="cache"><title>L2 私有高速缓存</title><rect x="134" y="182" width="108" height="36"/><text x="188" y="205" text-anchor="middle">L2</text></g>
+          <g class="km-rg" data-r="cache"><title>L3 共享高速缓存</title><rect x="20" y="226" width="222" height="40"/><text x="131" y="251" text-anchor="middle">L3（各核共享）</text></g>
+
+          <path class="km-wire" data-w="mem" d="M254 244 H 286"/>
+          <path class="km-wire" data-w="bridge" d="M270 244 V 338"/>
+          <text class="km-ts" x="270" y="234" text-anchor="middle">总线</text>
+
+          <rect class="km-grp" x="286" y="14" width="112" height="264" rx="10"/>
+          <text class="km-th" x="297" y="34">主存 DRAM</text>
+          <g class="km-rg" data-r="pt"><title>进程页表</title><rect x="296" y="44" width="92" height="48"/><text x="342" y="65" text-anchor="middle">页表</text><text class="km-ts" x="342" y="83" text-anchor="middle">每进程一份</text></g>
+          <g class="km-rg" data-r="dram"><title>物理页（缓存磁盘上的虚拟页）</title><rect x="296" y="100" width="92" height="166"/>
+            <text x="342" y="168" text-anchor="middle">物理页</text>
+            <text class="km-ts" x="342" y="188" text-anchor="middle">缓存磁盘上</text>
+            <text class="km-ts" x="342" y="204" text-anchor="middle">的虚拟页</text></g>
+
+          <path class="km-wire" data-w="iobus" d="M62 338 H 362"/>
+          <text class="km-ts" x="292" y="330">I/O 总线</text>
+
+          <path class="km-wire" data-w="disk" d="M62 338 V 354"/>
+          <g class="km-rg" data-r="disk"><title>磁盘 / SSD</title><rect x="8" y="354" width="110" height="62"/><text x="63" y="380" text-anchor="middle">磁盘 / SSD</text><text class="km-ts" x="63" y="400" text-anchor="middle">hello.c / hello</text></g>
+
+          <path class="km-wire" data-w="kbd" d="M164 338 V 354"/>
+          <g class="km-rg" data-r="kbd"><title>键盘输入</title><rect x="125" y="354" width="78" height="62"/><text x="164" y="380" text-anchor="middle">键盘</text><text class="km-ts" x="164" y="400" text-anchor="middle">Ctrl-C</text></g>
+
+          <path class="km-wire" data-w="term" d="M260 338 V 354"/>
+          <g class="km-rg" data-r="term"><title>显示器与终端</title><rect x="210" y="354" width="100" height="62"/><text x="260" y="380" text-anchor="middle">显示器/终端</text><text class="km-ts" x="260" y="400" text-anchor="middle">hello, world</text></g>
+
+          <path class="km-wire" data-w="net" d="M362 338 V 354"/>
+          <g class="km-rg todo-rg" data-r="net"><title>网络适配器（第 22 讲起）</title><rect x="317" y="354" width="88" height="62"/><text x="361" y="380" text-anchor="middle">网卡</text><text class="km-ts" x="361" y="400" text-anchor="middle">L22+ 套接字</text></g>
+
+          <text class="km-th" x="444" y="24" text-anchor="start">hello 的虚拟地址空间</text>
+          <text class="km-ts" x="632" y="24" text-anchor="end">高地址</text>
+          <g class="km-rg sw" data-r="kern"><title>内核虚拟内存</title><rect x="444" y="34" width="188" height="54"/><text x="538" y="57" text-anchor="middle">内核</text><text class="km-ts" x="538" y="76" text-anchor="middle">进程 · 信号 · 文件 · 页表</text></g>
+          <g class="km-rg sw" data-r="stack"><title>用户栈</title><rect x="444" y="96" width="188" height="40"/><text x="538" y="121" text-anchor="middle">用户栈 ↓</text></g>
+          <rect x="444" y="142" width="188" height="18" fill="none" stroke="var(--km-sw-bd)" stroke-dasharray="3 3" rx="4"/>
+          <g class="km-rg sw" data-r="shlib"><title>共享库映射区（libc）</title><rect x="444" y="166" width="188" height="40"/><text x="538" y="191" text-anchor="middle">共享库（libc）</text></g>
+          <rect x="444" y="212" width="188" height="18" fill="none" stroke="var(--km-sw-bd)" stroke-dasharray="3 3" rx="4"/>
+          <g class="km-rg sw" data-r="heap"><title>运行时堆（malloc / sbrk）</title><rect x="444" y="236" width="188" height="40"/><text x="538" y="261" text-anchor="middle">堆 ↑（malloc）</text></g>
+          <g class="km-rg sw" data-r="data"><title>.data 与 .bss 全局数据段</title><rect x="444" y="284" width="188" height="38"/><text x="538" y="308" text-anchor="middle">.data / .bss</text></g>
+          <g class="km-rg sw" data-r="text"><title>.text 只读代码段</title><rect x="444" y="330" width="188" height="38"/><text x="538" y="354" text-anchor="middle">.text（代码）</text></g>
+          <text class="km-ts" x="538" y="390" text-anchor="middle">低地址（0x400000 起）</text>
+
+          <path class="km-va" data-va="1" d="M242 156 H 270 V 68 H 296"/>
+          <path class="km-va" data-va="1" d="M388 68 H 444"/>
+          <g class="km-vatag" data-va="1">
+            <rect x="399" y="44" width="43" height="18" rx="4" fill="var(--bg)" stroke="var(--km-sw-bd)" stroke-width="1"/>
+            <text class="km-ts" x="420.5" y="56.5" text-anchor="middle" style="font-size:10px;font-weight:600">VA↔PA</text>
+          </g>
+        </svg>
+        <div class="km-cap">点击图中任意部件，可循环跳到用到它的站</div>
+      </div>
+    </div>
+    <div class="km-foot">
+      <span>紫色标签为配套 Lab；支持键盘 ← / → 切站。</span>
+      <span>其他入口：<a href="#lab-l0">L0 工具</a> · <a href="#sprint-2-8">第 1 次测验冲刺</a> · <a href="#sprint-9-17">第 2 次测验冲刺</a></span>
+    </div>
+  </div>
+</section>
+<section class="sim-banner"><div><h2>交互式网页版模拟器</h2><p>配套实验工具，单文件离线可用（已更新至第 20 讲）：支持 PIPE/SEQ 流水线、存储器山与缓存可视化、HCL、程序优化、数据编码、结构体对齐、栈帧、链接、进程图、信号位向量、文件表与缓冲、地址翻译，以及多级页表/PTE、内存映射与写时复制、Linux 区域与缺页。</p></div><a class="sim-btn" href="simulator.html" target="_blank" rel="noopener">打开网页版模拟器 ↗</a></section><section class="cl-card"><div class="cl-card-head"><h2>最近更新</h2><a class="cl-more" href="#changelog">查看全部更新日志 →</a></div><p class="cl-card-title">2026-11-30｜新增与完善第 21 讲、补全第 20 讲研讨题及全站总结段落列表化修订</p><ul><li><strong>新增并完善第 21 讲《动态内存分配》</strong>：覆盖 <code>malloc</code>/<code>free</code> 与堆、吞吐率与峰值利用率、内/外部碎片、隐式/显式/分离空闲链表、边界标记与常数时间合并、伙伴系统、常见内存错误与 Valgrind/AddressSanitizer、标记-清除与保守垃圾收集，补全 21 幅新插图与《附录：课件代码逐段讲解》，附实测、研讨题、作业题与自测题；首页与《讲义使用说明》同步更新至第 1–21 讲。</li><li><strong>第 20 讲补全研讨题</strong>：《ICS20-虚拟内存系统-复习讲义》补齐小班研讨题解答，「参考答案专题」同步接入快捷跳转。</li><li><strong>全站长总结段落改写为列表</strong>：按修订规范排查全站讲义，将第 11–17、19–20 讲、Arch/Cache/Data/L0/Shell Lab 及第 9–17 讲冲刺讲义中共 51 处并列长总结与易错点段落改写为清晰的项目/编号列表（保留全部原文数据与推导）。</li><li><strong>术语与缩写专题扩充</strong>：补入第 21 讲 15 条核心词条（全站共 172 条），正文标注与全文搜索同步覆盖第 21 讲。</li><li><strong>网页版首页新增交互式总览知识地图「hello 的一生」</strong>：以 <code>hello.c</code> 从编写、编译、链接、加载运行到输出与 Ctrl-C 终止的 12 站主线串联第 1–21 讲与全部配套 Lab，右侧配备可点击联动的硬件与虚拟地址空间剖面图，支持逐站播放、键盘切站与收起折叠。</li><li><strong>第 1–21 讲开篇视觉知识地图与语句润色</strong>：仿第 21 讲大字极简三层结构，为第 1–21 讲全部 20 份课程讲义统一配备开篇「知识框架」图，并为第 13–21 讲核心 C 源码补齐块级分段与行内关键注释，并为第 21 讲新增概念示意图；同步排查并润色第 1–21 讲第一、二梯队语句可读性问题（共 59 处）。</li></ul></section><section class="group"><h2>课程讲义</h2><div class="cards"><div class="card"><a class="t" href="#ics01-02">课程概览与位字节整数</a><p class="k">第 1–2 讲</p><p class="d">课程概览；位、字节与整数（编码、扩展截断、加法乘法、移位）</p><p class="dl"><a href="#ics01-02">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS01-02-%E8%AF%BE%E7%A8%8B%E6%A6%82%E8%A7%88%E4%B8%8E%E4%BD%8D%E5%AD%97%E8%8A%82%E6%95%B4%E6%95%B0-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS01-02-%E8%AF%BE%E7%A8%8B%E6%A6%82%E8%A7%88%E4%B8%8E%E4%BD%8D%E5%AD%97%E8%8A%82%E6%95%B4%E6%95%B0-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics03">浮点数</a><p class="k">第 3 讲</p><p class="d">IEEE 754 编码、舍入、浮点运算的性质</p><p class="dl"><a href="#ics03">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS03-%E6%B5%AE%E7%82%B9%E6%95%B0-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS03-%E6%B5%AE%E7%82%B9%E6%95%B0-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics04">机器级编程基础</a><p class="k">第 4 讲</p><p class="d">x86-64 寄存器、寻址模式、mov/lea、算术逻辑指令</p><p class="dl"><a href="#ics04">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS04-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS04-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics05">机器级编程控制</a><p class="k">第 5 讲</p><p class="d">条件码、条件跳转与条件传送、循环、switch</p><p class="dl"><a href="#ics05">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS05-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E6%8E%A7%E5%88%B6-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS05-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E6%8E%A7%E5%88%B6-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics06">机器级编程过程</a><p class="k">第 6 讲</p><p class="d">栈与栈帧、参数传递、寄存器保存约定、递归</p><p class="dl"><a href="#ics06">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS06-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E8%BF%87%E7%A8%8B-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS06-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E8%BF%87%E7%A8%8B-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics07">机器级编程数据</a><p class="k">第 7 讲</p><p class="d">数组、多维数组、结构体与对齐、浮点指令</p><p class="dl"><a href="#ics07">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS07-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E6%95%B0%E6%8D%AE-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS07-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E6%95%B0%E6%8D%AE-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics08">机器级编程高级主题</a><p class="k">第 8 讲</p><p class="d">联合、字节序、内存布局、缓冲区溢出的原理与防御</p><p class="dl"><a href="#ics08">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS08-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS08-%E6%9C%BA%E5%99%A8%E7%BA%A7%E7%BC%96%E7%A8%8B%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics09">处理器体系结构ISA与逻辑设计</a><p class="k">第 9 讲</p><p class="d">Y86-64 指令集与编码、组合逻辑、HCL、存储部件</p><p class="dl"><a href="#ics09">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS09-%E5%A4%84%E7%90%86%E5%99%A8%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84ISA%E4%B8%8E%E9%80%BB%E8%BE%91%E8%AE%BE%E8%AE%A1-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS09-%E5%A4%84%E7%90%86%E5%99%A8%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84ISA%E4%B8%8E%E9%80%BB%E8%BE%91%E8%AE%BE%E8%AE%A1-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics10">处理器体系结构顺序实现SEQ</a><p class="k">第 10 讲</p><p class="d">SEQ 的六个阶段、各阶段逻辑与 HCL、时序</p><p class="dl"><a href="#ics10">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS10-%E5%A4%84%E7%90%86%E5%99%A8%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84%E9%A1%BA%E5%BA%8F%E5%AE%9E%E7%8E%B0SEQ-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS10-%E5%A4%84%E7%90%86%E5%99%A8%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84%E9%A1%BA%E5%BA%8F%E5%AE%9E%E7%8E%B0SEQ-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics11">处理器体系结构流水线PIPE</a><p class="k">第 11 讲</p><p class="d">流水线原理、PIPE 的结构、数据与控制冒险（转发、暂停、预测）、现代 CPU 对比</p><p class="dl"><a href="#ics11">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS11-%E5%A4%84%E7%90%86%E5%99%A8%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84%E6%B5%81%E6%B0%B4%E7%BA%BFPIPE-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS11-%E5%A4%84%E7%90%86%E5%99%A8%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84%E6%B5%81%E6%B0%B4%E7%BA%BFPIPE-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics12">存储器层次结构</a><p class="k">第 12 讲</p><p class="d">SRAM 与 DRAM、磁盘与 SSD 的结构和访问时间、局部性、存储器层次结构与三类缓存不命中</p><p class="dl"><a href="#ics12">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS12-%E5%AD%98%E5%82%A8%E5%99%A8%E5%B1%82%E6%AC%A1%E7%BB%93%E6%9E%84-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS12-%E5%AD%98%E5%82%A8%E5%99%A8%E5%B1%82%E6%AC%A1%E7%BB%93%E6%9E%84-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics13">高速缓存存储器</a><p class="k">第 13 讲</p><p class="d">缓存的组织（S, E, B）与地址划分、直接映射与组相联、写策略、存储器山、矩阵乘法的循环次序与分块、算不命中率的方法</p><p class="dl"><a href="#ics13">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS13-%E9%AB%98%E9%80%9F%E7%BC%93%E5%AD%98%E5%AD%98%E5%82%A8%E5%99%A8-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS13-%E9%AB%98%E9%80%9F%E7%BC%93%E5%AD%98%E5%AD%98%E5%82%A8%E5%99%A8-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics14">程序优化</a><p class="k">第 14 讲</p><p class="d">代码移动、强度削减、公共子表达式；过程调用与内存别名；CPE、现代乱序处理器、延迟界限与吞吐量界限、循环展开与多个累积变量、SIMD、分支预测与条件传送；专题：在 Y86-64 PIPE 上从源程序、汇编到 HCL 优化一个函数</p><p class="dl"><a href="#ics14">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS14-%E7%A8%8B%E5%BA%8F%E4%BC%98%E5%8C%96-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS14-%E7%A8%8B%E5%BA%8F%E4%BC%98%E5%8C%96-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics15">链接</a><p class="k">第 15 讲</p><p class="d">编译驱动程序、ELF 目标文件、符号解析（强弱符号）、重定位（PC 相对与绝对引用的完整算例）、加载；静态库与命令行顺序；共享库、位置无关代码、GOT 与 PLT、dlopen；库打桩的三种方式</p><p class="dl"><a href="#ics15">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS15-%E9%93%BE%E6%8E%A5-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS15-%E9%93%BE%E6%8E%A5-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics16">异常控制流异常与进程</a><p class="k">第 16 讲</p><p class="d">异常与异常表、四类异常、系统调用（x86-64 调用约定与 strace 实测）、缺页；进程的两个抽象、并发、用户模式与内核模式、上下文切换；错误处理与包装函数、fork 与进程图（全部可行输出的枚举与实测）、僵死与回收、wait 与 waitpid、execve 与启动时的栈；专题：数 fork</p><p class="dl"><a href="#ics16">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS16-%E5%BC%82%E5%B8%B8%E6%8E%A7%E5%88%B6%E6%B5%81%E5%BC%82%E5%B8%B8%E4%B8%8E%E8%BF%9B%E7%A8%8B-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS16-%E5%BC%82%E5%B8%B8%E6%8E%A7%E5%88%B6%E6%B5%81%E5%BC%82%E5%B8%B8%E4%B8%8E%E8%BF%9B%E7%A8%8B-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics17">异常控制流信号与非本地跳转</a><p class="k">第 17 讲</p><p class="d">shell 与前台、后台作业；信号的待处理位与阻塞位、发送（进程组、kill、键盘）与接收（pnb、默认行为）；处理程序、嵌套与隐式阻塞、sigprocmask；安全的处理程序（G0–G5，均有实测）；信号不排队、addjob 与 deletejob 的竞争、sigsuspend；setjmp 与 longjmp；专题：带信号的程序的输出</p><p class="dl"><a href="#ics17">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS17-%E5%BC%82%E5%B8%B8%E6%8E%A7%E5%88%B6%E6%B5%81%E4%BF%A1%E5%8F%B7%E4%B8%8E%E9%9D%9E%E6%9C%AC%E5%9C%B0%E8%B7%B3%E8%BD%AC-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS17-%E5%BC%82%E5%B8%B8%E6%8E%A7%E5%88%B6%E6%B5%81%E4%BF%A1%E5%8F%B7%E4%B8%8E%E9%9D%9E%E6%9C%AC%E5%9C%B0%E8%B7%B3%E8%BD%AC-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics18">系统级IO</a><p class="k">第 18 讲</p><p class="d">Unix I/O 与“一切皆文件”；open、read、write 与不足值（strace 实测）；stat 与元数据；描述符表、打开文件表、v-node 表；fork 与 dup2 后的共享；I/O 重定向；标准 I/O 的三种缓冲；RIO 包；三套 I/O 的选择；拓展：Shell Lab 中的 I/O 重定向</p><p class="dl"><a href="#ics18">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS18-%E7%B3%BB%E7%BB%9F%E7%BA%A7IO-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS18-%E7%B3%BB%E7%BB%9F%E7%BA%A7IO-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics19">虚拟内存概念</a><p class="k">第 19 讲</p><p class="d">虚拟寻址与地址空间；虚拟内存作为缓存（页、页表、页命中与缺页、按需调页、工作集与抖动）、内存管理与内存保护的工具；地址翻译；TLB（含覆盖范围实测）；多级页表；专题：手算地址翻译（教材小内存系统）</p><p class="dl"><a href="#ics19">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS19-%E8%99%9A%E6%8B%9F%E5%86%85%E5%AD%98%E6%A6%82%E5%BF%B5-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS19-%E8%99%9A%E6%8B%9F%E5%86%85%E5%AD%98%E6%A6%82%E5%BF%B5-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics20">虚拟内存系统</a><p class="k">第 20 讲</p><p class="d">页表项与 TLB；多级页表与页表的实际大小（VmPTE 实测）；上下文切换与 TLB；小内存系统的三个例子与一道反向翻译的考题；Core i7 的内存系统、页表项格式与四级页表；虚拟索引、物理标记；Linux 的区域与缺页处理；内存映射、共享对象与写时复制（零页、fork、私有与共享映射实测）；再看 fork 与 execve；mmap</p><p class="dl"><a href="#ics20">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS20-%E8%99%9A%E6%8B%9F%E5%86%85%E5%AD%98%E7%B3%BB%E7%BB%9F-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS20-%E8%99%9A%E6%8B%9F%E5%86%85%E5%AD%98%E7%B3%BB%E7%BB%9F-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#ics21">动态内存分配</a><p class="k">第 21 讲</p><p class="d">malloc 与堆（glibc 的对齐、头部、最小块实测）；吞吐率、峰值利用率与内部、外部碎片；隐式空闲链表；首次、下一次、最佳适配与分割；边界标记与常数时间合并；已分配块不要脚部；显式空闲链表（LIFO 与按地址）；分离的空闲链表与伙伴系统（各方案开销与搜索量实测）；常见内存错误与 gdb、valgrind、AddressSanitizer；标记-清除与保守的垃圾收集</p><p class="dl"><a href="#ics21">在线阅读</a><a href="pdf/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS21-%E5%8A%A8%E6%80%81%E5%86%85%E5%AD%98%E5%88%86%E9%85%8D-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/%E8%AF%BE%E7%A8%8B%E8%AE%B2%E4%B9%89/ICS21-%E5%8A%A8%E6%80%81%E5%86%85%E5%AD%98%E5%88%86%E9%85%8D-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div></div></section><section class="group"><h2>Lab 讲义</h2><div class="cards"><div class="card"><a class="t" href="#lab-archlab">ArchLab</a><p class="k">Lab 专题</p><p class="d">Arch Lab：Y86-64 汇编与编码，从 gcc 的 x86-64 输出逐行翻译再化简；由 irmovq、OPq 推出 iopq，七个填空架构逐空分析（配流水线时间线，含模板笔误）；ncopy 从第 11 讲的办法到循环展开、余数阶梯，再用关键路径分析降低 ac（成功与失败的尝试均有实测）；Lab 测验单选例题与自测；第 0 部分：上手、测评与 Part/Phase 起步路线</p><p class="dl"><a href="#lab-archlab">在线阅读</a><a href="pdf/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-ArchLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-ArchLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#lab-attacklab">AttackLab</a><p class="k">Lab 专题</p><p class="d">Attack Lab：Gets 漏洞与栈帧账本，hex2raw 与 gdb，Phase 1–6 的 Payload 推导，NX/ASLR/Canary 与 ROP，Lab 测验单选例题与自测；第 0 部分：上手、测评与 Part/Phase 起步路线</p><p class="dl"><a href="#lab-attacklab">在线阅读</a><a href="pdf/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-AttackLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-AttackLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#lab-bomblab">BombLab</a><p class="k">Lab 专题</p><p class="d">Bomb Lab：炸弹结构与评分，objdump 与 gdb，方法工具箱（调用约定、循环、switch、递归、链表、二叉树），phase 1–6 与隐藏关逐关详解，常见变体、Lab 测验单选例题与自测；第 0 部分：上手、测评与 Part/Phase 起步路线</p><p class="dl"><a href="#lab-bomblab">在线阅读</a><a href="pdf/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-BombLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-BombLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#lab-cachelab">CacheLab</a><p class="k">Lab 专题</p><p class="d">Cache Lab：评分与工具，缓存模拟器（地址划分、LRU、读 trace、完整代码），转置的分析方法（组号、下界、用 trace 定位），32×32、64×64、60×68 的逐步改进，Lab 测验单选例题与自测；第 0 部分：上手、测评与 Part/Phase 起步路线；第 8 部分：60×68 的 1270 次与 1025 下界证明</p><p class="dl"><a href="#lab-cachelab">在线阅读</a><a href="pdf/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-CacheLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-CacheLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#lab-datalab">DataLab</a><p class="k">Lab 专题</p><p class="d">Data Lab：编码规则与 dlc 计数、方法工具箱、本学期 16 题逐题详解、历年题库拓展 16 题、Lab 测验单选例题与自测；第 0 部分：上手、测评与 Part/Phase 起步路线</p><p class="dl"><a href="#lab-datalab">在线阅读</a><a href="pdf/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-DataLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-DataLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#lab-l0">L0 · Linux环境与工具</a><p class="k">Lab 专题</p><p class="d">L0：做各个 Lab 都要用到的 Linux 命令行与工具——文件与目录（ls、cd、rm、mkdir）、权限与 chmod、grep 与重定向、ssh 密钥登录与 scp、tar、gcc 的常用选项与 make（默认目标、模式规则、.PHONY）、汇编与反汇编、objdump、nm、strings、ldd；所有命令在 Linux 容器中实测；Lab 测验单选例题与自测</p><p class="dl"><a href="#lab-l0">在线阅读</a><a href="pdf/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-L0-Linux%E7%8E%AF%E5%A2%83%E4%B8%8E%E5%B7%A5%E5%85%B7-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-L0-Linux%E7%8E%AF%E5%A2%83%E4%B8%8E%E5%B7%A5%E5%85%B7-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div><div class="card"><a class="t" href="#lab-shelllab">ShellLab</a><p class="k">Lab 专题</p><p class="d">Shell Lab：tsh.c 已给部分的全部定义与辅助函数（逐块讲解并实测），eval 与处理程序要用的系统调用（用 strace 观察 tshref），按动手顺序写出完整的 tsh——内置命令、运行外部程序与重定向、信号处理程序、竞争与阻塞，每一步先给最先想到的写法、用 trace 或实验找出问题再改正（错误写法均实测），参考解答 sdriver 满分；检查返回值、风格与调试方法；Lab 测验单选例题与自测；第 0 部分：上手、测评与 trace 分组的起步路线</p><p class="dl"><a href="#lab-shelllab">在线阅读</a><a href="pdf/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-ShellLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.pdf">PDF</a><a href="word/Lab%E8%AE%B2%E4%B9%89/ICS-Lab-ShellLab-%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89.docx" download>Word</a></p></div></div></section><section class="group"><h2>考试讲义</h2><div class="cards"><div class="card"><a class="t" href="#test2026-1">2026 年第 1 次阶段测验 · 试题解析</a><p class="k">第 2–8 讲</p><p class="d">2026 年第 1 次阶段测验逐题解析</p><p class="dl"><a href="#test2026-1">在线阅读</a><a href="pdf/%E8%80%83%E8%AF%95%E8%AE%B2%E4%B9%89/ICS2026%E7%AC%AC1%E6%AC%A1%E9%98%B6%E6%AE%B5%E6%B5%8B%E9%AA%8C-%E8%AF%95%E9%A2%98%E8%A7%A3%E6%9E%90.pdf">PDF</a><a href="word/%E8%80%83%E8%AF%95%E8%AE%B2%E4%B9%89/ICS2026%E7%AC%AC1%E6%AC%A1%E9%98%B6%E6%AE%B5%E6%B5%8B%E9%AA%8C-%E8%AF%95%E9%A2%98%E8%A7%A3%E6%9E%90.docx" download>Word</a></p></div><div class="card"><a class="t" href="#test2026-2">2026 年第 2 次阶段测验 · 试题解析</a><p class="k">第 9–17 讲</p><p class="d">2026 年第 2 次阶段测验逐题解析（官方答案均已用模拟器和实测核对）、易错点表与期末复习建议</p><p class="dl"><a href="#test2026-2">在线阅读</a><a href="pdf/%E8%80%83%E8%AF%95%E8%AE%B2%E4%B9%89/ICS2026%E7%AC%AC2%E6%AC%A1%E9%98%B6%E6%AE%B5%E6%B5%8B%E9%AA%8C-%E8%AF%95%E9%A2%98%E8%A7%A3%E6%9E%90.pdf">PDF</a><a href="word/%E8%80%83%E8%AF%95%E8%AE%B2%E4%B9%89/ICS2026%E7%AC%AC2%E6%AC%A1%E9%98%B6%E6%AE%B5%E6%B5%8B%E9%AA%8C-%E8%AF%95%E9%A2%98%E8%A7%A3%E6%9E%90.docx" download>Word</a></p></div><div class="card"><a class="t" href="#sprint-2-8">阶段测验冲刺复习讲义 · 第2-8讲</a><p class="k">第 2–8 讲</p><p class="d">第 1 次阶段测验的考点、题型、解题模板与陷阱</p><p class="dl"><a href="#sprint-2-8">在线阅读</a><a href="pdf/%E8%80%83%E8%AF%95%E8%AE%B2%E4%B9%89/ICS%E9%98%B6%E6%AE%B5%E6%B5%8B%E9%AA%8C%E5%86%B2%E5%88%BA%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89-%E7%AC%AC2-8%E8%AE%B2.pdf">PDF</a><a href="word/%E8%80%83%E8%AF%95%E8%AE%B2%E4%B9%89/ICS%E9%98%B6%E6%AE%B5%E6%B5%8B%E9%AA%8C%E5%86%B2%E5%88%BA%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89-%E7%AC%AC2-8%E8%AE%B2.docx" download>Word</a></p></div><div class="card"><a class="t" href="#sprint-9-17">阶段测验冲刺复习讲义 · 第9-17讲</a><p class="k">第 9–17 讲</p><p class="d">第 9–17 讲的考情分析（2025 年第 2 次测验结构、今年范围的判断）、必背公式与规则、分讲题型与例题、2025 年试卷逐题解析（三处官方答案与课件定义不一致之处）、往年期中期末代表题、陷阱清单与考前检查；第 17 讲暂据 2025 版课件</p><p class="dl"><a href="#sprint-9-17">在线阅读</a><a href="pdf/%E8%80%83%E8%AF%95%E8%AE%B2%E4%B9%89/ICS%E9%98%B6%E6%AE%B5%E6%B5%8B%E9%AA%8C%E5%86%B2%E5%88%BA%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89-%E7%AC%AC9-17%E8%AE%B2.pdf">PDF</a><a href="word/%E8%80%83%E8%AF%95%E8%AE%B2%E4%B9%89/ICS%E9%98%B6%E6%AE%B5%E6%B5%8B%E9%AA%8C%E5%86%B2%E5%88%BA%E5%A4%8D%E4%B9%A0%E8%AE%B2%E4%B9%89-%E7%AC%AC9-17%E8%AE%B2.docx" download>Word</a></p></div></div></section></section><section class="doc-pane" id="pane-readme" data-title="讲义使用说明 · ICS 复习讲义"><header class="cover"><h1 class="title">讲义使用说明</h1></header><h3 id="readme-s1">1　这套讲义是什么<a class="anchor" href="#readme-s1">#</a></h3>
 <p>这是一套为北京大学《计算机系统导论》（ICS）自编的复习讲义，按课堂讲授的顺序，把每一讲课件的全部重要知识点整理成连贯的文字，并配上自绘的图、原生 Word 表格、完整的研讨题和作业题解答、复习速查与自测题。它的目标有两个：一是让没有课件在手的读者也能读懂每一个知识点，课件中的图、例子、数值和代码都在讲义里完整呈现，“课件 p.x”只作为出处标注；二是把课堂上一带而过的推导、前提和边界条件讲透，例如浮点舍入的每一位如何得到、某段汇编为什么这样分配寄存器、某个硬件信号为什么取这个值。</p>
 <p>讲义不是课程的官方材料，也不能代替听课和读教材。它由一名选课学生在复习过程中与 AI 助手合作编写，所有数值结论都用程序实际运行核对过（见第 6 节），但仍可能有疏漏。遇到与老师课堂讲法、教材或助教答复不一致的地方，请以后者为准，也欢迎把发现的问题反馈给分享者。</p>
 <p>除了下载本地文件，全套讲义也同步发布在课程网站 <a href="https://aobakaolengmian.github.io/ICS2026-FALL/"><span style="color:#2E75B6">https://aobakaolengmian.github.io/ICS2026-FALL/</span></a>，支持在线阅读（带多级目录折叠、全站小节搜索与自测答案隐藏）、按讲下载 PDF 与 Word，并内置了配套的交互式网页版模拟器。每次讲义定稿或修订后都会同步更新该网站，习惯在浏览器里直接查阅或用平板、手机看讲义的同学可以直接访问。</p>
@@ -22033,7 +22266,7 @@ int main() {
 <p>最后，如果你有任何问题，请一定一定要向我反馈！无论是直接在树洞8640564下面留言，还是填写讲义里的问卷<a href="https://v.wjx.cn/vm/YJhvn3d.aspx" target="_blank" rel="noopener">https://v.wjx.cn/vm/YJhvn3d.aspx</a>，我都会第一时间看到并研究改进！欧内盖！</p>
 <p>2026.11.26追加：个人搭建的课程网站已上线，涵盖目前所有讲义以及网页版模拟器，嫌下载讲义麻烦的同学可以看看<a href="https://aobakaolengmian.github.io/ICS2026-FALL/" target="_blank" rel="noopener">https://aobakaolengmian.github.io/ICS2026-FALL/</a>（今后的讲义也会同步更新在这里）:D</p></div></section>
 <section class="doc-pane" id="pane-changelog" data-title="更新日志 · ICS 复习讲义"><header class="cover"><h1 class="title">更新日志</h1></header><p class="cl-intro">本页按对外发布的批次记录讲义新增、集中修订与网站/实验工具的重要更新。</p>
-<section class="cl-entry"><h2 id="changelog-s1">2026-11-30｜新增与完善第 21 讲、补全第 20 讲研讨题及全站总结段落列表化修订<a class="anchor" href="#changelog/changelog-s1">#</a></h2><ul><li><strong>新增并完善第 21 讲《动态内存分配》</strong>：覆盖 <code>malloc</code>/<code>free</code> 与堆、吞吐率与峰值利用率、内/外部碎片、隐式/显式/分离空闲链表、边界标记与常数时间合并、伙伴系统、常见内存错误与 Valgrind/AddressSanitizer、标记-清除与保守垃圾收集，补全 21 幅新插图与《附录：课件代码逐段讲解》，附实测、研讨题、作业题与自测题；首页与《讲义使用说明》同步更新至第 1–21 讲。</li><li><strong>第 20 讲补全研讨题</strong>：《ICS20-虚拟内存系统-复习讲义》补齐小班研讨题解答，「参考答案专题」同步接入快捷跳转。</li><li><strong>全站长总结段落改写为列表</strong>：按修订规范排查全站讲义，将第 11–17、19–20 讲、Arch/Cache/Data/L0/Shell Lab 及第 9–17 讲冲刺讲义中共 51 处并列长总结与易错点段落改写为清晰的项目/编号列表（保留全部原文数据与推导）。</li><li><strong>术语与缩写专题扩充</strong>：补入第 21 讲 15 条核心词条（全站共 172 条），正文标注与全文搜索同步覆盖第 21 讲。</li><li><strong>第 1–21 讲开篇视觉知识地图与语句润色</strong>：仿第 21 讲大字极简三层结构，为第 1–21 讲全部 20 份课程讲义统一配备开篇「知识框架」图，并为第 13–21 讲核心 C 源码补齐块级分段与行内关键注释，并为第 21 讲新增概念示意图；同步排查并润色第 1–21 讲第一、二梯队语句可读性问题（共 59 处）。</li></ul></section>
+<section class="cl-entry"><h2 id="changelog-s1">2026-11-30｜新增与完善第 21 讲、补全第 20 讲研讨题及全站总结段落列表化修订<a class="anchor" href="#changelog/changelog-s1">#</a></h2><ul><li><strong>新增并完善第 21 讲《动态内存分配》</strong>：覆盖 <code>malloc</code>/<code>free</code> 与堆、吞吐率与峰值利用率、内/外部碎片、隐式/显式/分离空闲链表、边界标记与常数时间合并、伙伴系统、常见内存错误与 Valgrind/AddressSanitizer、标记-清除与保守垃圾收集，补全 21 幅新插图与《附录：课件代码逐段讲解》，附实测、研讨题、作业题与自测题；首页与《讲义使用说明》同步更新至第 1–21 讲。</li><li><strong>第 20 讲补全研讨题</strong>：《ICS20-虚拟内存系统-复习讲义》补齐小班研讨题解答，「参考答案专题」同步接入快捷跳转。</li><li><strong>全站长总结段落改写为列表</strong>：按修订规范排查全站讲义，将第 11–17、19–20 讲、Arch/Cache/Data/L0/Shell Lab 及第 9–17 讲冲刺讲义中共 51 处并列长总结与易错点段落改写为清晰的项目/编号列表（保留全部原文数据与推导）。</li><li><strong>术语与缩写专题扩充</strong>：补入第 21 讲 15 条核心词条（全站共 172 条），正文标注与全文搜索同步覆盖第 21 讲。</li><li><strong>网页版首页新增交互式总览知识地图「hello 的一生」</strong>：以 <code>hello.c</code> 从编写、编译、链接、加载运行到输出与 Ctrl-C 终止的 12 站主线串联第 1–21 讲与全部配套 Lab，右侧配备可点击联动的硬件与虚拟地址空间剖面图，支持逐站播放、键盘切站与收起折叠。</li><li><strong>第 1–21 讲开篇视觉知识地图与语句润色</strong>：仿第 21 讲大字极简三层结构，为第 1–21 讲全部 20 份课程讲义统一配备开篇「知识框架」图，并为第 13–21 讲核心 C 源码补齐块级分段与行内关键注释，并为第 21 讲新增概念示意图；同步排查并润色第 1–21 讲第一、二梯队语句可读性问题（共 59 处）。</li></ul></section>
 <section class="cl-entry"><h2 id="changelog-s2">2026-11-28｜网页版新增「术语与缩写」专题、全文搜索与第 20 讲模拟器<a class="anchor" href="#changelog/changelog-s2">#</a></h2><ul><li><strong>网页版模拟器更新至第 20 讲</strong>：「系统」视图新增「多级页表与映射」三个子页——48 位四级页表与 64 位 PTE 编解码（含 2 MB/1 GB 大页、页表大小计算、VIPT 与 <code>mmap</code> 参数检查）、内存映射与写时复制（COW）逐步演示、Linux 区域（<code>/proc/&lt;pid&gt;/maps</code>）与三步缺页判定；地址翻译页签同步加入第 20 讲例题与物理地址反推虚拟地址。</li><li><strong>新增「术语与缩写」专题（仅网页版）</strong>：汇总全书第 1–20 讲、各 Lab 常用工具及跨讲符号共 157 条核心术语与缩写，支持按中英文与缩写即时筛选、按类别过滤，并可直达主要出处与相关词条。</li><li><strong>正文术语悬停与跳转</strong>：每份讲义每小节首次出现的术语自动以细虚下划线标注，悬停（手机端轻触）显示简短释义卡片，点击直达词条详情，侧栏新增「标注术语：开/关」开关（本地记住状态）。</li><li><strong>新增「出现位置」与全站正文搜索</strong>：侧栏搜索框支持切换「搜标题 / 搜正文」，可列出任意术语、缩写或关键词在全站讲义正文中的全部出现位置及上下文（可选“包括代码框”与“区分英文大小写”），点击直达并短暂高亮；右下角提供统一悬浮返回按钮，支持逐级退回搜索结果或原讲义位置。</li><li><strong>新增「作者的话（必读！！）」</strong>：侧栏与首页顶部新增入口，介绍这套讲义的由来、特点、历届仓库参考与反馈渠道。</li><li><strong>第 20 讲补全附加页内容</strong>：补充 Attack Lab 换栈与 <code>mmap</code> 可执行栈代码逐行解析，新增切换前/后地址空间对照图。</li></ul></section>
 <section class="cl-entry"><h2 id="changelog-s3">2026-11-27｜课程网站上线、模拟器接入与目录优化<a class="anchor" href="#changelog/changelog-s3">#</a></h2><ul><li><strong>新增课程讲义</strong>：第 20 讲《虚拟内存：系统》（页表项与 TLB、多级页表的实际大小、Core i7 的四级页表与页表项、Linux 的区域与缺页处理、内存映射与写时复制、fork/execve/mmap，附十余个实测程序与 16 幅自绘插图）；本讲研讨题与作业题发布后补充。</li><li><strong>课程网站正式上线</strong>：收录全部课程讲义（第 1–19 讲，共 18 份）、Lab 讲义（L0 与 Data/Bomb/Attack/Arch/Cache/Shell Lab，共 7 份）、考试讲义（第 1、2 次阶段测验解析与冲刺讲义，共 4 份）及《讲义使用说明》，支持在线阅读、全站小节搜索与自测答案一键隐藏。</li><li><strong>支持 PDF / Word 一键下载</strong>：首页与每份讲义顶部均提供 PDF 和 Word（<code>.docx</code>）下载，与在线网页版同步更新。</li><li><strong>接入交互式网页版模拟器</strong>：左侧栏与首页新增入口，涵盖流水线（SEQ/PIPE）、存储器山与缓存、HCL、程序优化、数据编码、结构体对齐、栈帧、链接、进程、信号、系统级 I/O 与虚拟内存等模块，并优化了宽屏紧凑排版。</li><li><strong>阅读与目录交互改进</strong>：左侧目录支持各讲与多级子标题收起/展开，修复同篇内点击小节时目录跳回顶部的问题。</li></ul></section>
 <section class="cl-entry"><h2 id="changelog-s4">2026-11-22 – 11-26｜新增第 18–19 讲、Shell Lab 讲义与多份讲义修订<a class="anchor" href="#changelog/changelog-s4">#</a></h2><ul><li><strong>新增课程讲义</strong>：第 18 讲《系统级 I/O》、第 19 讲《虚拟内存：概念》（含实测程序、自绘示意图与常见问题方框）。</li><li><strong>新增 Lab 讲义</strong>：《Shell Lab 复习讲义》（完整涵盖 <code>tsh.c</code> 定义与辅助函数、系统调用、内置命令、信号处理与竞争阻塞、完整实现与单选自测）。</li><li><strong>Lab 讲义集中完善</strong>：L0 讲义重写「权限」章节；Bomb、Attack、Arch、Cache、Shell Lab 讲义补充常见卡点、报错现象速查与调试习惯。</li><li><strong>脱离课件可读与题面补全</strong>：为第 6、12、15–19 讲及部分 Lab 讲义补齐正文涉及的完整源码块；为第 2 次阶段测验解析与冲刺讲义补全完整题面与卷面插图。</li></ul></section></section>
@@ -23590,6 +23823,167 @@ unsigned float_greater(unsigned x, unsigned y) {
   }
   window.__icsShow=show;
   show(location.hash||'#home');
+})();
+
+
+(function(){
+  var mapEl=document.getElementById('km-map');
+  if(!mapEl)return;
+  var STEPS=[
+    {nm:'写下 hello.c',lc:'第 1–3 讲',r:['disk','data'],w:['disk'],
+     now:'<b>hello.c 只是磁盘上的一串字节</b>：每个字符按 ASCII 码存成一个字节。程序里的整数、浮点数，到了机器里同样只是位。',
+     q:['同样的位，按无符号数、补码、浮点数解释为什么结果不同？','整数的溢出、截断、扩展遵守什么规则？','浮点数怎样编码，为什么要向偶数舍入？'],
+     links:[['L1–2','#ics01-02'],['L3','#ics03'],['Data Lab','#lab-datalab',1]]},
+    {nm:'编译成汇编',tt:'编译成机器代码',lc:'第 4–8 讲',r:['regs','stack','text','data'],w:[],
+     now:'<b>gcc 把 C 翻译成 x86-64 汇编</b>：局部变量放进寄存器或栈帧，if 和循环变成条件跳转，调用 printf 变成一条 call。',
+     q:['寄存器、寻址方式、条件码怎样表达赋值、分支和循环（第 4、5 讲）？','过程调用怎样用栈传参数、保存寄存器（第 6 讲）？','数组、结构体在内存中怎样排列与对齐（第 7 讲）？','缓冲区溢出为什么危险，有哪些防御（第 8 讲）？'],
+     links:[['L4','#ics04'],['L5','#ics05'],['L6','#ics06'],['L7','#ics07'],['L8','#ics08'],['Bomb Lab','#lab-bomblab',1],['Attack Lab','#lab-attacklab',1]]},
+    {nm:'链接',lc:'第 15 讲',r:['text','data','shlib','disk'],w:['disk'],
+     now:'<b>hello.o 里对 printf 的引用还没有地址</b>：链接器解析符号、做重定位，与 libc 连起来，生成可执行文件 hello。',
+     q:['强符号、弱符号怎样解析，重名时会怎样？','重定位条目怎样算出要填入的地址？','静态库与共享库有什么不同，PLT 与 GOT 怎样实现延迟绑定？'],
+     links:[['L15','#ics15']]},
+    {nm:'shell 启动它',lc:'第 16 讲',r:['kern','regs'],w:[],
+     now:'<b>在 shell 中键入 ./hello</b>：shell 用 fork 创建子进程，子进程用 execve 加载 hello，shell 用 waitpid 等它结束并回收。',
+     q:['异常分哪四类，系统调用怎样进入内核？','进程是什么，上下文切换保存了什么？','fork 为什么返回两次，进程图怎样枚举可能的输出？'],
+     links:[['L16','#ics16']]},
+    {nm:'建立地址空间',lc:'第 19–20 讲',r:['mmu','pt','dram','kern','text','data'],w:['mem'],va:true,
+     now:'<b>execve 只建立虚拟内存区域，并不立即读入代码</b>：第一次访问某一页时发生缺页，内核才把它从磁盘调入一个物理页。',
+     q:['页表、页命中与缺页是怎样工作的？','TLB 和多级页表分别解决什么问题？','Linux 的区域、mmap，以及 fork 之后的写时复制。'],
+     links:[['L19','#ics19'],['L20','#ics20']]},
+    {nm:'执行指令',lc:'第 9–11 讲',r:['alu','pipe','regs','text'],w:[],
+     now:'<b>CPU 按 PC 逐条执行</b>：取指、译码、执行、访存、写回、更新 PC；流水线让多条指令重叠在不同阶段。',
+     q:['指令集怎样编码，HCL 怎样描述控制逻辑？','顺序实现 SEQ 的六个阶段各做什么？','流水线的数据冒险、控制冒险怎样用转发与暂停解决？'],
+     links:[['L9','#ics09'],['L10','#ics10'],['L11','#ics11'],['Arch Lab','#lab-archlab',1]]},
+    {nm:'访问内存',lc:'第 12–13 讲',r:['cache','dram','disk'],w:['mem','bridge','iobus','disk'],
+     now:'<b>每次取指和读写数据都先查缓存</b>：L1、L2、L3 都不命中时，才经总线访问 DRAM；局部性好的程序几乎总在缓存中命中。',
+     q:['寄存器、SRAM、DRAM、磁盘的速度差多少，局部性为什么重要？','缓存怎样把地址分成标记、组索引、块偏移？','循环次序和分块怎样影响不命中率？'],
+     links:[['L12','#ics12'],['L13','#ics13'],['Cache Lab','#lab-cachelab',1]]},
+    {nm:'跑得更快',lc:'第 14 讲',r:['pipe','alu','regs'],w:[],
+     now:'<b>同一个循环可以快好几倍</b>：去掉多余的函数调用和内存访问，展开循环、用多个累积变量，让乱序超标量的功能单元同时忙起来。',
+     q:['编译器为什么不敢做某些优化（内存别名、副作用）？','CPE、延迟界限与吞吐量界限怎样算？','怎样找关键路径，展开与多路累积为什么有效？'],
+     links:[['L14','#ics14']]},
+    {nm:'申请堆内存',lc:'第 21 讲',r:['heap','kern'],w:[],
+     now:'<b>需要大小在运行时才知道的内存时调用 malloc</b>：分配器在堆里找合适的空闲块，堆不够时用 sbrk 向内核要更多虚拟内存。',
+     q:['隐式、显式、分离空闲链表各怎样找到空闲块？','放置、分割、合并怎样做，边界标记有什么用？','常见的内存错误有哪些，垃圾收集怎样找到不可达的块？'],
+     links:[['L21','#ics21']]},
+    {nm:'输出到终端',lc:'第 18 讲',r:['kern','term'],w:['bridge','iobus','term'],
+     now:'<b>printf 先把字符放进 stdout 的缓冲区</b>：输出到终端时是行缓冲，遇到换行才调用 write，由内核写到终端。',
+     q:['描述符表、打开文件表、v-node 表是什么关系？','dup2 怎样实现重定向？','RIO 与标准 I/O 各在什么场合使用？'],
+     links:[['L18','#ics18']]},
+    {nm:'收到信号',lc:'第 17 讲',r:['kern','kbd'],w:['bridge','iobus','kbd'],
+     now:'<b>运行时按下 Ctrl-C</b>：内核向前台进程组发送 SIGINT，hello 按默认行为终止；shell 用 waitpid 回收它（第 16 讲）。',
+     q:['待处理位与阻塞位怎样决定信号何时被接收？','处理程序怎样写才安全，怎样避免竞争？','sigsuspend 与 setjmp/longjmp 用在哪里？'],
+     links:[['L17','#ics17'],['Shell Lab','#lab-shelllab',1]]},
+    {nm:'网络与并发',lc:'第 22 讲起',r:['net','kern'],w:['bridge','iobus','net'],todo:true,
+     now:'<b>如果 hello 是一个网络服务器</b>：它要通过套接字与客户端通信，还要同时服务很多客户端。这部分开讲后补上。',
+     q:['套接字接口与客户端-服务器模型','进程、I/O 多路复用、线程三种并发方式','共享变量与同步'],
+     links:[['开讲后补齐','',2]]}
+  ];
+  var line=document.getElementById('km-line'),card=document.getElementById('km-card'),svg=document.getElementById('km-sys');
+  var prog=document.getElementById('km-prog'),progBar=prog.querySelector('i');
+  var play=document.getElementById('km-play'),fold=document.getElementById('km-fold');
+  var cur=0,timer=null,STEP_MS=4000;
+
+  STEPS.forEach(function(s,i){
+    var b=document.createElement('button');
+    b.type='button';b.className='km-st'+(s.todo?' todo':'');b.setAttribute('role','tab');
+    b.innerHTML='<span class="km-dot">'+(i+1)+'</span><span class="km-nm">'+s.nm+'</span><span class="km-lc">'+s.lc+'</span>';
+    b.addEventListener('click',function(){stop();show(i);});
+    line.appendChild(b);
+  });
+
+  svg.querySelectorAll('.km-rg').forEach(function(g){
+    var r=g.getAttribute('data-r'),hits=[];
+    STEPS.forEach(function(s,idx){if(s.r.indexOf(r)>=0)hits.push('第 '+(idx+1)+' 站（'+s.nm+'）');});
+    var t=g.querySelector('title');
+    if(t&&hits.length)t.textContent+=' · 点击切换：'+hits.join(' / ');
+  });
+
+  function pill(it){
+    if(it[2]===2)return '<span class="km-pill todo">'+it[0]+'</span>';
+    return '<a class="km-pill'+(it[2]?' lab':'')+'" href="'+it[1]+'">'+it[0]+'</a>';
+  }
+
+  function show(i){
+    cur=i;var s=STEPS[i];
+    [].forEach.call(line.children,function(b,j){
+      b.classList.toggle('cur',j===i);
+      b.classList.toggle('done',j<i);
+      b.setAttribute('aria-selected',j===i?'true':'false');
+    });
+    card.innerHTML=
+      '<div class="km-step">第 '+(i+1)+' / '+STEPS.length+' 站 · '+s.lc+'</div><h3>'+(s.tt||s.nm)+'</h3>'+
+      '<p class="km-now">'+s.now+'</p>'+
+      '<div class="km-qt">这几讲回答的问题</div><ul>'+s.q.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>'+
+      '<div class="km-pills">'+s.links.map(pill).join('')+'</div>'+
+      '<div class="km-nav"><button type="button" id="km-prev"'+(i?'':' disabled')+'>← 上一站</button>'+
+      '<span class="km-hint">← / → 键盘切站</span>'+
+      '<button type="button" id="km-next"'+(i<STEPS.length-1?'':' disabled')+'>下一站 →</button></div>';
+    document.getElementById('km-prev').onclick=function(){stop();show(cur-1);};
+    document.getElementById('km-next').onclick=function(){stop();show(cur+1);};
+    var on={},wires={};
+    s.r.forEach(function(x){on[x]=1;});
+    (s.w||[]).forEach(function(x){wires[x]=1;});
+    svg.querySelectorAll('.km-rg').forEach(function(g){g.classList.toggle('on',!!on[g.getAttribute('data-r')]);});
+    svg.querySelectorAll('.km-wire').forEach(function(w){w.classList.toggle('on',!!wires[w.getAttribute('data-w')]);});
+    svg.querySelectorAll('.km-va,.km-vatag').forEach(function(v){v.classList.toggle('on',!!s.va);});
+    svg.classList.toggle('dim',s.r.length>0);
+  }
+
+  svg.querySelectorAll('.km-rg').forEach(function(g){
+    g.addEventListener('click',function(){
+      stop();
+      var r=g.getAttribute('data-r'),n=STEPS.length;
+      for(var k=1;k<=n;k++){
+        var j=(cur+k)%n;
+        if(STEPS[j].r.indexOf(r)>=0){show(j);return;}
+      }
+    });
+  });
+
+  function animProg(){
+    prog.classList.add('run');
+    progBar.style.transition='none';progBar.style.width='0%';
+    void progBar.offsetWidth;
+    progBar.style.transition='width '+STEP_MS+'ms linear';progBar.style.width='100%';
+  }
+  function stop(){
+    if(timer){clearInterval(timer);timer=null;}
+    play.textContent='▶ 逐站播放';play.classList.remove('playing');
+    prog.classList.remove('run');progBar.style.transition='none';progBar.style.width='0%';
+  }
+  play.addEventListener('click',function(){
+    if(timer){stop();return;}
+    var lastActive=STEPS.length-2;
+    if(cur>=lastActive)show(0);
+    play.textContent='❚❚ 暂停';play.classList.add('playing');
+    animProg();
+    timer=setInterval(function(){
+      if(!mapEl.offsetParent||mapEl.classList.contains('collapsed')||cur>=lastActive){stop();return;}
+      show(cur+1);animProg();
+    },STEP_MS);
+  });
+
+  try{
+    if(localStorage.getItem('ics_kmap_collapsed')==='1'){
+      mapEl.classList.add('collapsed');fold.textContent='展开';
+    }
+  }catch(_){}
+  fold.addEventListener('click',function(){
+    var c=mapEl.classList.toggle('collapsed');
+    fold.textContent=c?'展开':'收起';
+    if(c)stop();
+    try{localStorage.setItem('ics_kmap_collapsed',c?'1':'0');}catch(_){}
+  });
+
+  document.addEventListener('keydown',function(e){
+    if(e.target.closest('input,textarea,select,button'))return;
+    if(!mapEl.offsetParent||mapEl.classList.contains('collapsed'))return;
+    if(e.key==='ArrowRight'&&cur<STEPS.length-1){stop();show(cur+1);}
+    if(e.key==='ArrowLeft'&&cur>0){stop();show(cur-1);}
+  });
+  window.addEventListener('hashchange',stop);
+  show(0);
 })();
 </script>
 <script>(function(){

@@ -158,6 +158,7 @@ math[display="block"]{margin:8px 0}
 .side .doc-link.cur{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .side .doc-link.cur::after{content:'▸';font-size:11px;opacity:.65;flex-shrink:0}
 .side .doc-link.cur.toc-open::after{content:'▾'}
+.side .doc-link.home-link::after,.side .doc-link.author-note-link::after{display:none}
 .side .toc-row{display:flex;align-items:flex-start;gap:2px}
 .side .toc-row a{flex:1;min-width:0;padding-left:2px}
 .side .toc-tog{border:0;background:none;color:var(--muted);cursor:pointer;padding:4px 2px 4px 6px;font-size:10px;line-height:1.4;flex-shrink:0}
@@ -204,6 +205,19 @@ math[display="block"]{margin:8px 0}
 .side a.author-note-link{font-weight:600;color:#b45309}
 .author-note-body{font-size:15.5px;line-height:1.85}
 .author-note-body p{margin:0 0 14px}
+.home-intro{margin:8px 0 14px;padding:12px 15px 10px;border-radius:11px;background:var(--side);border:1px solid var(--line)}
+.home-intro p.hi-desc{margin:0 0 9px;font-size:14px;line-height:1.65;color:var(--fg);text-indent:0!important;text-align:left}
+.hi-pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 9px}
+.hi-item{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.hi-item strong{display:block;font-size:13.5px;color:var(--head);margin-bottom:3px}
+.hi-item span{display:block;font-size:12.5px;line-height:1.58;color:var(--muted)}
+.hi-links{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 9px}
+.hi-links a{display:inline-flex;align-items:center;padding:2px 9px;border-radius:6px;font-size:12.5px;font-weight:600;text-decoration:none;border:1px solid var(--line);background:var(--bg);color:var(--accent)}
+.hi-links a:hover{border-color:var(--accent);background:rgba(46,117,182,.08)}
+.hi-links a.hi-em{border-color:#e6c24d;background:#fffbeb;color:#92400e}
+@media (prefers-color-scheme: dark){.hi-links a.hi-em{background:#2a2515;border-color:#7c6522;color:#f5d565}}
+.home-intro p.hi-bridge{margin:0;padding-top:8px;border-top:1px dashed var(--line);font-size:14.5px;line-height:1.62;color:var(--fg);text-indent:0!important;text-align:left}
+@media (max-width:740px){.hi-pillars{grid-template-columns:1fr}}
 
 /* ---- 术语与缩写：正文标注、悬停卡片、专题页与全文搜索 ---- */
 .term{border-bottom:1px dotted var(--muted);cursor:pointer;transition:background-color .15s}
@@ -320,8 +334,8 @@ body.no-terms .term{border-bottom:none;cursor:inherit;background:none!important}
   --km-sw:#f2f7fc; --km-sw-bd:#9dc3e6;
   --km-pill-bg:#eaf3fc; --km-pill-bd:#b8d4f0; --km-pill-fg:#1f4e79;
   --km-lab-bg:#f3ebfa; --km-lab-bd:#c9a9e8; --km-lab-fg:#6b21a8;
-  margin:14px 0 20px; border:1px solid var(--line); background:var(--side);
-  border-radius:12px; padding:14px 16px;
+  margin:10px 0 16px; border:1px solid var(--line); background:var(--side);
+  border-radius:12px; padding:10px 14px 11px;
 }
 @media (prefers-color-scheme: dark){
   .km-map{
@@ -332,70 +346,108 @@ body.no-terms .term{border-bottom:none;cursor:inherit;background:none!important}
     --km-lab-bg:#2d1f3a; --km-lab-bd:#69468c; --km-lab-fg:#d8b4fe;
   }
 }
-.km-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.km-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px}
 .km-head h2{margin:0;padding:0;border:0;font-size:17px;color:var(--head);display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.km-head .km-sub{font-size:13px;color:var(--muted);font-weight:400}
+.km-head .km-sub{font-size:12.5px;color:var(--muted);font-weight:400}
 .km-ctrl{display:flex;gap:6px;align-items:center}
 .km-ctrl button{
-  font:inherit;font-size:12.5px;padding:3px 10px;border-radius:6px;
+  font:inherit;font-size:12.5px;padding:2px 10px;border-radius:6px;
   border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;
   transition:border-color .15s,color .15s;
 }
 .km-ctrl button:hover{border-color:var(--accent);color:var(--accent)}
 .km-ctrl button.playing{background:var(--km-pill-bg);border-color:var(--accent);color:var(--accent);font-weight:600}
 .km-map.collapsed .km-content{display:none}
+.km-lead{margin:0 0 6px;font-size:13.8px;line-height:1.55;color:var(--fg);text-indent:0!important;text-align:left}
+.km-lead strong{color:var(--head);font-weight:600}
+.km-lead code{font-size:.92em}
 
-.km-line{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px 4px;position:relative;margin-top:6px}
+.km-line{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px 3px;position:relative;margin-top:4px}
 .km-st{
-  position:relative;background:none;border:0;padding:2px 2px 4px;cursor:pointer;
-  text-align:center;font:inherit;color:var(--fg);border-radius:8px;transition:background .15s;
+  position:relative;background:none;border:0;padding:1px 2px 3px;cursor:pointer;
+  text-align:center;font:inherit;color:var(--fg);border-radius:7px;transition:background .15s;
 }
 .km-st:hover{background:rgba(46,117,182,.07)}
 .km-st::after{
-  content:'';position:absolute;top:19px;left:calc(50% + 16px);right:calc(-50% + 16px);
-  height:2.5px;background:var(--km-pill-bd);z-index:0;pointer-events:none;
+  content:'';position:absolute;top:14px;left:calc(50% + 14px);right:calc(-50% + 14px);
+  height:2px;background:var(--km-pill-bd);z-index:0;pointer-events:none;
 }
 .km-st:nth-child(6)::after,.km-st:last-child::after{display:none}
 .km-st.done::after{background:var(--accent)}
 .km-st .km-dot{
-  display:flex;align-items:center;justify-content:center;margin:2px auto 4px;
-  width:29px;height:29px;border-radius:50%;
-  background:var(--bg);border:2.2px solid var(--accent);color:var(--accent);
-  font-weight:700;font-size:13px;position:relative;z-index:1;
+  display:flex;align-items:center;justify-content:center;margin:1px auto 2px;
+  width:24px;height:24px;border-radius:50%;
+  background:var(--bg);border:2px solid var(--accent);color:var(--accent);
+  font-weight:700;font-size:12px;position:relative;z-index:1;
   transition:transform .15s,background .15s,box-shadow .15s;
 }
-.km-st .km-nm{display:block;font-size:12.5px;font-weight:700;line-height:1.3;color:var(--head)}
-.km-st .km-lc{display:block;font-size:11px;color:var(--muted);line-height:1.3;margin-top:1px}
+.km-st .km-nm{display:block;font-size:12.2px;font-weight:700;line-height:1.25;color:var(--head)}
+.km-st .km-lc{display:block;font-size:10.8px;color:var(--muted);line-height:1.2;margin-top:1px}
 .km-st:hover .km-dot{transform:scale(1.08)}
 .km-st.cur{background:rgba(46,117,182,.09)}
-.km-st.cur .km-dot{background:var(--accent);color:#fff;transform:scale(1.12);box-shadow:0 0 0 3px rgba(46,117,182,.18)}
+.km-st.cur .km-dot{background:var(--accent);color:#fff;transform:scale(1.1);box-shadow:0 0 0 2.5px rgba(46,117,182,.18)}
 .km-st.todo .km-dot{border-color:var(--km-todo);color:var(--km-todo);border-style:dashed}
 .km-st.todo .km-nm{color:var(--km-todo)}
 .km-st:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-.km-prog{height:2px;background:transparent;border-radius:2px;overflow:hidden;margin:8px 0 0}
+.km-prog{height:2px;background:transparent;border-radius:2px;overflow:hidden;margin:5px 0 0}
 .km-prog i{display:block;height:100%;width:0;background:var(--accent)}
 .km-prog.run{background:var(--line)}
 
-.km-body{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.15fr);gap:12px;margin-top:10px;align-items:stretch}
-.km-card{
-  background:var(--bg);border:1px solid var(--line);border-radius:10px;
-  padding:13px 15px 12px;display:flex;flex-direction:column;
+/* 紧凑上下通栏：宽屏大字架构图 + 下方双栏详情卡片，尽量一屏看完 */
+.km-body{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.km-fig{
+  background:var(--bg);border:1px solid var(--line);border-radius:9px;
+  padding:6px 10px 4px;
 }
-.km-card .km-step{font-size:12px;color:var(--muted)}
-.km-card h3{margin:2px 0 8px;font-size:18px;color:var(--head);line-height:1.35}
+.km-fig svg{width:100%;height:auto;display:block}
+.km-fig .km-cap{font-size:12px;color:var(--muted);text-align:center;margin:2px 0 1px}
+
+#km-sys text{font-family:inherit;fill:var(--fg);font-size:14px;pointer-events:none}
+#km-sys .km-ts{font-size:11.5px;fill:var(--muted)}
+#km-sys .km-th{font-size:13px;font-weight:700;fill:var(--head)}
+#km-sys .km-grp{fill:none;stroke:var(--km-hw-bd);stroke-width:1.4;stroke-dasharray:5 3}
+#km-sys .km-rg{cursor:pointer}
+#km-sys .km-rg rect{fill:var(--km-hw);stroke:var(--km-hw-bd);stroke-width:1.3;rx:6;transition:fill .2s,stroke .2s,opacity .2s}
+#km-sys .km-rg.sw rect{fill:var(--km-sw);stroke:var(--km-sw-bd)}
+#km-sys .km-rg.todo-rg rect{fill:transparent;stroke:var(--km-todo);stroke-dasharray:4 3}
+#km-sys .km-rg.todo-rg text{fill:var(--km-todo)}
+#km-sys .km-rg:hover rect{stroke:var(--accent);stroke-width:2.2}
+#km-sys .km-rg.on rect{fill:var(--km-on);stroke:var(--km-on-bd);stroke-width:2.4}
+#km-sys .km-rg.on text{fill:var(--km-on-fg);font-weight:700}
+#km-sys .km-rg.on .km-ts{fill:var(--km-on-fg);font-weight:400}
+#km-sys.dim .km-rg:not(.on){opacity:.55}
+#km-sys .km-wire{stroke:var(--km-hw-bd);stroke-width:3;fill:none;stroke-linecap:round;transition:stroke .2s,opacity .2s}
+#km-sys .km-wire.on{stroke:var(--km-on-bd);stroke-width:3.6}
+#km-sys.dim .km-wire:not(.on){opacity:.5}
+#km-sys .km-va{stroke:var(--km-sw-bd);stroke-width:1.7;fill:none;stroke-dasharray:5 3;transition:stroke .2s,opacity .2s}
+#km-sys .km-va.on{stroke:var(--km-on-bd);stroke-width:2.5;stroke-dasharray:none}
+#km-sys.dim .km-va:not(.on){opacity:.45}
+#km-sys .km-vatag{transition:opacity .2s}
+#km-sys .km-vatag.on rect{fill:var(--km-on);stroke:var(--km-on-bd);stroke-width:1.4}
+#km-sys .km-vatag.on text{fill:var(--km-on-fg)}
+#km-sys.dim .km-vatag:not(.on){opacity:.55}
+
+.km-card{
+  background:var(--bg);border:1px solid var(--line);border-radius:9px;
+  padding:9px 13px 9px;
+}
+.km-card-hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.km-card-hd h3{margin:0;font-size:16.5px;color:var(--head);line-height:1.3}
+.km-card-hd .km-step{font-size:12px;color:var(--muted);font-weight:600}
+.km-card-cols{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:12px;align-items:start}
 .km-card .km-now{
-  margin:0 0 10px;padding:8px 11px;border-left:3px solid var(--km-on-bd);
-  background:var(--side);border-radius:0 7px 7px 0;font-size:13.8px;line-height:1.6;
+  margin:0 0 7px;padding:6px 10px;border-left:3px solid var(--km-on-bd);
+  background:var(--side);border-radius:0 6px 6px 0;font-size:13.5px;line-height:1.55;
   text-indent:0!important;text-align:left;
 }
 .km-card .km-now b{color:var(--km-on-fg)}
-.km-card .km-qt{font-size:12.5px;font-weight:700;color:var(--muted);margin:2px 0 4px}
-.km-card ul{margin:0 0 10px;padding-left:18px;font-size:13.5px;line-height:1.58;flex:1}
-.km-card li{margin:2px 0}
-.km-pills{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:2px}
+.km-card .km-qt{font-size:12px;font-weight:700;color:var(--muted);margin:0 0 3px}
+.km-card ul{margin:0;padding-left:17px;font-size:13.2px;line-height:1.5}
+.km-card li{margin:1px 0}
+.km-pills{display:flex;flex-wrap:wrap;gap:5px}
 .km-pill{
-  display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;
+  display:inline-flex;align-items:center;padding:1px 8px;border-radius:5px;
   font-size:12.5px;font-weight:600;text-decoration:none;
   background:var(--km-pill-bg);border:1px solid var(--km-pill-bd);color:var(--km-pill-fg);
   transition:filter .12s,transform .12s;
@@ -406,53 +458,22 @@ body.no-terms .term{border-bottom:none;cursor:inherit;background:none!important}
 .km-pill.todo:hover{filter:none;transform:none}
 .km-nav{
   display:flex;justify-content:space-between;align-items:center;
-  margin-top:10px;padding-top:8px;border-top:1px solid var(--line);gap:8px;
+  margin-top:8px;padding-top:7px;border-top:1px solid var(--line);gap:8px;
 }
 .km-nav button{
-  font:inherit;font-size:12.5px;padding:3px 10px;border-radius:6px;
+  font:inherit;font-size:12.2px;padding:2px 10px;border-radius:6px;
   border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;
 }
 .km-nav button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
 .km-nav button:disabled{opacity:.38;cursor:default}
 .km-nav .km-hint{font-size:11.5px;color:var(--muted)}
 
-.km-fig{
-  background:var(--bg);border:1px solid var(--line);border-radius:10px;
-  padding:8px 8px 6px;display:flex;flex-direction:column;justify-content:space-between;
-}
-.km-fig svg{width:100%;height:auto;display:block}
-.km-fig .km-cap{font-size:12px;color:var(--muted);text-align:center;margin:4px 0 2px}
-#km-sys text{font-family:inherit;fill:var(--fg);font-size:13.5px;pointer-events:none}
-#km-sys .km-ts{font-size:11.5px;fill:var(--muted)}
-#km-sys .km-th{font-size:12.5px;font-weight:700;fill:var(--muted)}
-#km-sys .km-grp{fill:none;stroke:var(--km-hw-bd);stroke-width:1.4;stroke-dasharray:4 3}
-#km-sys .km-rg{cursor:pointer}
-#km-sys .km-rg rect{fill:var(--km-hw);stroke:var(--km-hw-bd);stroke-width:1.3;rx:6;transition:fill .2s,stroke .2s,opacity .2s}
-#km-sys .km-rg.sw rect{fill:var(--km-sw);stroke:var(--km-sw-bd)}
-#km-sys .km-rg.todo-rg rect{fill:transparent;stroke:var(--km-todo);stroke-dasharray:4 3}
-#km-sys .km-rg.todo-rg text{fill:var(--km-todo)}
-#km-sys .km-rg:hover rect{stroke:var(--accent);stroke-width:2.2}
-#km-sys .km-rg.on rect{fill:var(--km-on);stroke:var(--km-on-bd);stroke-width:2.3}
-#km-sys .km-rg.on text{fill:var(--km-on-fg);font-weight:700}
-#km-sys .km-rg.on .km-ts{fill:var(--km-on-fg);font-weight:400}
-#km-sys.dim .km-rg:not(.on){opacity:.4}
-#km-sys .km-wire{stroke:var(--km-hw-bd);stroke-width:3;fill:none;stroke-linecap:round;transition:stroke .2s,opacity .2s}
-#km-sys .km-wire.on{stroke:var(--km-on-bd);stroke-width:3.4}
-#km-sys.dim .km-wire:not(.on){opacity:.4}
-#km-sys .km-va{stroke:var(--km-sw-bd);stroke-width:1.6;fill:none;stroke-dasharray:5 3;transition:stroke .2s,opacity .2s}
-#km-sys .km-va.on{stroke:var(--km-on-bd);stroke-width:2.4;stroke-dasharray:none}
-#km-sys.dim .km-va:not(.on){opacity:.35}
-#km-sys .km-vatag{transition:opacity .2s}
-#km-sys .km-vatag.on rect{fill:var(--km-on);stroke:var(--km-on-bd);stroke-width:1.4}
-#km-sys .km-vatag.on text{fill:var(--km-on-fg)}
-#km-sys.dim .km-vatag:not(.on){opacity:.4}
-
-.km-foot{font-size:12.5px;color:var(--muted);margin-top:10px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.km-foot{font-size:12px;color:var(--muted);margin-top:7px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
 .km-foot a{color:var(--accent);text-decoration:none;font-weight:600}
 .km-foot a:hover{text-decoration:underline}
 
 @media (max-width:740px){
-  .km-body{grid-template-columns:1fr}
+  .km-card-cols{grid-template-columns:1fr;gap:6px}
   .km-line{grid-template-columns:repeat(4,minmax(0,1fr))}
   .km-st:nth-child(6)::after{display:block}
   .km-st:nth-child(4n)::after{display:none}
@@ -473,6 +494,7 @@ body.no-terms .term{border-bottom:none;cursor:inherit;background:none!important}
 <div class="tools"><button id="tog">隐藏答案（自测）</button><button onclick="scrollTo({top:0})">回到开头</button></div>
 <div class="tools-sub"><button type="button" id="tog-terms">标注术语：开</button></div>
 <a class="sim-link" href="simulator.html" target="_blank" rel="noopener">⚙ 网页版模拟器 ↗</a>
+<a class="doc-link home-link" data-doc="home" href="#home">首页</a>
 <a class="doc-link author-note-link" data-doc="author-note" href="#author-note">作者的话（必读！！）</a>
 <a class="doc-link" data-doc="readme" href="#readme">讲义使用说明</a>
 <nav class="pagetoc"><a class="l2" data-sec="readme-s1" href="#readme/readme-s1">1　这套讲义是什么</a><a class="l2" data-sec="readme-s2" href="#readme/readme-s2">2　课件版本：为什么你的页码可能对不上</a><a class="l2" data-sec="readme-s3" href="#readme/readme-s3">3　文件一览</a><a class="l2" data-sec="readme-s4" href="#readme/readme-s4">4　每份讲义的结构</a><a class="l2" data-sec="readme-s5" href="#readme/readme-s5">5　方框与配色</a><a class="l2" data-sec="readme-s6" href="#readme/readme-s6">6　内容是怎样核对的</a><a class="l2" data-sec="readme-s7" href="#readme/readme-s7">7　学习建议</a><a class="l2" data-sec="readme-s8" href="#readme/readme-s8">8　其他说明</a><a class="l2" data-sec="readme-s9" href="#readme/readme-s9">9　勘误与反馈</a></nav>
@@ -552,80 +574,88 @@ body.no-terms .term{border-bottom:none;cursor:inherit;background:none!important}
 </details>
 </aside>
 <main><div class="wrap">
-<section class="doc-pane active" id="pane-home" data-title="ICS 复习讲义"><header class="hero"><h1>ICS 复习讲义</h1><p>计算机系统导论（ICS，CS:APP 第 3 版）复习讲义：课程讲义、Lab 讲义与考试讲义。</p><p>每份讲义都有三种格式：在线阅读（本网页）、PDF（下载即用）、Word（方便自己修改）。先读<a href="#author-note"><strong>作者的话（必读！！）</strong></a>与<a href="#readme">讲义使用说明</a>。</p></header>
+<section class="doc-pane active" id="pane-home" data-title="ICS 复习讲义"><header class="hero"><h1>ICS 复习讲义</h1><p>北京大学《计算机系统导论》（ICS，CS:APP 第 3 版）自编复习讲义 · 2026 秋</p></header><section class="home-intro" aria-label="讲义总览介绍"><p class="hi-desc">这套讲义诞生于课后跟进课堂节奏的实际需要：ICS 每讲信息密度高、课件全英文且很少回头复习，因此由选课学生与 AI 助手合作，按课堂讲授顺序把每一讲整理成连贯的中文复习读物。讲义<strong>并非课程官方材料</strong>，遇与课堂、教材或助教答复不一致之处请以后者为准，也欢迎随时反馈纠错。</p><div class="hi-pillars"><div class="hi-item"><strong>脱离课件可读</strong><span>课件里的图、例子、数值与源码均自绘补全并附注释，不必边翻英文 PPT 边读。</span></div><div class="hi-item"><strong>推导与实测核对</strong><span>展开课堂一带而过的推导与边界，收录常见问题方框；关键数值与程序均经实测验证。</span></div><div class="hi-item"><strong>学、练、测、做贯通</strong><span>覆盖课程讲义、配套 Lab、阶段测验解析与冲刺，每份讲义均提供在线阅读（本网页）、PDF 与 Word 三种格式，支持全站搜索、术语悬停与自测答案折叠。</span></div></div><div class="hi-links"><a class="hi-em" href="#author-note">作者的话（必读！！）</a><a href="#readme">讲义使用说明</a><a href="#answers">参考答案专题</a><a href="#glossary">术语与缩写</a><a href="https://v.wjx.cn/vm/YJhvn3d.aspx" target="_blank" rel="noopener">勘误与反馈 ↗</a></div><p class="hi-bridge">第一次打开这套讲义，可以先看下面按「hello 的一生」串联全书的知识地图，再配合交互式网页版模拟器动手验证，或直接向下按分组进入各讲、Lab 与考试讲义。</p></section>
 <section class="km-map" id="km-map" aria-label="计算机系统知识地图">
   <div class="km-head">
-    <h2>hello 的一生 <span class="km-sub">从写下 hello.c 到 Ctrl-C 结束，每一站对应哪几讲</span></h2>
+    <h2>全书知识地图 · hello 的一生 <span class="km-sub">一条主线串起第 1–21 讲与配套 Lab</span></h2>
     <div class="km-ctrl">
       <button type="button" id="km-play">▶ 逐站播放</button>
       <button type="button" id="km-fold">收起</button>
     </div>
   </div>
   <div class="km-content">
+    <p class="km-lead">整门课二十多讲都在回答：<strong>一个普通的 <code>hello.c</code> 是怎样从磁盘文本变成输出、最终结束运行的？</strong>点击下方站号或图中部件即可切换并直达讲义与 Lab。</p>
     <div class="km-line" id="km-line" role="tablist"></div>
     <div class="km-prog" id="km-prog"><i></i></div>
     <div class="km-body">
-      <article class="km-card" id="km-card" aria-live="polite"></article>
       <div class="km-fig">
-        <svg id="km-sys" viewBox="0 0 640 436" role="img" aria-label="计算机系统剖面图">
-          <rect class="km-grp" x="8" y="14" width="246" height="264" rx="10"/>
-          <text class="km-th" x="20" y="34">CPU 芯片</text>
-          <g class="km-rg" data-r="regs"><title>寄存器文件</title><rect x="20" y="44" width="106" height="40"/><text x="73" y="69" text-anchor="middle">寄存器文件</text></g>
-          <g class="km-rg" data-r="alu"><title>PC 与 ALU</title><rect x="134" y="44" width="108" height="40"/><text x="188" y="69" text-anchor="middle">PC · ALU</text></g>
-          <g class="km-rg" data-r="pipe"><title>流水线与乱序执行功能单元</title><rect x="20" y="92" width="222" height="38"/><text x="131" y="116" text-anchor="middle">流水线 · 乱序功能单元</text></g>
-          <g class="km-rg" data-r="mmu"><title>MMU 与 TLB 地址翻译</title><rect x="20" y="138" width="222" height="36"/><text x="131" y="161" text-anchor="middle">MMU · TLB（地址翻译）</text></g>
-          <g class="km-rg" data-r="cache"><title>L1 指令/数据高速缓存</title><rect x="20" y="182" width="106" height="36"/><text x="73" y="205" text-anchor="middle">L1 i / L1 d</text></g>
-          <g class="km-rg" data-r="cache"><title>L2 私有高速缓存</title><rect x="134" y="182" width="108" height="36"/><text x="188" y="205" text-anchor="middle">L2</text></g>
-          <g class="km-rg" data-r="cache"><title>L3 共享高速缓存</title><rect x="20" y="226" width="222" height="40"/><text x="131" y="251" text-anchor="middle">L3（各核共享）</text></g>
+        <svg id="km-sys" viewBox="0 0 740 310" role="img" aria-label="计算机系统剖面图">
+          <!-- CPU 芯片 -->
+          <rect class="km-grp" x="8" y="8" width="286" height="206" rx="9"/>
+          <text class="km-th" x="20" y="26">CPU 芯片</text>
+          <g class="km-rg" data-r="regs"><title>寄存器文件</title><rect x="20" y="34" width="126" height="32"/><text x="83" y="55" text-anchor="middle">寄存器文件</text></g>
+          <g class="km-rg" data-r="alu"><title>PC 与 ALU</title><rect x="156" y="34" width="126" height="32"/><text x="219" y="55" text-anchor="middle">PC · ALU</text></g>
+          <g class="km-rg" data-r="pipe"><title>流水线与乱序执行功能单元</title><rect x="20" y="72" width="262" height="32"/><text x="151" y="93" text-anchor="middle">流水线 · 乱序执行功能单元</text></g>
+          <g class="km-rg" data-r="mmu"><title>MMU 与 TLB 地址翻译</title><rect x="20" y="110" width="262" height="30"/><text x="151" y="130" text-anchor="middle">MMU · TLB（地址翻译）</text></g>
+          <g class="km-rg" data-r="cache"><title>L1 指令/数据高速缓存</title><rect x="20" y="146" width="126" height="28"/><text x="83" y="165" text-anchor="middle">L1 i / L1 d</text></g>
+          <g class="km-rg" data-r="cache"><title>L2 私有高速缓存</title><rect x="156" y="146" width="126" height="28"/><text x="219" y="165" text-anchor="middle">L2</text></g>
+          <g class="km-rg" data-r="cache"><title>L3 共享高速缓存</title><rect x="20" y="179" width="262" height="28"/><text x="151" y="198" text-anchor="middle">L3（各核共享）</text></g>
 
-          <path class="km-wire" data-w="mem" d="M254 244 H 286"/>
-          <path class="km-wire" data-w="bridge" d="M270 244 V 338"/>
-          <text class="km-ts" x="270" y="234" text-anchor="middle">总线</text>
+          <!-- 内存总线与桥接 -->
+          <path class="km-wire" data-w="mem" d="M294 193 H 332"/>
+          <path class="km-wire" data-w="bridge" d="M313 193 V 242"/>
+          <text class="km-ts" x="313" y="185" text-anchor="middle">总线</text>
 
-          <rect class="km-grp" x="286" y="14" width="112" height="264" rx="10"/>
-          <text class="km-th" x="297" y="34">主存 DRAM</text>
-          <g class="km-rg" data-r="pt"><title>进程页表</title><rect x="296" y="44" width="92" height="48"/><text x="342" y="65" text-anchor="middle">页表</text><text class="km-ts" x="342" y="83" text-anchor="middle">每进程一份</text></g>
-          <g class="km-rg" data-r="dram"><title>物理页（缓存磁盘上的虚拟页）</title><rect x="296" y="100" width="92" height="166"/>
-            <text x="342" y="168" text-anchor="middle">物理页</text>
-            <text class="km-ts" x="342" y="188" text-anchor="middle">缓存磁盘上</text>
-            <text class="km-ts" x="342" y="204" text-anchor="middle">的虚拟页</text></g>
+          <!-- 主存 DRAM -->
+          <rect class="km-grp" x="332" y="8" width="132" height="206" rx="9"/>
+          <text class="km-th" x="344" y="26">主存 DRAM</text>
+          <g class="km-rg" data-r="pt"><title>进程页表</title><rect x="344" y="34" width="108" height="40"/><text x="398" y="52" text-anchor="middle">页表</text><text class="km-ts" x="398" y="68" text-anchor="middle">每进程一份</text></g>
+          <g class="km-rg" data-r="dram"><title>物理页（缓存磁盘上的虚拟页）</title><rect x="344" y="80" width="108" height="127"/>
+            <text x="398" y="132" text-anchor="middle">物理页</text>
+            <text class="km-ts" x="398" y="151" text-anchor="middle">缓存磁盘上</text>
+            <text class="km-ts" x="398" y="167" text-anchor="middle">的虚拟页</text></g>
 
-          <path class="km-wire" data-w="iobus" d="M62 338 H 362"/>
-          <text class="km-ts" x="292" y="330">I/O 总线</text>
+          <!-- I/O 总线与四大外设 -->
+          <path class="km-wire" data-w="iobus" d="M72 242 H 418"/>
+          <text class="km-ts" x="352" y="235">I/O 总线</text>
 
-          <path class="km-wire" data-w="disk" d="M62 338 V 354"/>
-          <g class="km-rg" data-r="disk"><title>磁盘 / SSD</title><rect x="8" y="354" width="110" height="62"/><text x="63" y="380" text-anchor="middle">磁盘 / SSD</text><text class="km-ts" x="63" y="400" text-anchor="middle">hello.c / hello</text></g>
+          <path class="km-wire" data-w="disk" d="M72 242 V 254"/>
+          <g class="km-rg" data-r="disk"><title>磁盘 / SSD</title><rect x="8" y="254" width="128" height="46"/><text x="72" y="275" text-anchor="middle">磁盘 / SSD</text><text class="km-ts" x="72" y="292" text-anchor="middle">hello.c / hello</text></g>
 
-          <path class="km-wire" data-w="kbd" d="M164 338 V 354"/>
-          <g class="km-rg" data-r="kbd"><title>键盘输入</title><rect x="125" y="354" width="78" height="62"/><text x="164" y="380" text-anchor="middle">键盘</text><text class="km-ts" x="164" y="400" text-anchor="middle">Ctrl-C</text></g>
+          <path class="km-wire" data-w="kbd" d="M188 242 V 254"/>
+          <g class="km-rg" data-r="kbd"><title>键盘输入</title><rect x="146" y="254" width="84" height="46"/><text x="188" y="275" text-anchor="middle">键盘</text><text class="km-ts" x="188" y="292" text-anchor="middle">Ctrl-C</text></g>
 
-          <path class="km-wire" data-w="term" d="M260 338 V 354"/>
-          <g class="km-rg" data-r="term"><title>显示器与终端</title><rect x="210" y="354" width="100" height="62"/><text x="260" y="380" text-anchor="middle">显示器/终端</text><text class="km-ts" x="260" y="400" text-anchor="middle">hello, world</text></g>
+          <path class="km-wire" data-w="term" d="M298 242 V 254"/>
+          <g class="km-rg" data-r="term"><title>显示器与终端</title><rect x="240" y="254" width="116" height="46"/><text x="298" y="275" text-anchor="middle">显示器/终端</text><text class="km-ts" x="298" y="292" text-anchor="middle">hello, world</text></g>
 
-          <path class="km-wire" data-w="net" d="M362 338 V 354"/>
-          <g class="km-rg todo-rg" data-r="net"><title>网络适配器（第 22 讲起）</title><rect x="317" y="354" width="88" height="62"/><text x="361" y="380" text-anchor="middle">网卡</text><text class="km-ts" x="361" y="400" text-anchor="middle">L22+ 套接字</text></g>
+          <path class="km-wire" data-w="net" d="M418 242 V 254"/>
+          <g class="km-rg todo-rg" data-r="net"><title>网络适配器（第 22 讲起）</title><rect x="366" y="254" width="104" height="46"/><text x="418" y="275" text-anchor="middle">网卡</text><text class="km-ts" x="418" y="292" text-anchor="middle">L22+ 套接字</text></g>
 
-          <text class="km-th" x="444" y="24" text-anchor="start">hello 的虚拟地址空间</text>
-          <text class="km-ts" x="632" y="24" text-anchor="end">高地址</text>
-          <g class="km-rg sw" data-r="kern"><title>内核虚拟内存</title><rect x="444" y="34" width="188" height="54"/><text x="538" y="57" text-anchor="middle">内核</text><text class="km-ts" x="538" y="76" text-anchor="middle">进程 · 信号 · 文件 · 页表</text></g>
-          <g class="km-rg sw" data-r="stack"><title>用户栈</title><rect x="444" y="96" width="188" height="40"/><text x="538" y="121" text-anchor="middle">用户栈 ↓</text></g>
-          <rect x="444" y="142" width="188" height="18" fill="none" stroke="var(--km-sw-bd)" stroke-dasharray="3 3" rx="4"/>
-          <g class="km-rg sw" data-r="shlib"><title>共享库映射区（libc）</title><rect x="444" y="166" width="188" height="40"/><text x="538" y="191" text-anchor="middle">共享库（libc）</text></g>
-          <rect x="444" y="212" width="188" height="18" fill="none" stroke="var(--km-sw-bd)" stroke-dasharray="3 3" rx="4"/>
-          <g class="km-rg sw" data-r="heap"><title>运行时堆（malloc / sbrk）</title><rect x="444" y="236" width="188" height="40"/><text x="538" y="261" text-anchor="middle">堆 ↑（malloc）</text></g>
-          <g class="km-rg sw" data-r="data"><title>.data 与 .bss 全局数据段</title><rect x="444" y="284" width="188" height="38"/><text x="538" y="308" text-anchor="middle">.data / .bss</text></g>
-          <g class="km-rg sw" data-r="text"><title>.text 只读代码段</title><rect x="444" y="330" width="188" height="38"/><text x="538" y="354" text-anchor="middle">.text（代码）</text></g>
-          <text class="km-ts" x="538" y="390" text-anchor="middle">低地址（0x400000 起）</text>
+          <!-- 虚拟地址空间（紧凑无多余空白） -->
+          <text class="km-th" x="520" y="19" text-anchor="start">hello 的虚拟地址空间</text>
+          <text class="km-ts" x="730" y="19" text-anchor="end">高地址</text>
+          <g class="km-rg sw" data-r="kern"><title>内核虚拟内存</title><rect x="520" y="26" width="210" height="44"/><text x="625" y="45" text-anchor="middle">内核</text><text class="km-ts" x="625" y="63" text-anchor="middle">进程 · 信号 · 文件 · 页表</text></g>
+          <g class="km-rg sw" data-r="stack"><title>用户栈</title><rect x="520" y="75" width="210" height="31"/><text x="625" y="96" text-anchor="middle">用户栈 ↓</text></g>
+          <rect x="520" y="110" width="210" height="10" fill="none" stroke="var(--km-sw-bd)" stroke-dasharray="3 3" rx="3"/>
+          <g class="km-rg sw" data-r="shlib"><title>共享库映射区（libc）</title><rect x="520" y="124" width="210" height="31"/><text x="625" y="145" text-anchor="middle">共享库（libc）</text></g>
+          <rect x="520" y="159" width="210" height="10" fill="none" stroke="var(--km-sw-bd)" stroke-dasharray="3 3" rx="3"/>
+          <g class="km-rg sw" data-r="heap"><title>运行时堆（malloc / sbrk）</title><rect x="520" y="173" width="210" height="31"/><text x="625" y="194" text-anchor="middle">堆 ↑（malloc）</text></g>
+          <g class="km-rg sw" data-r="data"><title>.data 与 .bss 全局数据段</title><rect x="520" y="209" width="210" height="30"/><text x="625" y="229" text-anchor="middle">.data / .bss</text></g>
+          <g class="km-rg sw" data-r="text"><title>.text 只读代码段</title><rect x="520" y="244" width="210" height="30"/><text x="625" y="264" text-anchor="middle">.text（代码）</text></g>
+          <text class="km-ts" x="625" y="294" text-anchor="middle">低地址（0x400000 起）</text>
 
-          <path class="km-va" data-va="1" d="M242 156 H 270 V 68 H 296"/>
-          <path class="km-va" data-va="1" d="M388 68 H 444"/>
+          <!-- 顶层地址翻译通路 -->
+          <path class="km-va" data-va="1" d="M282 125 H 313 V 54 H 344"/>
+          <path class="km-va" data-va="1" d="M452 54 H 520"/>
           <g class="km-vatag" data-va="1">
-            <rect x="399" y="44" width="43" height="18" rx="4" fill="var(--bg)" stroke="var(--km-sw-bd)" stroke-width="1"/>
-            <text class="km-ts" x="420.5" y="56.5" text-anchor="middle" style="font-size:10px;font-weight:600">VA↔PA</text>
+            <rect x="466" y="30" width="50" height="19" rx="5" fill="var(--bg)" stroke="var(--km-sw-bd)" stroke-width="1.1"/>
+            <text class="km-ts" x="491" y="43" text-anchor="middle" style="font-size:10.5px;font-weight:600">VA↔PA</text>
           </g>
         </svg>
         <div class="km-cap">点击图中任意部件，可循环跳到用到它的站</div>
       </div>
+
+      <article class="km-card" id="km-card" aria-live="polite"></article>
     </div>
     <div class="km-foot">
       <span>紫色标签为配套 Lab；支持键盘 ← / → 切站。</span>
@@ -23912,10 +23942,11 @@ unsigned float_greater(unsigned x, unsigned y) {
       b.setAttribute('aria-selected',j===i?'true':'false');
     });
     card.innerHTML=
-      '<div class="km-step">第 '+(i+1)+' / '+STEPS.length+' 站 · '+s.lc+'</div><h3>'+(s.tt||s.nm)+'</h3>'+
-      '<p class="km-now">'+s.now+'</p>'+
-      '<div class="km-qt">这几讲回答的问题</div><ul>'+s.q.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>'+
-      '<div class="km-pills">'+s.links.map(pill).join('')+'</div>'+
+      '<div class="km-card-hd"><h3>'+(s.tt||s.nm)+'</h3><span class="km-step">第 '+(i+1)+' / '+STEPS.length+' 站 · '+s.lc+'</span></div>'+
+      '<div class="km-card-cols">'+
+        '<div><p class="km-now">'+s.now+'</p><div class="km-pills">'+s.links.map(pill).join('')+'</div></div>'+
+        '<div><div class="km-qt">这几讲回答的问题</div><ul>'+s.q.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>'+
+      '</div>'+
       '<div class="km-nav"><button type="button" id="km-prev"'+(i?'':' disabled')+'>← 上一站</button>'+
       '<span class="km-hint">← / → 键盘切站</span>'+
       '<button type="button" id="km-next"'+(i<STEPS.length-1?'':' disabled')+'>下一站 →</button></div>';

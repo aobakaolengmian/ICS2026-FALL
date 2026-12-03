@@ -108,8 +108,8 @@ pre.code .ln.hl{background:var(--hl); border-left-color:var(--hl-bd); font-weigh
 .term .new{color:#ffd54f; font-weight:700;}
 
 /* 规则卡 */
-.rules ol{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:6px;}
-.rules li{font-size:14.5px; line-height:1.45; padding:4px 9px; border-radius:7px; border:1.5px solid var(--line);}
+.rules ol{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:4px;}
+.rules li{font-size:13.2px; line-height:1.38; padding:3px 8px; border-radius:6px; border:1.5px solid var(--line);}
 .rules li b{display:inline-block; min-width:2.2em; color:var(--accent);}
 .rules li em{font-style:normal; font-weight:700;}
 .rules li.use{background:var(--hl); border-color:var(--hl-bd);}
@@ -163,6 +163,10 @@ pre.code .ln u{display:inline-block; width:1.2em; text-decoration:none; font-fam
 @media (max-width:1000px){ .grid{height:auto !important;} .grid > .panel{overflow:visible;} }
 .bar a.back{font-size:14px; font-weight:600; color:var(--accent,#2E75B6); text-decoration:none; white-space:nowrap;}
 .bar a.back:hover{text-decoration:underline;}
+
+.panel.rules{position:relative;}
+.rules-more{display:none; position:sticky; bottom:-11px; margin:4px -13px -11px; padding:12px 0 4px; text-align:center; font-size:12px; font-weight:600; color:var(--accent); pointer-events:none; background:linear-gradient(to bottom, transparent, var(--card) 55%);}
+.panel.rules.has-more .rules-more{display:block;}
 </style>
 </head>
 <body>
@@ -764,7 +768,15 @@ function render() {
     say.innerHTML = '<div class="no">第 ' + num[fi] + ' / ' + c + ' 帧</div><div class="txt">' + F.say + '</div>' + tags(F.rules);
   }
   const use = new Set(F.ask && answered[sc + ':' + fi] === undefined ? [] : F.rules);
-  Object.keys(RULES).forEach(k => $('rule-' + k).classList.toggle('use', use.has(k)));
+  let firstRule = null;
+  Object.keys(RULES).forEach(k => {
+    const el = $('rule-' + k);
+    if (!el) return;
+    const hit = use.has(k);
+    el.classList.toggle('use', hit);
+    if (hit && !firstRule) firstRule = el;
+  });
+  if (firstRule) firstRule.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 
   $('codeT').textContent = s.ctx.includes('：') ? '程序（' + s.ctx.replace('；', '，') + '）' : '程序 · 正在执行 ' + s.ctx;
   const hl = s.hl === null ? [] : typeof s.hl === 'number' ? [[s.hl, '']] : s.hl;
@@ -818,7 +830,25 @@ function comic() {
     '</div>').join('');
 }
 $('comicBtn').onclick = () => { document.body.classList.add('comic'); comic(); };
-$('liveBtn').onclick = () => { document.body.classList.remove('comic'); render(); fit(); };
+$('liveBtn').onclick = () => { document.body.classList.remove('comic'); const rulesPanel = document.querySelector('.panel.rules');
+if (rulesPanel && !rulesPanel.querySelector('.rules-more')) {
+  const hint = document.createElement('div');
+  hint.className = 'rules-more';
+  hint.textContent = '↓ 更多规则，可下滑';
+  rulesPanel.appendChild(hint);
+}
+function checkRulesOverflow() {
+  if (!rulesPanel) return;
+  const more = rulesPanel.scrollHeight > rulesPanel.clientHeight + 4 &&
+               rulesPanel.scrollTop + rulesPanel.clientHeight < rulesPanel.scrollHeight - 4;
+  rulesPanel.classList.toggle('has-more', more);
+}
+if (rulesPanel) rulesPanel.addEventListener('scroll', checkRulesOverflow, { passive: true });
+window.addEventListener('resize', checkRulesOverflow);
+window.addEventListener('message', e => {
+  if (e.data && e.data.type === 'ics-resize') { fit(); checkRulesOverflow(); }
+});
+render(); fit(); checkRulesOverflow(); };
 
 render(); fit();
 </script>

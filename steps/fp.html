@@ -109,8 +109,8 @@ pre.code .ln.hl{background:var(--hl); border-left-color:var(--hl-bd); font-weigh
 .term .new{color:#ffd54f; font-weight:700;}
 
 /* 规则卡 */
-.rules ol{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:6px;}
-.rules li{font-size:14.5px; line-height:1.45; padding:4px 9px; border-radius:7px; border:1.5px solid var(--line);}
+.rules ol{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:4px;}
+.rules li{font-size:13.2px; line-height:1.38; padding:3px 8px; border-radius:6px; border:1.5px solid var(--line);}
 .rules li b{display:inline-block; min-width:2.2em; color:var(--accent);}
 .rules li em{font-style:normal; font-weight:700;}
 .rules li.use{background:var(--hl); border-color:var(--hl-bd);}
@@ -164,6 +164,9 @@ pre.code .ln u{display:inline-block; width:1.2em; text-decoration:none; font-fam
 @media (max-width:1000px){ .grid{height:auto !important;} .grid > .panel{overflow:visible;} }
 .bar a.back{font-size:14px; font-weight:600; color:var(--accent,#2E75B6); text-decoration:none; white-space:nowrap;}
 .bar a.back:hover{text-decoration:underline;}
+.panel.rules{position:relative;}
+.rules-more{display:none; position:sticky; bottom:-11px; margin:4px -13px -11px; padding:12px 0 4px; text-align:center; font-size:12px; font-weight:600; color:var(--accent); pointer-events:none; background:linear-gradient(to bottom, transparent, var(--card) 55%);}
+.panel.rules.has-more .rules-more{display:block;}
 
 /* 公共补充 */
 .midwrap{flex:1; display:flex; flex-direction:column; gap:10px; min-height:0;}
@@ -248,16 +251,14 @@ table.grid-t td.chg{outline:3px solid var(--chg); outline-offset:-3px;}
 const TITLE = '浮点数专题';
 const WIDE = true;
 const RULES = {
-  R1:'<em>表示</em>：V = (−1)<sup>s</sup> × M × 2<sup>E</sup>；字段 s | exp | frac',
-  R2:'<em>规格化</em>（exp 非全 0 非全 1）：E = exp − Bias，M = 1.frac',
-  R3:'<em>非规格化</em>（exp 全 0）：E = 1 − Bias，M = 0.frac',
-  R4:'<em>特殊值</em>（exp 全 1）：frac = 0 为 ±∞，否则为 NaN',
-  R5:'<em>Bias</em> = 2<sup>k−1</sup> − 1：float 127，double 1023',
-  R6:'<em>向偶数舍入</em>：超过一半进位，不到一半舍去，恰好一半让最低位为 0',
-  R7:'<em>G、R、S</em>：R = 1 且（S = 1 或 G = 1）时进位',
-  R8:'<em>再规格化</em>：尾数进位成 10.0… 时右移一位，E 加 1',
-  R9:'<em>运算</em>：先求精确结果再舍入；加法先对阶；不满足结合律',
-  R10:'<em>类型转换</em>：int→float 可能舍入；int→double 精确；double→float 可能舍入',
+  R1: '<em>表示</em>：V = (−1)<sup>s</sup> × M × 2<sup>E</sup>；字段 s | exp | frac',
+  R2: '<em>规格化</em>（exp 非全 0 非全 1）：E = exp − Bias，M = 1.frac（Bias = 2<sup>k−1</sup>−1，float 127 / double 1023）',
+  R3: '<em>非规格化</em>（exp 全 0）：E = 1 − Bias，M = 0.frac',
+  R4: '<em>特殊值</em>（exp 全 1）：frac = 0 为 ±∞，否则为 NaN',
+  R5: '<em>向偶数舍入</em>：超过一半进位，不到一半舍去，恰好一半让最低位为 0',
+  R6: '<em>G、R、S 与再规格化</em>：R = 1 且（S = 1 或 G = 1）时进位；尾数进位成 10.0… 时右移一位、E 加 1',
+  R7: '<em>运算</em>：先求精确结果再舍入；加法先对阶；不满足结合律',
+  R8: '<em>类型转换</em>：int→float 可能舍入；int→double 精确；double→float 可能舍入',
 };
 
 /* 位串：cells = [{b, c, t}]，c 为样式（s、e、f、k、d、dot、x），t 为下方标签 */
@@ -321,8 +322,8 @@ const SCENES = [
   {say:'规格化：小数点左移 13 位，写成 1.1101101101101 × 2<sup>13</sup>。于是 M = 1.1101101101101<sub>2</sub>，E = 13。', rules:['R1', 'R2'],
    f:s => { L(s, '= 1.1101101101101<sub>2</sub> × 2<sup>13</sup>　→　M = 1.1101101101101<sub>2</sub>，E = 13'); V(s, 'E', '13'); V(s, 'M', '1.1101101101101₂'); }},
   {say:'正数，符号位 s = 0。', rules:['R1'], f:s => { fill(s, '0x466DB400', 0, 0); V(s, 's', '0'); L(s, 's = 0'); }},
-  {ask:'exp 字段的值是多少？', opts:['13', '140', '141', '126'], ans:1, why:'exp = E + Bias = 13 + 127 = 140。', rules:['R2', 'R5']},
-  {say:'exp = E + Bias = 13 + 127 = 140 = 10001100<sub>2</sub>。', rules:['R2', 'R5'], f:s => { fill(s, '0x466DB400', 1, 8); V(s, 'exp', '140'); L(s, 'exp = 13 + 127 = 140 = 10001100<sub>2</sub>'); }},
+  {ask:'exp 字段的值是多少？', opts:['13', '140', '141', '126'], ans:1, why:'exp = E + Bias = 13 + 127 = 140。', rules:['R2']},
+  {say:'exp = E + Bias = 13 + 127 = 140 = 10001100<sub>2</sub>。', rules:['R2'], f:s => { fill(s, '0x466DB400', 1, 8); V(s, 'exp', '140'); L(s, 'exp = 13 + 127 = 140 = 10001100<sub>2</sub>'); }},
   {say:'frac：去掉开头的 1，小数部分 1101101101101 共 13 位，后面补 10 个 0 凑满 23 位。', rules:['R2'],
    f:s => { fill(s, '0x466DB400', 9, 31); L(s, 'frac = 1101101101101 0000000000'); }},
   {say:'四位一组读出十六进制：<b>0x466DB400</b>。实测 15213.0f 的位模式正是如此。', rules:['R1'], f:s => { V(s, '十六进制', '0x466DB400'); L(s, '0100 0110 0110 1101 1011 0100 0000 0000 = <b>0x466DB400</b>'); }},
@@ -335,7 +336,7 @@ const SCENES = [
   {say:'0xC0A00000 写成二进制，按 s | exp | frac 切开。', rules:['R1'], f:s => { s.strip = fbits('0xC0A00000'); s.title = 'float 0xC0A00000'; L(s, '0xC0A00000 = 1 10000001 01000000000000000000000'); }},
   {say:'s = 1：负数。', rules:['R1'], f:s => { s.strip.cells[0].hl = 1; V(s, 's', '1'); L(s, 's = 1，负数'); }},
   {ask:'这个数属于哪一类？', opts:['规格化数', '非规格化数', '特殊值'], ans:0, why:'exp = 10000001 = 129，既不全 0 也不全 1。', rules:['R2']},
-  {say:'exp = 10000001 = 129，既非全 0 也非全 1，是规格化数。E = 129 − 127 = 2。', rules:['R2', 'R5'],
+  {say:'exp = 10000001 = 129，既非全 0 也非全 1，是规格化数。E = 129 − 127 = 2。', rules:['R2'],
    f:s => { s.strip.cells.forEach((c, i) => c.hl = i >= 1 && i <= 8 ? 1 : 0); V(s, 'exp', '129'); V(s, 'E', '2'); L(s, 'exp = 129，规格化：E = 129 − 127 = 2'); }},
   {say:'frac = 0100…0，M = 1.01<sub>2</sub> = 1.25。', rules:['R2'], f:s => { s.strip.cells.forEach((c, i) => c.hl = i >= 9 ? 1 : 0); V(s, 'M', '1.25'); L(s, 'M = 1.01<sub>2</sub> = 1 + 1/4 = 1.25'); }},
   {say:'V = −1.25 × 2<sup>2</sup> = <b>−5.0</b>（实测一致）。', rules:['R1'], f:s => { s.strip.cells.forEach(c => c.hl = 0); V(s, 'V', '−5.0'); L(s, 'V = (−1)<sup>1</sup> × 1.25 × 2<sup>2</sup> = <b>−5.0</b>'); }},
@@ -347,7 +348,7 @@ const SCENES = [
  steps:[
   {say:'0x001C0000 切开：s = 0，exp = 00000000，frac = 0011100…0。', rules:['R1'], f:s => { s.strip = fbits('0x001C0000'); s.title = 'float 0x001C0000'; L(s, '0x001C0000 = 0 00000000 00111000000000000000000'); V(s, 's', '0'); }},
   {ask:'E 是多少？', opts:['−127', '−126', '0'], ans:1, why:'非规格化数 E = 1 − Bias = −126，与最小的规格化数相同，两类数才能平滑衔接。', rules:['R3']},
-  {say:'exp 全 0：<b>非规格化数</b>。E = 1 − 127 = −126（不是 0 − 127）。', rules:['R3', 'R5'], f:s => { s.strip.cells.forEach((c, i) => c.hl = i >= 1 && i <= 8 ? 1 : 0); V(s, 'E', '−126'); L(s, 'exp 全 0，非规格化：E = 1 − 127 = −126'); }},
+  {say:'exp 全 0：<b>非规格化数</b>。E = 1 − 127 = −126（不是 0 − 127）。', rules:['R3', 'R2'], f:s => { s.strip.cells.forEach((c, i) => c.hl = i >= 1 && i <= 8 ? 1 : 0); V(s, 'E', '−126'); L(s, 'exp 全 0，非规格化：E = 1 − 127 = −126'); }},
   {say:'M 没有隐含的 1：M = 0.00111<sub>2</sub> = 7/32。', rules:['R3'], f:s => { s.strip.cells.forEach((c, i) => c.hl = i >= 9 ? 1 : 0); V(s, 'M', '7/32'); L(s, 'M = 0.00111<sub>2</sub> = 7/32'); }},
   {say:'V = 7/32 × 2<sup>−126</sup> = 7 × 2<sup>−131</sup> ≈ <b>2.571 × 10<sup>−39</sup></b>（实测一致）。', rules:['R1'],
    f:s => { s.strip.cells.forEach(c => c.hl = 0); V(s, 'V', '7×2⁻¹³¹ ≈ 2.571e−39'); L(s, 'V = 7/32 × 2<sup>−126</sup> = 7 × 2<sup>−131</sup> ≈ <b>2.571 × 10<sup>−39</sup></b>'); }},
@@ -372,7 +373,7 @@ const SCENES = [
   why:'课件 p.25–26 的 8 位格式（1 位符号、4 位 exp、3 位 frac）。位数少，所有值都能手算。',
   exam:'给一个小格式（如 2.87 的半精度、自测题的 6 位格式），求最大、最小值或某个位模式的值。'},
  steps:[
-  {say:'最小的正数：exp = 0000，非规格化，E = 1 − 7 = −6，M = 0.001<sub>2</sub> = 1/8。', rules:['R3', 'R5'], f:tiny('00000001', '1/512', '1/8 × 2<sup>−6</sup>')},
+  {say:'最小的正数：exp = 0000，非规格化，E = 1 − 7 = −6，M = 0.001<sub>2</sub> = 1/8。', rules:['R3', 'R2'], f:tiny('00000001', '1/512', '1/8 × 2<sup>−6</sup>')},
   {say:'最大的非规格化数：M = 0.111<sub>2</sub> = 7/8。', rules:['R3'], f:tiny('00000111', '7/512', '7/8 × 2<sup>−6</sup>')},
   {say:'最小的规格化数：exp = 0001，E = 1 − 7 = −6，M = 1.000。它比上一个数正好大 1/512——两类数平滑衔接，这正是非规格化数取 E = 1 − Bias 的原因。', rules:['R2', 'R3'], f:tiny('00001000', '8/512', '1 × 2<sup>−6</sup>')},
   {say:'exp = 0110：E = 6 − 7 = −1，M = 1.110<sub>2</sub> = 1.75。', rules:['R2'], f:tiny('00110110', '7/8', '1.75 × 2<sup>−1</sup>')},
@@ -386,28 +387,28 @@ const SCENES = [
   why:'课件 p.33 的四个例子：都舍入到 1/4（小数点后 2 位）。',
   exam:'把二进制小数舍入到指定位数；判断进位与否。'},
  steps:[
-  {say:'十进制里，舍入到整数：1.40 → 1，1.60 → 2，1.50 → 2，2.50 → <b>2</b>，−1.50 → −2。恰好一半时取偶数。', rules:['R6'], f:s => { L(s, '1.40→1　1.60→2　1.50→2　2.50→<b>2</b>　−1.50→−2'); }},
-  {say:'2 3/32 = 10.00011<sub>2</sub>。保留两位小数，舍去的部分 011 不到一半：舍去。', rules:['R6'], f:s => { s.strip = rbits('10.00011', 4); s.title = '舍入到小数点后 2 位'; L(s, '2 3/32 = 10.00<u>011</u> → 10.00 = <b>2</b>（不到一半）'); }},
-  {say:'2 3/16 = 10.00110<sub>2</sub>。舍去部分 110 超过一半：进位。', rules:['R6'], f:s => { s.strip = rbits('10.00110', 4); L(s, '2 3/16 = 10.00<u>110</u> → 10.01 = <b>2 1/4</b>（超过一半）'); }},
-  {ask:'2 7/8 = 10.11100<sub>2</sub> 舍入到 2 位小数是多少？', opts:['10.11（2 3/4）', '11.00（3）'], ans:1, why:'舍去部分 100 恰好一半，保留部分最低位是 1（奇数），进位使它变成偶数：11.00。', rules:['R6']},
-  {say:'2 7/8 = 10.11100<sub>2</sub>。舍去部分 100 <b>恰好一半</b>，保留的最低位是 1，进位变成偶数：11.00 = 3。', rules:['R6'], f:s => { s.strip = rbits('10.11100', 4); L(s, '2 7/8 = 10.11<u>100</u> → 11.00 = <b>3</b>（恰好一半，进位成偶数）'); }},
-  {say:'2 5/8 = 10.10100<sub>2</sub>。也是恰好一半，但保留的最低位已经是 0：舍去，得 10.10 = 2 1/2。', rules:['R6'], f:s => { s.strip = rbits('10.10100', 4); L(s, '2 5/8 = 10.10<u>100</u> → 10.10 = <b>2 1/2</b>（恰好一半，已是偶数）'); }},
+  {say:'十进制里，舍入到整数：1.40 → 1，1.60 → 2，1.50 → 2，2.50 → <b>2</b>，−1.50 → −2。恰好一半时取偶数。', rules:['R5'], f:s => { L(s, '1.40→1　1.60→2　1.50→2　2.50→<b>2</b>　−1.50→−2'); }},
+  {say:'2 3/32 = 10.00011<sub>2</sub>。保留两位小数，舍去的部分 011 不到一半：舍去。', rules:['R5'], f:s => { s.strip = rbits('10.00011', 4); s.title = '舍入到小数点后 2 位'; L(s, '2 3/32 = 10.00<u>011</u> → 10.00 = <b>2</b>（不到一半）'); }},
+  {say:'2 3/16 = 10.00110<sub>2</sub>。舍去部分 110 超过一半：进位。', rules:['R5'], f:s => { s.strip = rbits('10.00110', 4); L(s, '2 3/16 = 10.00<u>110</u> → 10.01 = <b>2 1/4</b>（超过一半）'); }},
+  {ask:'2 7/8 = 10.11100<sub>2</sub> 舍入到 2 位小数是多少？', opts:['10.11（2 3/4）', '11.00（3）'], ans:1, why:'舍去部分 100 恰好一半，保留部分最低位是 1（奇数），进位使它变成偶数：11.00。', rules:['R5']},
+  {say:'2 7/8 = 10.11100<sub>2</sub>。舍去部分 100 <b>恰好一半</b>，保留的最低位是 1，进位变成偶数：11.00 = 3。', rules:['R5'], f:s => { s.strip = rbits('10.11100', 4); L(s, '2 7/8 = 10.11<u>100</u> → 11.00 = <b>3</b>（恰好一半，进位成偶数）'); }},
+  {say:'2 5/8 = 10.10100<sub>2</sub>。也是恰好一半，但保留的最低位已经是 0：舍去，得 10.10 = 2 1/2。', rules:['R5'], f:s => { s.strip = rbits('10.10100', 4); L(s, '2 5/8 = 10.10<u>100</u> → 10.10 = <b>2 1/2</b>（恰好一半，已是偶数）'); }},
  ]},
 
 {name:'G、R、S 舍入', intro:{know:['规格化、舍入、再规格化三步', 'G、R、S 三个位的含义', '进位后可能要再规格化'],
   why:'课件附加页（p.44–47）把 8 位无符号整数转成微型格式（3 位 frac）。课件的几处笔误已按规则更正。',
   exam:'给整数或运算结果，按 G、R、S 判断是否进位，写出最终的值。'},
  steps:[
-  {say:'13 = 00001101 = 1.101<sub>2</sub> × 2<sup>3</sup>。frac 只有 3 位，舍去部分全是 0（R = 0、S = 0），不进位，结果 13。', rules:['R7'],
+  {say:'13 = 00001101 = 1.101<sub>2</sub> × 2<sup>3</sup>。frac 只有 3 位，舍去部分全是 0（R = 0、S = 0），不进位，结果 13。', rules:['R6'],
    f:s => { s.strip = rbits('1.101|0000', 4, {3:'G', 4:'R', 5:'S', 6:'S', 7:'S'}); s.title = '规格化后的尾数（| 后面要舍去）'; s.vars = [['值', '13'], ['G R S', '1 0 0'], ['进位', '否']]; L(s, '13 = 1.101<u>0000</u> × 2<sup>3</sup> → 1.101 × 2<sup>3</sup> = <b>13</b>'); }},
-  {say:'17 = 1.0001<sub>2</sub> × 2<sup>4</sup>：R = 1、S = 0，恰好一半；G = 0 是偶数，舍去，结果 16。', rules:['R6', 'R7'],
+  {say:'17 = 1.0001<sub>2</sub> × 2<sup>4</sup>：R = 1、S = 0，恰好一半；G = 0 是偶数，舍去，结果 16。', rules:['R5', 'R6'],
    f:s => { s.strip = rbits('1.000|1000', 4, {3:'G', 4:'R', 5:'S', 6:'S', 7:'S'}); s.vars = [['值', '17'], ['G R S', '0 1 0'], ['进位', '否']]; L(s, '17 = 1.000<u>1000</u> × 2<sup>4</sup> → 1.000 × 2<sup>4</sup> = <b>16</b>'); }},
-  {ask:'19 = 1.0011<sub>2</sub> × 2<sup>4</sup>，舍入到 3 位 frac 后是多少？', opts:['18', '19', '20'], ans:2, why:'G = 1、R = 1、S = 0：恰好一半且 G 为奇数，进位：1.010 × 2⁴ = 20。', rules:['R7']},
-  {say:'19：G = 1、R = 1、S = 0。恰好一半但 G 为奇，进位得 1.010 × 2<sup>4</sup> = 20。', rules:['R6', 'R7'],
+  {ask:'19 = 1.0011<sub>2</sub> × 2<sup>4</sup>，舍入到 3 位 frac 后是多少？', opts:['18', '19', '20'], ans:2, why:'G = 1、R = 1、S = 0：恰好一半且 G 为奇数，进位：1.010 × 2⁴ = 20。', rules:['R6']},
+  {say:'19：G = 1、R = 1、S = 0。恰好一半但 G 为奇，进位得 1.010 × 2<sup>4</sup> = 20。', rules:['R5', 'R6'],
    f:s => { s.strip = rbits('1.001|1000', 4, {3:'G', 4:'R', 5:'S', 6:'S', 7:'S'}); s.vars = [['值', '19'], ['G R S', '1 1 0'], ['进位', '是']]; L(s, '19 = 1.001<u>1000</u> × 2<sup>4</sup> → 1.010 × 2<sup>4</sup> = <b>20</b>'); }},
-  {say:'138 = 1.0001010<sub>2</sub> × 2<sup>7</sup>：R = 1、S = 1，超过一半，进位得 1.001 × 2<sup>7</sup> = 144（课件写成 134，有误）。', rules:['R7'],
+  {say:'138 = 1.0001010<sub>2</sub> × 2<sup>7</sup>：R = 1、S = 1，超过一半，进位得 1.001 × 2<sup>7</sup> = 144（课件写成 134，有误）。', rules:['R6'],
    f:s => { s.strip = rbits('1.000|1010', 4, {3:'G', 4:'R', 5:'S', 6:'S', 7:'S'}); s.vars = [['值', '138'], ['G R S', '0 1 1'], ['进位', '是']]; L(s, '138 = 1.000<u>1010</u> × 2<sup>7</sup> → 1.001 × 2<sup>7</sup> = <b>144</b>'); }},
-  {say:'63 = 1.11111<sub>2</sub> × 2<sup>5</sup>：G R S 全是 1，进位后尾数变成 10.000——要<b>再规格化</b>：右移一位，E 加 1，得 1.000 × 2<sup>6</sup> = 64。', rules:['R7', 'R8'],
+  {say:'63 = 1.11111<sub>2</sub> × 2<sup>5</sup>：G R S 全是 1，进位后尾数变成 10.000——要<b>再规格化</b>：右移一位，E 加 1，得 1.000 × 2<sup>6</sup> = 64。', rules:['R6'],
    f:s => { s.strip = rbits('1.111|1100', 4, {3:'G', 4:'R', 5:'S', 6:'S', 7:'S'}); s.vars = [['值', '63'], ['G R S', '1 1 1'], ['进位', '是']]; L(s, '63 = 1.111<u>1100</u> × 2<sup>5</sup> → 10.000 × 2<sup>5</sup> = 1.000 × 2<sup>6</sup> = <b>64</b>'); }},
  ]},
 
@@ -417,14 +418,14 @@ const SCENES = [
  steps:[
   {say:'x = 16777215 = 1.11…1<sub>2</sub>（小数点后 23 个 1）× 2<sup>23</sup>，位模式 0x4B7FFFFF。', rules:['R2'], f:s => { s.strip = fbits('0x4B7FFFFF'); s.title = 'x = 16777215（0x4B7FFFFF）'; V(s, 'x', '1.11…1₂ × 2²³'); L(s, 'x = 0x4B7FFFFF = 1.<span class="m">11111111111111111111111</span> × 2<sup>23</sup>'); }},
   {say:'y = 2.5 = 1.01<sub>2</sub> × 2<sup>1</sup>，位模式 0x40200000。', rules:['R2'], f:s => { s.strip = fbits('0x40200000'); s.title = 'y = 2.5（0x40200000）'; V(s, 'y', '1.01₂ × 2¹'); L(s, 'y = 0x40200000 = 1.01 × 2<sup>1</sup>'); }},
-  {say:'对阶：指数相差 22，把 y 的尾数右移 22 位，写成 0.00…0101 × 2<sup>23</sup>。', rules:['R9'], f:s => { L(s, '对阶：y = 0.<span class="m">0000000000000000000001</span>01 × 2<sup>23</sup>'); }},
-  {say:'精确相加：和 = 16777217.5 = 10.000…0001 1<sub>2</sub> × 2<sup>23</sup>，整数部分进位成 10，右移一位规格化：1.000…0001 1 × 2<sup>24</sup>。', rules:['R8', 'R9'],
+  {say:'对阶：指数相差 22，把 y 的尾数右移 22 位，写成 0.00…0101 × 2<sup>23</sup>。', rules:['R7'], f:s => { L(s, '对阶：y = 0.<span class="m">0000000000000000000001</span>01 × 2<sup>23</sup>'); }},
+  {say:'精确相加：和 = 16777217.5 = 10.000…0001 1<sub>2</sub> × 2<sup>23</sup>，整数部分进位成 10，右移一位规格化：1.000…0001 1 × 2<sup>24</sup>。', rules:['R6', 'R7'],
    f:s => { V(s, '精确和', '16777217.5'); L(s, '精确和 = 16777217.5 = 1.<span class="m">00000000000000000000000</span>11 × 2<sup>24</sup>'); }},
   {ask:'把精确和舍入成 float，结果是多少？', opts:['16777216', '16777217', '16777218', '16777217.5'], ans:2,
-   why:'2<sup>24</sup> 以上 float 的间隔是 2。16777217.5 落在 16777216 与 16777218 之间，离 16777218 更近（R = 1、S = 1）。', rules:['R7']},
-  {say:'23 位 frac 全是 0，G = 0；舍去的部分是 11：R = 1、S = 1，超过一半，进位。frac = 00…01。', rules:['R7'],
+   why:'2<sup>24</sup> 以上 float 的间隔是 2。16777217.5 落在 16777216 与 16777218 之间，离 16777218 更近（R = 1、S = 1）。', rules:['R6']},
+  {say:'23 位 frac 全是 0，G = 0；舍去的部分是 11：R = 1、S = 1，超过一半，进位。frac = 00…01。', rules:['R6'],
    f:s => { s.strip = rbits('1.00000000000000000000000|11', 24, {23:'G', 24:'R', 25:'S'}); s.title = '规格化后的尾数（× 2²⁴）'; L(s, 'G = 0，R = 1，S = 1 → 进位：1.<span class="m">00000000000000000000001</span> × 2<sup>24</sup>'); }},
-  {say:'结果 = (1 + 2<sup>−23</sup>) × 2<sup>24</sup> = <b>16777218</b>，位模式 0x4B800001。实测 16777215.0f + 2.5f 正是如此。', rules:['R2', 'R9'],
+  {say:'结果 = (1 + 2<sup>−23</sup>) × 2<sup>24</sup> = <b>16777218</b>，位模式 0x4B800001。实测 16777215.0f + 2.5f 正是如此。', rules:['R2', 'R7'],
    f:s => { s.strip = fbits('0x4B800001'); s.title = 'x + y = 16777218（0x4B800001）'; V(s, '结果', '16777218'); L(s, 'exp = 24 + 127 = 151 → <b>0x4B800001 = 16777218</b>'); }},
  ]},
 
@@ -432,18 +433,18 @@ const SCENES = [
   why:'课件 p.41 的谜题形式。每个结论都用 C 程序实测过反例。',
   exam:'判断 C 表达式对所有 x、f、d 是否恒为真；为假时给出反例。'},
  steps:[
-  {ask:'int x：<code>x == (int)(float)x</code> 恒为真吗？', opts:['恒为真', '不一定'], ans:1, why:'float 只有 24 位有效位，超过 2²⁴ 的整数可能被舍入。', rules:['R10']},
-  {say:'<b>不一定</b>。x = 16777217 = 2<sup>24</sup> + 1，转成 float 舍入为 16777216。', rules:['R10'], f:s => { L(s, '<code>x == (int)(float)x</code>　<b class="no">否</b>　x = 16777217 → 16777216'); }},
-  {ask:'int x：<code>x == (int)(double)x</code> 恒为真吗？', opts:['恒为真', '不一定'], ans:0, why:'double 有 53 位有效位，32 位 int 都能精确表示。', rules:['R10']},
-  {say:'<b>恒为真</b>。double 有 53 位有效位，任何 int 都能精确表示（实测 INT_MAX、INT_MIN 都不变）。', rules:['R10'], f:s => { L(s, '<code>x == (int)(double)x</code>　<b class="yes">是</b>'); }},
-  {ask:'double d：<code>d == (double)(float)d</code> 恒为真吗？', opts:['恒为真', '不一定'], ans:1, why:'double 转 float 可能舍入。', rules:['R10']},
-  {say:'<b>不一定</b>。d = 0.1：(double)(float)0.1 = 0.10000000149011612。', rules:['R10'], f:s => { L(s, '<code>d == (double)(float)d</code>　<b class="no">否</b>　d = 0.1 → 0.10000000149011612'); }},
-  {ask:'<code>2/3 == 2/3.0</code> 为真吗？', opts:['为真', '为假'], ans:1, why:'2/3 是整数除法，结果 0；2/3.0 是 0.666…。', rules:['R10']},
-  {say:'<b>为假</b>。2/3 是整数除法，等于 0。', rules:['R10'], f:s => { L(s, '<code>2/3 == 2/3.0</code>　<b class="no">否</b>　2/3 = 0'); }},
-  {ask:'float f、double d：<code>(f + d) − f == d</code> 恒为真吗？', opts:['恒为真', '不一定'], ans:1, why:'大数加小数时小数被舍掉。', rules:['R9']},
-  {say:'<b>不一定</b>。f = 1e20、d = 1.0：f + d 舍入后仍是 1e20，再减 f 得 0。', rules:['R9'], f:s => { L(s, '<code>(f + d) − f == d</code>　<b class="no">否</b>　f = 1e20，d = 1 → 0'); }},
-  {ask:'float 运算 <code>(3.14 + 1e10) − 1e10</code> 与 <code>3.14 + (1e10 − 1e10)</code> 相等吗？', opts:['相等', '不相等'], ans:1, why:'浮点加法不满足结合律。', rules:['R9']},
-  {say:'<b>不相等</b>：前者是 0，后者是 3.14。3.14 加到 1e10 上时被舍掉了。', rules:['R9'], f:s => { L(s, '<code>(3.14 + 1e10) − 1e10</code> = 0，<code>3.14 + (1e10 − 1e10)</code> = 3.14'); }},
+  {ask:'int x：<code>x == (int)(float)x</code> 恒为真吗？', opts:['恒为真', '不一定'], ans:1, why:'float 只有 24 位有效位，超过 2²⁴ 的整数可能被舍入。', rules:['R8']},
+  {say:'<b>不一定</b>。x = 16777217 = 2<sup>24</sup> + 1，转成 float 舍入为 16777216。', rules:['R8'], f:s => { L(s, '<code>x == (int)(float)x</code>　<b class="no">否</b>　x = 16777217 → 16777216'); }},
+  {ask:'int x：<code>x == (int)(double)x</code> 恒为真吗？', opts:['恒为真', '不一定'], ans:0, why:'double 有 53 位有效位，32 位 int 都能精确表示。', rules:['R8']},
+  {say:'<b>恒为真</b>。double 有 53 位有效位，任何 int 都能精确表示（实测 INT_MAX、INT_MIN 都不变）。', rules:['R8'], f:s => { L(s, '<code>x == (int)(double)x</code>　<b class="yes">是</b>'); }},
+  {ask:'double d：<code>d == (double)(float)d</code> 恒为真吗？', opts:['恒为真', '不一定'], ans:1, why:'double 转 float 可能舍入。', rules:['R8']},
+  {say:'<b>不一定</b>。d = 0.1：(double)(float)0.1 = 0.10000000149011612。', rules:['R8'], f:s => { L(s, '<code>d == (double)(float)d</code>　<b class="no">否</b>　d = 0.1 → 0.10000000149011612'); }},
+  {ask:'<code>2/3 == 2/3.0</code> 为真吗？', opts:['为真', '为假'], ans:1, why:'2/3 是整数除法，结果 0；2/3.0 是 0.666…。', rules:['R8']},
+  {say:'<b>为假</b>。2/3 是整数除法，等于 0。', rules:['R8'], f:s => { L(s, '<code>2/3 == 2/3.0</code>　<b class="no">否</b>　2/3 = 0'); }},
+  {ask:'float f、double d：<code>(f + d) − f == d</code> 恒为真吗？', opts:['恒为真', '不一定'], ans:1, why:'大数加小数时小数被舍掉。', rules:['R7']},
+  {say:'<b>不一定</b>。f = 1e20、d = 1.0：f + d 舍入后仍是 1e20，再减 f 得 0。', rules:['R7'], f:s => { L(s, '<code>(f + d) − f == d</code>　<b class="no">否</b>　f = 1e20，d = 1 → 0'); }},
+  {ask:'float 运算 <code>(3.14 + 1e10) − 1e10</code> 与 <code>3.14 + (1e10 − 1e10)</code> 相等吗？', opts:['相等', '不相等'], ans:1, why:'浮点加法不满足结合律。', rules:['R7']},
+  {say:'<b>不相等</b>：前者是 0，后者是 3.14。3.14 加到 1e10 上时被舍掉了。', rules:['R7'], f:s => { L(s, '<code>(3.14 + 1e10) − 1e10</code> = 0，<code>3.14 + (1e10 − 1e10)</code> = 3.14'); }},
  ]},
 ];
 
@@ -511,7 +512,25 @@ if (typeof WIDE !== 'undefined' && WIDE) document.querySelector('.grid').classLi
 $('h1').textContent = TITLE;
 $('rules').innerHTML = Object.entries(RULES).map(([k, v]) => '<li id="rule-' + k + '"><b>' + k + '</b><span>' + v + '</span></li>').join('');
 $('tabs').innerHTML = SC.map((x, i) => '<button type="button" data-i="' + i + '">' + (i + 1) + ' ' + x.name + '</button>').join('');
-$('tabs').querySelectorAll('button').forEach(b => b.onclick = () => { sc = +b.dataset.i; fi = 0; render(); fit(); if (document.body.classList.contains('comic')) comic(); });
+$('tabs').querySelectorAll('button').forEach(b => b.onclick = () => { sc = +b.dataset.i; fi = 0; const rulesPanel = document.querySelector('.panel.rules');
+if (rulesPanel && !rulesPanel.querySelector('.rules-more')) {
+  const hint = document.createElement('div');
+  hint.className = 'rules-more';
+  hint.textContent = '↓ 更多规则，可下滑';
+  rulesPanel.appendChild(hint);
+}
+function checkRulesOverflow() {
+  if (!rulesPanel) return;
+  const more = rulesPanel.scrollHeight > rulesPanel.clientHeight + 4 &&
+               rulesPanel.scrollTop + rulesPanel.clientHeight < rulesPanel.scrollHeight - 4;
+  rulesPanel.classList.toggle('has-more', more);
+}
+if (rulesPanel) rulesPanel.addEventListener('scroll', checkRulesOverflow, { passive: true });
+window.addEventListener('resize', checkRulesOverflow);
+window.addEventListener('message', e => {
+  if (e.data && e.data.type === 'ics-resize') { fit(); fitCode(); checkRulesOverflow(); }
+});
+render(); fit(); checkRulesOverflow(); if (document.body.classList.contains('comic')) comic(); });
 
 function render() {
   const S = SC[sc], F = S.frames[fi], s = F.s, prev = F.prev;
@@ -544,7 +563,15 @@ function render() {
     say.innerHTML = '<div class="no">第 ' + num[fi] + ' / ' + c + ' 帧</div><div class="txt">' + F.say + '</div>' + tags(F.rules);
   }
   const use = new Set(F.ask && answered[sc + ':' + fi] === undefined ? [] : F.rules);
-  Object.keys(RULES).forEach(k => $('rule-' + k).classList.toggle('use', use.has(k)));
+  let firstRule = null;
+  Object.keys(RULES).forEach(k => {
+    const el = $('rule-' + k);
+    if (!el) return;
+    const hit = use.has(k);
+    el.classList.toggle('use', hit);
+    if (hit && !firstRule) firstRule = el;
+  });
+  if (firstRule) firstRule.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 
   $('state').innerHTML = T.left(s, prev, S);
   const m = T.mid(s, prev, S);

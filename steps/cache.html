@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>专题</title>
+<style>
+
+:root{
+  --bg:#ffffff; --fg:#222; --muted:#5f6670; --line:#d9dee5; --head:#1F3864; --accent:#2E75B6;
+  --side:#f6f8fa; --card:#ffffff; --code:#f7f8fa;
+  --hl:#FFE699; --hl-bd:#c99a00;
+  --chg:#d32f2f; --on:#BDD7EE; --on-fg:#1f4e79;
+  --user:#C5E0B4; --kern:#F8CBAD; --sleep:#E7E6E6;
+  --ok:#2e7d32; --bad:#c62828;
+  --tag-bg:#eaf3fc; --tag-bd:#b8d4f0; --tag-fg:#1f4e79;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#16181c; --fg:#e3e3e3; --muted:#a3abb7; --line:#33373e; --head:#8db4e8; --accent:#6aa7e0;
+    --side:#1d2026; --card:#1f232b; --code:#1a1d23;
+    --hl:#5c4a12; --hl-bd:#e6c24d;
+    --chg:#ff6b6b; --on:#2c4a6b; --on-fg:#cfe4fb;
+    --user:#2f4a2a; --kern:#5a3624; --sleep:#33363c;
+    --ok:#81c784; --bad:#ef9a9a;
+    --tag-bg:#1e2e40; --tag-bd:#3a5c82; --tag-fg:#a5cdf5;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0; background:var(--bg); color:var(--fg);
+  font:15px/1.6 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; padding:12px 16px 12px;}
+.wrap{max-width:1360px; margin:0 auto;}
+button{font:inherit; cursor:pointer;}
+
+/* 顶栏 */
+.top{display:flex; align-items:center; gap:10px 14px; flex-wrap:wrap; margin-bottom:10px;}
+.top h1{font-size:21px; color:var(--head); margin:0 6px 0 0;}
+.tabs{display:flex; flex-wrap:wrap; gap:6px; flex:1;}
+.tabs button, .btn{font-size:14px; font-weight:600; padding:5px 12px; border-radius:7px;
+  border:1px solid var(--line); background:var(--bg); color:var(--fg);}
+.tabs button.cur{background:var(--accent); border-color:var(--accent); color:#fff;}
+.btn:disabled{opacity:.35; cursor:default;}
+.btn.pri{background:var(--accent); border-color:var(--accent); color:#fff;}
+
+/* 帧条 */
+.bar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;}
+.dots{display:flex; gap:4px; flex-wrap:wrap; flex:1; min-width:0;}
+.dots button{width:26px; height:26px; border-radius:50%; border:1.5px solid var(--accent); background:var(--card);
+  color:var(--accent); font-size:12px; font-weight:700; padding:0;}
+.dots button.q{border-style:dashed;}
+.dots button.cur{background:var(--accent); color:#fff;}
+.dots button.done{background:var(--tag-bg);}
+.keys{font-size:14px; color:var(--muted);}
+
+/* 三栏 */
+.grid{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,.8fr); gap:12px; align-items:start;}
+.panel{min-width:0; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:11px 13px;}
+.panel h3{margin:0 0 8px; font-size:15px; color:var(--head);}
+.panel h3 small{font-size:14px; font-weight:400; color:var(--muted); margin-left:6px;}
+
+/* 解说 */
+.say{border-left:4px solid var(--accent); background:var(--side); border-radius:0 8px 8px 0; padding:9px 12px; margin-bottom:12px; min-height:104px;}
+.say .no{font-size:14px; color:var(--muted); font-weight:600;}
+.say .txt{font-size:16.5px; line-height:1.6;}
+.say.ask{border-left-color:var(--hl-bd);}
+.say.ask .no{color:var(--hl-bd);}
+.say .q{font-weight:700;}
+.opts{display:flex; flex-direction:column; gap:6px; margin-top:8px;}
+.opts button{font-size:15px; text-align:left; padding:6px 11px; border-radius:7px; border:1px solid var(--line);
+  background:var(--card); color:var(--fg);}
+.opts button:hover{border-color:var(--accent);}
+.opts button.right{border:2px solid var(--ok); color:var(--ok); font-weight:700;}
+.opts button.wrong{border-color:var(--bad); color:var(--bad); text-decoration:line-through;}
+.skip{margin-top:8px; font-size:14.5px; color:var(--muted);}
+.skip a{color:var(--accent); font-weight:700; cursor:pointer; text-decoration:underline;}
+.why{margin-top:8px; font-size:15px;}
+.tags{margin-top:6px; display:flex; gap:5px; flex-wrap:wrap;}
+.tag{font-size:13px; font-weight:700; padding:0 8px; border-radius:5px; background:var(--tag-bg); border:1px solid var(--tag-bd); color:var(--tag-fg);}
+
+/* 状态 */
+.proc{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px; font-size:15px;}
+.badge{font-size:14px; font-weight:700; padding:2px 10px; border-radius:6px; border:2px solid transparent;}
+.badge.user{background:var(--user);} .badge.kern{background:var(--kern);} .badge.sleep{background:var(--sleep);}
+.badge.chg{border-color:var(--chg);}
+table.bits{border-collapse:separate; border-spacing:5px; margin:-5px;}
+table.bits th{font-weight:600; color:var(--muted); font-size:13.5px; text-align:center; line-height:1.3;}
+table.bits th.r{text-align:right; padding-right:4px; color:var(--fg); font-size:14.5px;}
+table.bits td{width:66px; height:36px; text-align:center; border:1.5px solid var(--line); border-radius:6px;
+  font:700 17px Menlo,"Courier New",monospace; transition:background .25s;}
+table.bits td.one{background:var(--on); color:var(--on-fg);}
+table.bits td.chg{border:3px solid var(--chg);}
+table.bits tr.pnb td{border-style:dashed;}
+table.bits tr.pnb.off td{opacity:.3;}
+.kids{display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;}
+.kid{border:1.5px solid var(--line); border-radius:8px; padding:3px 10px; font-size:15px; font-weight:700; min-width:84px; text-align:center;}
+.kid b{display:block; font-size:13px; font-weight:600; color:var(--muted);}
+.kid.run{background:var(--user);} .kid.zomb{background:var(--kern);} .kid.gone{background:var(--sleep); color:var(--muted);}
+.kid.chg{border:3px solid var(--chg);}
+
+/* 代码 */
+pre.code{margin:0; background:var(--code); border-radius:7px; padding:5px 0; overflow-x:auto;
+  font:12.8px/1.5 Menlo,"Courier New",monospace;}
+pre.code .ln{display:block; padding:0 10px 0 4px; border-left:4px solid transparent; white-space:pre;}
+pre.code .ln i{display:inline-block; width:1.7em; color:var(--muted); font-style:normal; text-align:right; margin-right:8px;}
+pre.code.small{font-size:11.8px;}
+pre.code .ln.hl{background:var(--hl); border-left-color:var(--hl-bd); font-weight:700;}
+.term{margin-top:8px; background:#1e1e1e; color:#e8e8e8; border-radius:7px; padding:5px 10px; min-height:52px;
+  font:13.5px/1.55 Menlo,"Courier New",monospace;}
+.term .new{color:#ffd54f; font-weight:700;}
+
+/* 规则卡 */
+.rules ol{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:6px;}
+.rules li{font-size:14.5px; line-height:1.45; padding:4px 9px; border-radius:7px; border:1.5px solid var(--line);}
+.rules li b{display:inline-block; min-width:2.2em; color:var(--accent);}
+.rules li em{font-style:normal; font-weight:700;}
+.rules li.use{background:var(--hl); border-color:var(--hl-bd);}
+
+.nav{display:flex; gap:8px; justify-content:flex-end; margin-top:10px;}
+
+/* 连环画 */
+.strip{display:none; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:10px;}
+.strip .fr{border:1px solid var(--line); border-radius:8px; padding:8px 10px; background:var(--card); font-size:14.5px;}
+.strip .fr .no{font-size:13.5px; color:var(--muted); font-weight:700;}
+.strip table.bits td{width:44px; height:26px; font-size:14px;}
+.strip .mini{margin-top:6px;}
+body.comic .live{display:none;} body.comic .strip{display:grid;}
+body.comic #liveBtn{display:inline-block !important;}
+
+@media (max-width:1000px){
+  .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+  .rules{grid-column:1 / -1;}
+}
+@media (max-width:700px){
+  .grid{grid-template-columns:minmax(0,1fr);}
+  .keys{display:none;}
+  .dots{flex-basis:100%;}
+  .top{flex-direction:column; align-items:flex-start;}
+}
+@media print{ .tabs,.bar,.nav,.btn{display:none !important;} }
+
+/* 等高三栏，填满一屏 */
+.grid{align-items:stretch;}
+.grid > .panel{display:flex; flex-direction:column; overflow:auto;}
+.codewrap{flex:1; display:flex; flex-direction:column; min-height:0;}
+pre.code{flex:1;}
+.rules ol{flex:1;}
+.rules li{flex:1; display:flex; align-items:center; gap:6px;}
+.rules li b{flex:none;}
+.tabs button{font-size:13px; padding:3px 7px;}
+.top h1{font-size:20px;}
+.intro h4{margin:6px 0 2px; font-size:14.5px; color:var(--head);}
+.intro p, .intro ul{margin:0 0 2px; font-size:15px;}
+.intro ul{padding-left:20px;}
+.say.intro{border-left-color:var(--ok);}
+.say.intro .no{color:var(--ok);}
+.procs{display:flex; flex-direction:column; gap:10px;}
+.vars{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;}
+.var{border:1.5px solid var(--line); border-radius:8px; padding:3px 10px; font-size:15px;}
+.var b{font-weight:600; color:var(--muted); margin-right:6px; font-size:14px;}
+.var span{font:700 15px Menlo,"Courier New",monospace;}
+.var.chg{border:3px solid var(--chg);}
+.badge.dead{background:var(--sleep); color:var(--muted);}
+pre.code .ln u{display:inline-block; width:1.2em; text-decoration:none; font-family:-apple-system,"PingFang SC",sans-serif; font-size:12px; font-weight:700; color:var(--hl-bd);}
+@media (max-width:1000px){ .grid{height:auto !important;} .grid > .panel{overflow:visible;} }
+.bar a.back{font-size:14px; font-weight:600; color:var(--accent,#2E75B6); text-decoration:none; white-space:nowrap;}
+.bar a.back:hover{text-decoration:underline;}
+
+/* 公共补充 */
+.midwrap{flex:1; display:flex; flex-direction:column; gap:10px; min-height:0;}
+.midwrap pre.code{flex:1;}
+.tbl{margin-top:10px;}
+.tbl .tt{font-size:14px; font-weight:700; color:var(--head); margin-bottom:4px;}
+table.grid-t{border-collapse:collapse; font-size:13.5px;}
+table.grid-t th{font-weight:600; color:var(--muted); font-size:13px; padding:2px 7px; text-align:center; border-bottom:1.5px solid var(--line);}
+table.grid-t td{padding:2px 7px; text-align:center; border:1px solid var(--line); font-family:Menlo,"Courier New",monospace;}
+table.grid-t tr.hi td{background:var(--hl);}
+table.grid-t td.chg{outline:3px solid var(--chg); outline-offset:-3px;}
+.ft{font-size:14.5px;}
+#topP{grid-column:1 / 3;}
+.grid.wide{grid-template-rows:auto minmax(0,1fr);}
+.grid.wide .rules{grid-row:1 / 3; grid-column:3;}
+.bitsbox{margin-top:10px;}
+.bl{font-size:14.5px; font-weight:700; color:var(--head); margin-bottom:3px;}
+table.bt{border-collapse:separate; border-spacing:2px; margin:-2px;}
+table.bt th{font-size:11px; font-weight:400; color:var(--muted); text-align:center; width:22px;}
+table.bt td.bit{border:1.5px solid var(--line); border-radius:4px; text-align:center; font:700 15px Menlo,"Courier New",monospace; height:26px;}
+table.bt td.fld{font-size:12.5px; font-weight:700; text-align:center; border-radius:4px; padding:1px 2px; white-space:nowrap;}
+.fa{background:#BDD7EE; color:#1f3864;} .fb{background:#C5E0B4; color:#2f5d1f;} .fc{background:#FFE699; color:#5c4400;}
+.fd{background:#F8CBAD; color:#7a3412;} .fe{background:#D9C3E9; color:#4b2a6b;}
+.big{display:flex; gap:4px; flex-wrap:wrap;}
+table.grid-t td.inv{color:var(--muted); opacity:.6;}
+table.grid-t td.hit{outline:3px solid #2e7d32; outline-offset:-3px; font-weight:700; background:var(--user);}
+table.cache{margin-top:8px; width:100%;}
+table.cache td{font-size:14px; padding:4px 8px; white-space:nowrap;}
+table.cache th.sub{font-size:12px; font-weight:400;}
+table.cache .w0{border-left:2.5px solid var(--muted);}
+table.cache th.way{border-left:2.5px solid var(--muted);}
+table.cache th small{font-weight:400; font-size:12px;}
+#midT small{font-weight:400; color:var(--muted); font-size:13px;}
+.addr{margin-top:10px; font-size:15px; font-weight:700; color:var(--head);}
+.log{margin-top:12px;}
+.log .tt{font-size:14px; font-weight:700; color:var(--head); margin-bottom:3px;}
+.lg{display:grid; grid-template-columns:1fr 4em 7.5em; gap:6px; font:14px/1.55 Menlo,"Courier New",monospace; padding:0 8px; border-left:4px solid transparent;}
+.lg b{font-family:inherit;} .lg b.h{color:#2e7d32;} .lg b.m{color:var(--chg);}
+.lg.new{background:var(--hl); border-left-color:var(--hl-bd);}
+@media (prefers-color-scheme: dark){ .fa,.fb,.fc,.fd,.fe{color:#111;} }
+
+.midwrap pre.code{flex:none;}
+table.grid-t td.hit{outline:none; background:#C5E0B4; font-weight:700;}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1 id="h1"></h1>
+    <div class="tabs" id="tabs"></div>
+    <button class="btn" id="liveBtn" type="button" style="display:none">返回</button>
+  </div>
+  <div class="live">
+    <div class="bar">
+      <div class="dots" id="dots"></div>
+      <a class="back" href="../index.html#ics13">← 回到讲义</a><a class="back" href="../index.html#steps">全部专题</a>
+      <button class="btn" id="comicBtn" type="button">全部帧（可打印）</button>
+      <button class="btn" id="prev" type="button">← 上一帧</button>
+      <button class="btn pri" id="next" type="button">下一帧 →</button>
+    </div>
+    <div class="grid">
+      <div class="panel" id="topP" style="display:none"><div id="topBody"></div></div>
+      <div class="panel">
+        <div class="say" id="say" aria-live="polite"></div>
+        <div id="state"></div>
+      </div>
+      <div class="panel">
+        <h3 id="midT"></h3>
+        <div class="midwrap" id="mid"></div>
+      </div>
+      <div class="panel rules">
+        <h3>规则卡 <small>本帧用到的高亮</small></h3>
+        <ol id="rules"></ol>
+      </div>
+    </div>
+  </div>
+  <div class="strip" id="strip"></div>
+</div>
+<script>
+const TITLE = '高速缓存专题';
+const RULES = {
+  R1:'<em>地址划分</em>：低 b 位块偏移，接着 s 位组索引，其余是标记（B = 2^b，S = 2^s）',
+  R2:'<em>查找</em>：按组索引选组，组内有效且标记相等才命中',
+  R3:'<em>替换</em>：组内有空行先用空行，否则驱逐最近最少使用（LRU）的行',
+  R4:'<em>冷不命中</em>：第一次访问这个块',
+  R5:'<em>冲突不命中</em>：同容量的全相联缓存会命中',
+  R6:'<em>容量不命中</em>：同容量的全相联缓存也不命中',
+  R7:'<em>写回 + 写分配</em>：写命中只改缓存、置脏位；写不命中先装入；驱逐脏块时写回',
+  R8:'<em>直写 + 非写分配</em>：写命中同时写主存；写不命中直接写主存，不装入',
+  R9:'<em>不命中率</em> = 不命中次数 / 访问次数；步长 1、每块 k 个元素时为 1/k',
+};
+
+/* ---------- 缓存模拟器：组相联、LRU；不命中类型用同容量全相联缓存判别 ---------- */
+function newCache(p) {
+  return {sets:Array.from({length:p.S}, () => Array.from({length:p.E}, () => ({v:0, tag:0, blk:null, d:0, t:0}))),
+          seen:[], fa:[], time:0, n:0, hit:0, cold:0, conf:0, cap:0, rd:0, wr:0, log:[], cur:null};
+}
+function access(c, p, a) {
+  const blk = Math.floor(a.addr / p.B), set = blk % p.S, tag = Math.floor(blk / p.S), w = !!a.w;
+  const fi = c.fa.indexOf(blk), faHit = fi >= 0;
+  const touchFA = () => { if (faHit) c.fa.splice(c.fa.indexOf(blk), 1); c.fa.push(blk); if (c.fa.length > p.S * p.E) c.fa.shift(); };
+  c.time++; c.n++;
+  const lines = c.sets[set];
+  const e = {label:a.label, addr:a.addr, w, blk, set, tag, res:'', evict:null, wb:false, way:-1};
+  let way = lines.findIndex(l => l.v && l.tag === tag);
+  if (way >= 0) {
+    c.hit++; e.res = '命中'; e.way = way; touchFA();
+    const l = lines[way]; l.t = c.time;
+    if (w) { if (p.wb) l.d = 1; else c.wr++; }
+  } else {
+    if (w && !p.wa) { c.wr++; e.noalloc = true; c.na = (c.na || 0) + 1; e.res = '不命中（不装入）'; }
+    else {
+      const kind = c.seen.includes(blk) ? (faHit ? 'conf' : 'cap') : 'cold';
+      if (kind === 'cold') c.seen.push(blk);
+      c[kind]++; e.res = {cold:'冷不命中', conf:'冲突不命中', cap:'容量不命中'}[kind];
+      touchFA();
+      way = lines.findIndex(l => !l.v);
+      if (way < 0) { way = 0; lines.forEach((l, i) => { if (l.t < lines[way].t) way = i; }); }
+      const old = lines[way];
+      if (old.v) { e.evict = old.blk; if (old.d) { c.wr++; e.wb = true; } }
+      c.rd++;
+      lines[way] = {v:1, tag, blk, d:w && p.wb ? 1 : 0, t:c.time};
+      if (w && !p.wb) c.wr++;
+      e.way = way;
+    }
+  }
+  c.log.push(e); c.cur = e;
+  return e;
+}
+const missRate = c => (c.n - c.hit) + ' / ' + c.n + '（' + Math.round((c.n - c.hit) / c.n * 1000) / 10 + '%）';
+
+/* 自动生成一次访问的解说 */
+function describe(e, p, bn) {
+  let t = (e.w ? '写 ' : '读 ') + e.label + '（地址 ' + e.addr + '）：块 ' + bn(e.blk) + '，组 ' + e.set + '，标记 ' + e.tag + '。';
+  if (e.res === '命中') return t + '组 ' + e.set + ' 中有这一块，命中' + (e.w && p.wb ? '，置脏位' : e.w ? '，同时写主存' : '') + '。';
+  if (e.noalloc) return t + '不命中；非写分配，直接写主存，不装入。';
+  t += e.res + '：' + (e.res === '冷不命中' ? '第一次访问这个块' : e.res === '冲突不命中' ? '这个块曾经在缓存里，被同组的块挤掉了（全相联时还在）' : '同容量的全相联缓存也装不下');
+  t += '，装入' + (e.evict !== null ? '，驱逐 ' + bn(e.evict) + (e.wb ? '（脏块，写回主存）' : '') : '') + '。';
+  return t;
+}
+const ruleOf = e => e.noalloc ? ['R8'] : e.res === '命中' ? ['R2'] : e.res === '冷不命中' ? ['R4'] : e.res === '冲突不命中' ? ['R5', 'R3'] : ['R6', 'R3'];
+
+/* 把场景的 plan 转成帧：{n, say?} 一次或几次访问；{reset}；{ask}；{note} 只有文字 */
+function planSteps(sc) {
+  const steps = [];
+  let k = 0;
+  for (const it of sc.plan) {
+    if (it.ask) { steps.push(it); continue; }
+    if (it.note) { steps.push({say:it.note, rules:it.rules || [], f:s => { s.c.cur = null; if (it.f) it.f(s); }}); continue; }
+    if (it.reset) { steps.push({say:it.reset, rules:it.rules || [], f:s => { if (it.p) s.p = it.p; s.c = newCache(s.p); s.seg = it.seg || s.seg; }}); continue; }
+    const from = k, n = it.n || 1; k += n;
+    steps.push({say:'', rules:it.rules, auto:!it.say, txt:it.say, f:s => {
+      let e;
+      for (let i = from; i < from + n; i++) e = access(s.c, s.p, sc.trace[i]);
+      s.last = n;
+    }});
+  }
+  return steps;
+}
+
+/* ---------- 场景 ---------- */
+const toy = (S, E) => ({S, E, B:2, m:4, wb:true, wa:true});
+const rd = xs => xs.map(a => ({addr:a, label:String(a)}));
+const M = B => b => 'M[' + b * B + '–' + (b * B + B - 1) + ']';
+
+const S1 = {name:'直接映射', p:toy(4, 1), bn:M(2), trace:rd([0, 1, 7, 8, 0]), intro:{
+  know:['地址分成标记 t、组索引 s、块偏移 b','直接映射：每组一行，每个块只能放在一个位置','三类不命中：冷、冲突、容量'],
+  why:'课件 p.13 的玩具缓存：4 位地址，4 组，每块 2 字节。只有 5 次访问，却三类结果都出现了，最后一次是典型的冲突不命中。',
+  exam:'给出缓存参数和访问序列，逐次写出命中或不命中、不命中的类型、访问后缓存的内容。'},
+  plan:[{n:1}, {ask:'下一次读地址 1。命中吗？', opts:['命中：它和地址 0 在同一个块','不命中'], ans:0, why:'块大小 2 字节，地址 0、1 都在 M[0–1]。', rules:['R1','R2']},
+        {n:1}, {n:1}, {ask:'读地址 8 = 1000：组索引是 00。组 0 里现在是 M[0–1]。会怎样？', opts:['命中','不命中，与 M[0–1] 共存','不命中，驱逐 M[0–1]'], ans:2, why:'直接映射每组只有一行。', rules:['R3']},
+        {n:1}, {ask:'最后再读地址 0。这是哪一类不命中？', opts:['冷不命中','冲突不命中','容量不命中'], ans:1, why:'M[0–1] 来过，只是被同组的 M[8–9] 挤掉；缓存总共 4 行，全相联时它还在。', rules:['R5']},
+        {n:1, rules:['R5'], say:'读 0：M[0–1] 刚被驱逐，冲突不命中。5 次访问只命中 1 次；组 1、组 2 一直空着，容量是够的，0 和 8 只是“放错了位置”。'}]};
+
+const S2 = {name:'2 路组相联', p:toy(2, 2), bn:M(2), trace:rd([0, 1, 7, 8, 0]), intro:{
+  know:['组相联：每组 E 行，块可以放在本组的任意一行','LRU 替换','提高相联度可以减少冲突不命中'],
+  why:'课件 p.17：容量仍是 8 字节，改成 2 组 × 2 行，访问序列与上一个例子完全相同，对比最后一次访问的结果。',
+  exam:'同上；常与直接映射的结果对比，问相联度的作用。'},
+  plan:[{n:1, rules:['R1','R4']}, {n:1}, {n:1}, {ask:'读地址 8：组 0 中已有 M[0–1]，还有一行空着。会驱逐 M[0–1] 吗？', opts:['会','不会：放进空行'], ans:1, why:'有空行时直接用空行。', rules:['R3']},
+        {n:1}, {n:1, rules:['R2'], say:'读 0：M[0–1] 仍在组 0，命中。与直接映射相比，只有最后一次的结果变了：两个块可以在同一组里共存。'}]};
+
+const S3 = {name:'自测：交替访问', p:toy(4, 1), bn:M(2), trace:rd([2, 3, 10, 2, 7, 11, 3, 10]), intro:{
+  know:['块号 = 地址 / B，组号 = 块号 mod S','两个块争同一组、交替访问时每次都不命中'],
+  why:'第 13 讲自测题 3。地址 2、3 与 10、11 分别在块 1、块 5，都落在组 1。',
+  exam:'逐次写出 H/M 和不命中类型。先自己做，再一帧一帧对答案。'},
+  plan:[{n:1}, {n:1}, {n:1}, {ask:'再读地址 2。命中吗？', opts:['命中','冲突不命中'], ans:1, why:'块 1 刚被块 5 驱逐。', rules:['R5']}, {n:1}, {n:1}, {n:1}, {n:1},
+        {n:1, rules:['R5'], say:'读 10：块 5 又被块 1 挤掉，冲突不命中。8 次只命中 1 次。换成 2 路组相联（自测 4），8 次命中 3 次，见下一个例子。'}]};
+
+const S4 = {name:'自测：改为 2 路', p:toy(2, 2), bn:M(2), trace:rd([2, 3, 10, 2, 7, 11, 3, 10]), intro:{
+  know:['同一序列在 2 路组相联缓存上的结果','三个块争一个只有 2 行的组时，LRU 仍会冲突'],
+  why:'第 13 讲自测题 4：容量不变，2 组 × 2 行。块 1、5、3 都落在组 1。',
+  exam:'与直接映射的结果比较，说明哪些不命中消失了、哪些还在。'},
+  plan:[{n:1}, {n:1}, {n:1}, {n:1}, {ask:'读地址 7（块 3，组 1）。组 1 已满（块 1、块 5），按 LRU 驱逐哪一块？', opts:['块 1（M[2–3]）','块 5（M[10–11]）'], ans:1, why:'块 1 刚在上一步被访问，块 5 是最近最少使用的。', rules:['R3']},
+        {n:1}, {n:1}, {n:1}, {n:1, say:'读 10：命中。8 次命中 3 次：块 1 与块 5 可以共存，但三个块挤一个 2 行的组，后半段仍有冲突。', rules:['R2']}]};
+
+/* 例 1：三个数组之间的冲突（第 13 讲 13.13 节） */
+const tr1 = (A, Bb, C) => { const t = []; for (let i = 0; i < 8; i++) t.push({addr:A + 4 * i, label:'a[' + i + ']'}, {addr:Bb + 4 * i, label:'b[' + i + ']'}, {addr:C + 4 * i, label:'c[' + i + ']', w:true}); return t; };
+const bn3 = (A, Bb, C) => b => { const a = b * 16; for (const [n, base] of [['a', A], ['b', Bb], ['c', C]]) if (a >= base && a < base + 32) { const i = (a - base) / 4; return n + '[' + i + '..' + (i + 3) + ']'; } return '块 ' + b; };
+const P1 = {S:4, E:1, B:16, wb:true, wa:true};
+const S5 = {name:'数组冲突', p:P1, bn:bn3(0, 32, 64), trace:tr1(0, 32, 64), code:`int a[8], b[8], c[8];   /* 依次存放，a 从地址 0 开始 */
+for (int i = 0; i < 8; i++)
+    c[i] = a[i] + b[i];  /* 读 a[i]、读 b[i]、写 c[i] */`, intro:{
+  know:['由起始地址算出每个元素的块号与组号','写也是访问；写不命中按写分配装入','不同数组的块落在同一组时互相驱逐','对策：填充（padding）、改变相联度'],
+  why:'第 13 讲 13.13 节例 1。直接映射 64 字节、块 16 字节：a 与 c 的同号块落在同一组，每一轮都互相驱逐。',
+  exam:'给出代码与缓存参数，求不命中率并说明原因（这是研讨题、考试最常见的缓存题）。'},
+  plan:[{note:'缓存 4 组 × 16 字节，一块装 4 个 int。a 占块 0、1（组 0、1），b 占块 2、3（组 2、3），c 占块 4、5（组 0、1）。', rules:['R1']},
+        {n:1}, {n:1}, {ask:'写 c[0]（块 4，组 0）。组 0 中是 a[0..3]。结果是？', opts:['命中','冷不命中，驱逐 a[0..3]','冲突不命中'], ans:1, why:'c 的这一块第一次访问；写分配要装入，组 0 只有一行。', rules:['R4','R7']},
+        {n:1}, {n:1}, {n:1}, {n:1},
+        {n:6, say:'i = 2、3 与 i = 1 完全相同：a、c 各一次冲突不命中，b 命中。'},
+        {n:3, say:'i = 4：a[4]、b[4]、c[4] 都是新块，三次冷不命中（组 1、3、1），c[4..7] 驱逐 a[4..7]。'},
+        {n:9, say:'i = 5、6、7 又是每轮 a、c 各一次冲突不命中。合计 24 次访问 18 次不命中（6 次冷、12 次冲突），75%。'},
+        {ask:'在每个数组后面加 16 字节填充（a、b、c 从 0、48、96 开始），不命中率变成多少？', opts:['仍是 75%','25%：只剩冷不命中','100%'], ans:1,
+         why:'a、b、c 的同号块依次落在组 0、3、2（及组 1、0、3），不再冲突；模拟器结果 6 / 24。', rules:['R5']}]};
+
+/* 例 2：按行与按列（第 13 讲 13.13 节） */
+const tr2 = () => { const t = []; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) t.push({addr:4 * (8 * i + j), label:'a[' + i + '][' + j + ']'});
+  for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) t.push({addr:4 * (8 * i + j), label:'a[' + i + '][' + j + ']'}); return t; };
+const bn2 = b => { const i = b >> 1, j = (b & 1) * 4; return 'a[' + i + '][' + j + '..' + (j + 3) + ']'; };
+const S6 = {name:'按行与按列', p:P1, bn:bn2, trace:tr2(), code:`int a[8][8];            /* 从地址 0 开始，每行 32 字节 */
+for (i = 0; i < 8; i++)   /* 按行 */
+    for (j = 0; j < 8; j++)
+        sum += a[i][j];
+for (j = 0; j < 8; j++)   /* 按列 */
+    for (i = 0; i < 8; i++)
+        sum += a[i][j];`, intro:{
+  know:['行优先存放：a[i][j] 的地址 = 4 × (8i + j)','步长 1：每块第一个元素不命中，其余命中','按列访问：一列涉及 8 个块，缓存只有 4 行','同样 100%，可能是容量不命中，也可能是冲突不命中'],
+  why:'第 13 讲 13.13 节例 2，同一个数组两种访问次序。直接映射 64 字节、块 16 字节（4 组），每段循环开始前缓存为空。',
+  exam:'比较两种循环次序的不命中率；判断不命中的类型。'},
+  plan:[{n:1, rules:['R4']}, {n:3, say:'a[0][1..3] 与 a[0][0] 在同一块，3 次命中。', rules:['R2','R9']},
+        {n:60, say:'按行访问的其余部分都是同样的规律：每块 4 次访问 1 次不命中。64 次访问 16 次不命中，全是冷不命中，25%。', rules:['R9']},
+        {reset:'按列访问之前把缓存清空，统计重新开始。'},
+        {n:1}, {n:1}, {n:1}, {n:1}, {n:1},
+        {ask:'第一列访问完，下一次读 a[0][1]，它和 a[0][0] 在同一块。命中吗？', opts:['命中','不命中：这块早被挤掉了'], ans:1,
+         why:'一列 8 次访问涉及 8 个块，块 0 已被块 8 驱逐。', rules:['R6']},
+        {n:3, say:'第一列剩下的 3 次也都不命中，后来的块不断驱逐先来的。'},
+        {n:1, rules:['R6']},
+        {n:55, say:'此后每次访问都不命中：64 次访问 64 次不命中（16 次冷、48 次容量），100%。同容量的全相联缓存也装不下一列的 8 个块，所以是容量不命中。', rules:['R6','R9']}]};
+
+/* 写策略：自测 5 */
+const tr5 = [[0, 1], [4, 1], [16, 0], [0, 1], [20, 1], [4, 0]].map(([a, w]) => ({addr:a, w:!!w, label:String(a)}));
+const P5 = {S:2, E:1, B:8, wb:true, wa:true};
+const S7 = {name:'写策略', p:P5, bn:M(8), trace:tr5.concat(tr5), intro:{
+  know:['写回 + 写分配：写命中只改缓存，脏块被驱逐时才写回','直写 + 非写分配：每次写都写主存，写不命中不装入','两种组合对主存写次数的差别'],
+  why:'第 13 讲自测题 5：同一串读写，分别按两种写策略逐次模拟，数一数对主存写了几次。',
+  exam:'逐次写出命中情况，统计对主存的写次数。'},
+  plan:[{note:'直接映射 2 组，块 8 字节。地址 0、4 在块 0，16、20 在块 2，全都落在组 0。先按写回 + 写分配。', rules:['R1','R7']},
+        {n:1, rules:['R7']}, {n:1}, {n:1, rules:['R7']}, {n:1}, {n:1}, {n:1},
+        {note:'写回 + 写分配：对主存共写 3 次（每次整块）。', rules:['R7']},
+        {reset:'改为直写 + 非写分配，从空缓存重新开始。', rules:['R8'], p:{S:2, E:1, B:8, wb:false, wa:false}},
+        {n:1, rules:['R8']}, {n:1}, {n:1}, {n:1, rules:['R8']}, {n:1}, {n:1},
+        {note:'直写 + 非写分配：4 次写都直接写主存，共 4 次（每次 4 字节）；读 4 时块 0 从未装入，不命中。', rules:['R8']}]};
+
+const SCENES = [S1, S2, S3, S4, S5, S6, S7].map(sc => ({...sc, steps:planSteps(sc)}));
+
+/* ---------- 状态与渲染 ---------- */
+const T = {
+  init(sc) { return {p:sc.p, c:newCache(sc.p), last:0}; },
+  reset(s) { s.last = 0; },
+  left(s, prev, sc) {
+    const c = s.c, e = c.cur;
+    let h = '';
+    if (e && sc.p.m) h += bitsHtml(e.addr, sc.p);
+    else if (e) h += '<div class="addr">' + (e.w ? '写 ' : '读 ') + esc(e.label) + '：地址 ' + e.addr + '，块号 ' + e.blk + '，组 ' + e.set + '，标记 ' + e.tag + '</div>';
+    h += chips([['访问', String(c.n)], ['命中', String(c.hit)], ['不命中', c.n ? missRate(c) : '0'], ['冷 / 冲突 / 容量', c.cold + ' / ' + c.conf + ' / ' + c.cap]].concat(s.p.wb !== undefined && sc.name === '写策略' ? [['写主存', String(c.wr) + ' 次']] : []),
+      prev && prev.c ? [['访问', String(prev.c.n)], ['命中', String(prev.c.hit)], ['不命中', prev.c.n ? missRate(prev.c) : '0'], ['冷 / 冲突 / 容量', prev.c.cold + ' / ' + prev.c.conf + ' / ' + prev.c.cap], ['写主存', String(prev.c.wr) + ' 次']] : null);
+    const L = c.log.slice(-Math.max(s.last || 1, 1));
+    if (c.log.length) h += '<div class="log"><div class="tt">访问记录（最近的在下）</div>' + c.log.slice(-10).map((x, i, a) =>
+      '<div class="lg' + (i >= a.length - (s.last || 0) ? ' new' : '') + '"><span>' + (x.w ? '写 ' : '读 ') + esc(x.label) + '</span><span>组 ' + x.set + '</span><b class="' + (x.res === '命中' ? 'h' : 'm') + '">' + x.res + '</b></div>').join('') + '</div>';
+    return h;
+  },
+  mid(s, prev, sc) {
+    const p = s.p, c = s.c, e = c.cur;
+    const sub = p.wb ? ['有效', '标记', '块', '脏'] : ['有效', '标记', '块'];
+    let h = '<table class="grid-t cache"><tr><th rowspan="2">组</th>' + Array.from({length:p.E}, (_, i) => '<th colspan="' + sub.length + '" class="way">行 ' + i + '</th>').join('') + '</tr><tr>' +
+      Array.from({length:p.E}, () => sub.map((x, k) => '<th class="sub' + (k === 0 ? ' w0' : '') + '">' + x + '</th>').join('')).join('') + '</tr>';
+    c.sets.forEach((set, si) => {
+      h += '<tr class="' + (e && e.set === si ? 'hi' : '') + '"><th>' + si + '</th>' + set.map((l, wi) => {
+        const q = prev && prev.c && prev.c.sets[si] && prev.c.sets[si][wi];
+        const hit = e && e.set === si && e.way === wi && e.res === '命中';
+        const vals = l.v ? [1, l.tag, esc(sc.bn(l.blk)), l.d] : [0, '', '', ''];
+        const old = q ? (q.v ? [1, q.tag, esc(sc.bn(q.blk)), q.d] : [0, '', '', '']) : vals;
+        return vals.slice(0, sub.length).map((v, k) => '<td class="' + (k === 0 ? 'w0 ' : '') + (old[k] !== v ? 'chg ' : '') + (hit ? 'hit ' : '') + (l.v ? '' : 'inv') + '">' + v + '</td>').join('');
+      }).join('') + '</tr>';
+    });
+    h += '</table>';
+    const par = 'S = ' + p.S + ' 组，E = ' + p.E + ' 行，B = ' + p.B + ' 字节' + (p.wb === false ? '，直写 + 非写分配' : sc.name === '写策略' ? '，写回 + 写分配' : '');
+    return {title:'缓存 <small>' + par + '</small>', html:(sc.code ? codeHtml(sc.code, null) : '') + h};
+  },
+  mini(s, prev, sc) { return s.c.cur ? '<div class="addr">' + s.c.cur.res + '</div>' : ''; },
+};
+
+function bitsHtml(a, p) {
+  const b = Math.log2(p.B), s = Math.log2(p.S), m = p.m, t = m - s - b;
+  let h = '<div class="bitsbox"><div class="bl">地址 ' + a + ' = ' + a.toString(2).padStart(m, '0') + '（' + m + ' 位）</div><table class="bt" style="table-layout:fixed;width:' + (m * 34) + 'px"><tr>';
+  for (let i = m - 1; i >= 0; i--) h += '<td class="bit">' + ((a >> i) & 1) + '</td>';
+  h += '</tr><tr class="fr">';
+  if (t) h += '<td colspan="' + t + '" class="fld fc">标记 ' + (a >> (s + b)) + '</td>';
+  if (s) h += '<td colspan="' + s + '" class="fld fd">组 ' + ((a >> b) & (p.S - 1)) + '</td>';
+  if (b) h += '<td colspan="' + b + '" class="fld fe">偏移 ' + (a & (p.B - 1)) + '</td>';
+  return h + '</tr></table></div>';
+}
+
+/* 自动解说：在 core 渲染之前填好 */
+for (const sc of SCENES) {
+  let s = T.init(sc);
+  for (const st of sc.steps) {
+    if (st.ask) continue;
+    const before = s.c.log.length;
+    st.f(s);
+    if (st.say === '' ) {
+      const es = s.c.log.slice(before);
+      st.say = st.txt || (es.length === 1 ? describe(es[0], s.p, sc.bn) : es.map(e => describe(e, s.p, sc.bn)).join(''));
+      if (!st.rules) st.rules = es.length === 1 ? ruleOf(es[0]) : [];
+    }
+  }
+}
+
+/* steps/core.js：专题逐帧页面的公共部分。
+   每个专题提供：TITLE、RULES、SCENES，以及对象 T：
+     T.init(sc)            初始状态（场景用 steps 时）
+     T.left(s, prev, sc)   左栏解说之下的状态 HTML
+     T.mid(s, prev, sc)    中栏 {title, html}
+     T.top(s, prev, sc)    （可选）横跨左、中两栏的一行，例如堆
+   场景：{name, intro:{know, why, exam}, steps:[{say, rules, f} | {ask, opts, ans, why, rules}]}
+         或者直接给出 frames（由脚本根据实测生成）。 */
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const clone = x => JSON.parse(JSON.stringify(x));
+
+function buildFrames(sc) {
+  if (sc.frames) return sc.frames;
+  let s = T.init(sc); const frames = [];
+  if (sc.intro) frames.push({intro:sc.intro, rules:[], s:clone(s), prev:null});
+  for (const st of sc.steps) {
+    if (st.ask) { frames.push({ask:st.ask, opts:st.opts, ans:st.ans, why:st.why, rules:st.rules || [], s:clone(s), prev:null}); continue; }
+    const prev = clone(s);
+    if (T.reset) T.reset(s);
+    st.f(s);
+    frames.push({say:st.say, rules:st.rules || [], s:clone(s), prev});
+  }
+  return frames;
+}
+
+/* 代码与终端 */
+function codeHtml(code, hl, small) {
+  const L = hl === null || hl === undefined ? [] : typeof hl === 'number' ? [[hl, '']] : hl;
+  const lab = {}; L.forEach(([l, t]) => lab[l] = (lab[l] || '') + t);
+  const two = L.length > 1;
+  return '<pre class="code' + (small ? ' small' : '') + '">' + code.split('\n').map((l, i) =>
+    '<span class="ln' + (i + 1 in lab ? ' hl' : '') + '"><i>' + (i + 1) + '</i>' + (two ? '<u>' + (lab[i + 1] || '') + '</u>' : '') + esc(l) + '</span>').join('') + '</pre>';
+}
+function termHtml(out, prevOut) {
+  const old = prevOut === null || prevOut === undefined ? out.length : prevOut.length;
+  const fmt = t => esc(t).replace(/\n/g, '<br>');
+  return '<div class="term">$ ./a.out<br>' + fmt(out.slice(0, old)) + '<span class="new">' + fmt(out.slice(old)) + '</span></div>';
+}
+/* 一组“名称 值”小块；值变了加红框 */
+function chips(vars, prevVars) {
+  if (!vars || !vars.length) return '';
+  return '<div class="vars">' + vars.map(([k, v]) => {
+    const q = prevVars && prevVars.find(x => x[0] === k);
+    return '<div class="var' + (prevVars && (!q || q[1] !== v) ? ' chg' : '') + '"><b>' + k + '</b><span>' + v + '</span></div>';
+  }).join('') + '</div>';
+}
+/* 小表格：{title, cols, rows, hi:[行号]}；与上一帧逐格比较 */
+function tableHtml(t, q) {
+  return '<div class="tbl"><div class="tt">' + t.title + '</div><table class="grid-t"><tr>' + t.cols.map(c => '<th>' + c + '</th>').join('') + '</tr>' +
+    t.rows.map((r, i) => '<tr class="' + ((t.hi || []).includes(i) ? 'hi' : '') + '">' + r.map((c, j) => {
+      const old = q && q.rows[i] ? q.rows[i][j] : undefined;
+      return '<td class="' + (q && old !== c ? 'chg' : '') + '">' + c + '</td>';
+    }).join('') + '</tr>').join('') + '</table></div>';
+}
+
+/* ---------- 渲染 ---------- */
+let sc = 0, fi = 0, answered = {};
+const SC = SCENES.map(x => ({...x, frames:buildFrames(x)}));
+document.title = TITLE;
+if (typeof WIDE !== 'undefined' && WIDE) document.querySelector('.grid').classList.add('wide');
+$('h1').textContent = TITLE;
+$('rules').innerHTML = Object.entries(RULES).map(([k, v]) => '<li id="rule-' + k + '"><b>' + k + '</b><span>' + v + '</span></li>').join('');
+$('tabs').innerHTML = SC.map((x, i) => '<button type="button" data-i="' + i + '">' + (i + 1) + ' ' + x.name + '</button>').join('');
+$('tabs').querySelectorAll('button').forEach(b => b.onclick = () => { sc = +b.dataset.i; fi = 0; render(); fit(); if (document.body.classList.contains('comic')) comic(); });
+
+function render() {
+  const S = SC[sc], F = S.frames[fi], s = F.s, prev = F.prev;
+  const num = []; let c = 0; S.frames.forEach(f => num.push(f.ask || f.intro ? 0 : ++c));
+  $('tabs').querySelectorAll('button').forEach((b, i) => b.classList.toggle('cur', i === sc));
+  $('dots').innerHTML = S.frames.map((f, i) =>
+    '<button type="button" class="' + (f.ask ? 'q ' : '') + (i === fi ? 'cur' : i < fi ? 'done' : '') + '" data-i="' + i + '" title="' + (f.intro ? '知识点概览' : f.ask ? '先猜一猜' : '第 ' + num[i] + ' 帧') + '">' + (f.intro ? '概' : f.ask ? '?' : num[i]) + '</button>').join('');
+  $('dots').querySelectorAll('button').forEach(b => b.onclick = () => { fi = +b.dataset.i; render(); });
+
+  const tags = r => r.length ? '<div class="tags">' + r.map(x => '<span class="tag">' + x + '</span>').join('') + '</div>' : '';
+  const say = $('say');
+  if (F.intro) {
+    say.className = 'say intro';
+    say.innerHTML = '<div class="no">知识点概览</div><div class="intro">' +
+      '<h4>涉及的知识点</h4><ul>' + F.intro.know.map(x => '<li>' + x + '</li>').join('') + '</ul>' +
+      '<h4>为什么用这个例子</h4><p>' + F.intro.why + '</p>' +
+      '<h4>考试怎么考</h4><p>' + F.intro.exam + '</p></div>';
+  } else if (F.ask) {
+    const key = sc + ':' + fi, a = answered[key];
+    say.className = 'say ask';
+    say.innerHTML = '<div class="no">先猜一猜（可以跳过）</div><div class="txt q">' + F.ask + '</div><div class="opts">' +
+      F.opts.map((o, i) => '<button type="button" data-i="' + i + '" class="' + (a === undefined ? '' : i === F.ans ? 'right' : i === a ? 'wrong' : '') + '">' + String.fromCharCode(65 + i) + '. ' + o + '</button>').join('') + '</div>' +
+      (a === undefined
+        ? '<div class="skip">不想猜？<a id="skip">直接看结果 →</a></div>'
+        : '<div class="why">' + (a === F.ans ? '✓ 对。' : '✗ 答案是 ' + String.fromCharCode(65 + F.ans) + '。') + F.why + '</div>' + tags(F.rules));
+    say.querySelectorAll('.opts button').forEach(b => b.onclick = () => { answered[key] = +b.dataset.i; render(); });
+    const sk = $('skip'); if (sk) sk.onclick = () => $('next').click();
+  } else {
+    say.className = 'say';
+    say.innerHTML = '<div class="no">第 ' + num[fi] + ' / ' + c + ' 帧</div><div class="txt">' + F.say + '</div>' + tags(F.rules);
+  }
+  const use = new Set(F.ask && answered[sc + ':' + fi] === undefined ? [] : F.rules);
+  Object.keys(RULES).forEach(k => $('rule-' + k).classList.toggle('use', use.has(k)));
+
+  $('state').innerHTML = T.left(s, prev, S);
+  const m = T.mid(s, prev, S);
+  $('midT').innerHTML = m.title;
+  $('mid').innerHTML = m.html;
+  if (T.top) { $('topP').style.display = ''; $('topBody').innerHTML = T.top(s, prev, S); }
+  fitCode();
+
+  $('prev').disabled = fi === 0;
+  $('next').disabled = fi === S.frames.length - 1;
+  $('next').textContent = F.ask ? '看结果 →' : F.intro ? '开始 →' : '下一帧 →';
+}
+$('prev').onclick = () => { if (fi > 0) { fi--; render(); } };
+$('next').onclick = () => { if (fi < SC[sc].frames.length - 1) { fi++; render(); } };
+document.addEventListener('keydown', e => {
+  if (document.body.classList.contains('comic')) return;
+  if (e.key === 'ArrowRight') $('next').click();
+  if (e.key === 'ArrowLeft') $('prev').click();
+});
+
+/* 代码字号随栏宽缩放，避免横向滚动（汉字按 2 个字符计） */
+function fitCode() {
+  document.querySelectorAll('.live pre.code').forEach(p => {
+    let fs = 12.8; p.style.fontSize = fs + 'px';
+    while (p.scrollWidth > p.clientWidth + 1 && fs > 10) { fs -= 0.3; p.style.fontSize = fs + 'px'; }
+  });
+}
+window.addEventListener('resize', fitCode);
+
+/* 三栏等高，填满窗口 */
+function fit() {
+  const g = document.querySelector('.grid');
+  if (window.innerWidth <= 1000) { g.style.height = ''; return; }
+  g.style.height = Math.max(560, window.innerHeight - g.getBoundingClientRect().top - window.scrollY - 14) + 'px';
+}
+window.addEventListener('resize', fit);
+
+/* 全部帧：同一份帧数据的静态版本，可打印 */
+function comic() {
+  const S = SC[sc];
+  $('strip').innerHTML = S.frames.filter(f => !f.ask && !f.intro).map((f, i) =>
+    '<div class="fr"><div class="no">' + (i + 1) + (f.rules.length ? ' · ' + f.rules.join(' ') : '') + '</div><div class="ft">' + f.say + '</div>' +
+    (T.mini ? T.mini(f.s, f.prev, S) : '') + '</div>').join('');
+}
+$('comicBtn').onclick = () => { document.body.classList.add('comic'); comic(); };
+$('liveBtn').onclick = () => { document.body.classList.remove('comic'); render(); fit(); };
+
+render(); fit();
+
+</script>
+<script data-goatcounter="https://aobakaoyangtui.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

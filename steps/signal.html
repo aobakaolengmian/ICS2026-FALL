@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>信号专题</title>
+<style>
+:root{
+  --bg:#ffffff; --fg:#222; --muted:#5f6670; --line:#d9dee5; --head:#1F3864; --accent:#2E75B6;
+  --side:#f6f8fa; --card:#ffffff; --code:#f7f8fa;
+  --hl:#FFE699; --hl-bd:#c99a00;
+  --chg:#d32f2f; --on:#BDD7EE; --on-fg:#1f4e79;
+  --user:#C5E0B4; --kern:#F8CBAD; --sleep:#E7E6E6;
+  --ok:#2e7d32; --bad:#c62828;
+  --tag-bg:#eaf3fc; --tag-bd:#b8d4f0; --tag-fg:#1f4e79;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#16181c; --fg:#e3e3e3; --muted:#a3abb7; --line:#33373e; --head:#8db4e8; --accent:#6aa7e0;
+    --side:#1d2026; --card:#1f232b; --code:#1a1d23;
+    --hl:#5c4a12; --hl-bd:#e6c24d;
+    --chg:#ff6b6b; --on:#2c4a6b; --on-fg:#cfe4fb;
+    --user:#2f4a2a; --kern:#5a3624; --sleep:#33363c;
+    --ok:#81c784; --bad:#ef9a9a;
+    --tag-bg:#1e2e40; --tag-bd:#3a5c82; --tag-fg:#a5cdf5;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0; background:var(--bg); color:var(--fg);
+  font:15px/1.6 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; padding:12px 16px 12px;}
+.wrap{max-width:1360px; margin:0 auto;}
+button{font:inherit; cursor:pointer;}
+
+/* 顶栏 */
+.top{display:flex; align-items:center; gap:10px 14px; flex-wrap:wrap; margin-bottom:10px;}
+.top h1{font-size:21px; color:var(--head); margin:0 6px 0 0;}
+.tabs{display:flex; flex-wrap:wrap; gap:6px; flex:1;}
+.tabs button, .btn{font-size:14px; font-weight:600; padding:5px 12px; border-radius:7px;
+  border:1px solid var(--line); background:var(--bg); color:var(--fg);}
+.tabs button.cur{background:var(--accent); border-color:var(--accent); color:#fff;}
+.btn:disabled{opacity:.35; cursor:default;}
+.btn.pri{background:var(--accent); border-color:var(--accent); color:#fff;}
+
+/* 帧条 */
+.bar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;}
+.dots{display:flex; gap:4px; flex-wrap:wrap; flex:1; min-width:0;}
+.dots button{width:26px; height:26px; border-radius:50%; border:1.5px solid var(--accent); background:var(--card);
+  color:var(--accent); font-size:12px; font-weight:700; padding:0;}
+.dots button.q{border-style:dashed;}
+.dots button.cur{background:var(--accent); color:#fff;}
+.dots button.done{background:var(--tag-bg);}
+.keys{font-size:14px; color:var(--muted);}
+
+/* 三栏 */
+.grid{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,.8fr); gap:12px; align-items:start;}
+.panel{min-width:0; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:11px 13px;}
+.panel h3{margin:0 0 8px; font-size:15px; color:var(--head);}
+.panel h3 small{font-size:14px; font-weight:400; color:var(--muted); margin-left:6px;}
+
+/* 解说 */
+.say{border-left:4px solid var(--accent); background:var(--side); border-radius:0 8px 8px 0; padding:9px 12px; margin-bottom:12px; min-height:104px;}
+.say .no{font-size:14px; color:var(--muted); font-weight:600;}
+.say .txt{font-size:16.5px; line-height:1.6;}
+.say.ask{border-left-color:var(--hl-bd);}
+.say.ask .no{color:var(--hl-bd);}
+.say .q{font-weight:700;}
+.opts{display:flex; flex-direction:column; gap:6px; margin-top:8px;}
+.opts button{font-size:15px; text-align:left; padding:6px 11px; border-radius:7px; border:1px solid var(--line);
+  background:var(--card); color:var(--fg);}
+.opts button:hover{border-color:var(--accent);}
+.opts button.right{border:2px solid var(--ok); color:var(--ok); font-weight:700;}
+.opts button.wrong{border-color:var(--bad); color:var(--bad); text-decoration:line-through;}
+.skip{margin-top:8px; font-size:14.5px; color:var(--muted);}
+.skip a{color:var(--accent); font-weight:700; cursor:pointer; text-decoration:underline;}
+.why{margin-top:8px; font-size:15px;}
+.tags{margin-top:6px; display:flex; gap:5px; flex-wrap:wrap;}
+.tag{font-size:13px; font-weight:700; padding:0 8px; border-radius:5px; background:var(--tag-bg); border:1px solid var(--tag-bd); color:var(--tag-fg);}
+
+/* 状态 */
+.proc{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px; font-size:15px;}
+.badge{font-size:14px; font-weight:700; padding:2px 10px; border-radius:6px; border:2px solid transparent;}
+.badge.user{background:var(--user);} .badge.kern{background:var(--kern);} .badge.sleep{background:var(--sleep);}
+.badge.chg{border-color:var(--chg);}
+table.bits{border-collapse:separate; border-spacing:5px; margin:-5px;}
+table.bits th{font-weight:600; color:var(--muted); font-size:13.5px; text-align:center; line-height:1.3;}
+table.bits th.r{text-align:right; padding-right:4px; color:var(--fg); font-size:14.5px;}
+table.bits td{width:66px; height:36px; text-align:center; border:1.5px solid var(--line); border-radius:6px;
+  font:700 17px Menlo,"Courier New",monospace; transition:background .25s;}
+table.bits td.one{background:var(--on); color:var(--on-fg);}
+table.bits td.chg{border:3px solid var(--chg);}
+table.bits tr.pnb td{border-style:dashed;}
+table.bits tr.pnb.off td{opacity:.3;}
+.kids{display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;}
+.kid{border:1.5px solid var(--line); border-radius:8px; padding:3px 10px; font-size:15px; font-weight:700; min-width:84px; text-align:center;}
+.kid b{display:block; font-size:13px; font-weight:600; color:var(--muted);}
+.kid.run{background:var(--user);} .kid.zomb{background:var(--kern);} .kid.gone{background:var(--sleep); color:var(--muted);}
+.kid.chg{border:3px solid var(--chg);}
+
+/* 代码 */
+pre.code{margin:0; background:var(--code); border-radius:7px; padding:5px 0; overflow-x:auto;
+  font:12.8px/1.5 Menlo,"Courier New",monospace;}
+pre.code .ln{display:block; padding:0 10px 0 4px; border-left:4px solid transparent; white-space:pre;}
+pre.code .ln i{display:inline-block; width:1.7em; color:var(--muted); font-style:normal; text-align:right; margin-right:8px;}
+pre.code.small{font-size:11.8px;}
+pre.code .ln.hl{background:var(--hl); border-left-color:var(--hl-bd); font-weight:700;}
+.term{margin-top:8px; background:#1e1e1e; color:#e8e8e8; border-radius:7px; padding:5px 10px; min-height:52px;
+  font:13.5px/1.55 Menlo,"Courier New",monospace;}
+.term .new{color:#ffd54f; font-weight:700;}
+
+/* 规则卡 */
+.rules ol{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:6px;}
+.rules li{font-size:14.5px; line-height:1.45; padding:4px 9px; border-radius:7px; border:1.5px solid var(--line);}
+.rules li b{display:inline-block; min-width:2.2em; color:var(--accent);}
+.rules li em{font-style:normal; font-weight:700;}
+.rules li.use{background:var(--hl); border-color:var(--hl-bd);}
+
+.nav{display:flex; gap:8px; justify-content:flex-end; margin-top:10px;}
+
+/* 连环画 */
+.strip{display:none; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:10px;}
+.strip .fr{border:1px solid var(--line); border-radius:8px; padding:8px 10px; background:var(--card); font-size:14.5px;}
+.strip .fr .no{font-size:13.5px; color:var(--muted); font-weight:700;}
+.strip table.bits td{width:44px; height:26px; font-size:14px;}
+.strip .mini{margin-top:6px;}
+body.comic .live{display:none;} body.comic .strip{display:grid;}
+body.comic #liveBtn{display:inline-block !important;}
+
+@media (max-width:1000px){
+  .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+  .rules{grid-column:1 / -1;}
+}
+@media (max-width:700px){
+  .grid{grid-template-columns:minmax(0,1fr);}
+  .keys{display:none;}
+  .dots{flex-basis:100%;}
+  .top{flex-direction:column; align-items:flex-start;}
+}
+@media print{ .tabs,.bar,.nav,.btn{display:none !important;} }
+
+/* 等高三栏，填满一屏 */
+.grid{align-items:stretch;}
+.grid > .panel{display:flex; flex-direction:column; overflow:auto;}
+.codewrap{flex:1; display:flex; flex-direction:column; min-height:0;}
+pre.code{flex:1;}
+.rules ol{flex:1;}
+.rules li{flex:1; display:flex; align-items:center; gap:6px;}
+.rules li b{flex:none;}
+.tabs button{font-size:13px; padding:3px 7px;}
+.top h1{font-size:20px;}
+.intro h4{margin:6px 0 2px; font-size:14.5px; color:var(--head);}
+.intro p, .intro ul{margin:0 0 2px; font-size:15px;}
+.intro ul{padding-left:20px;}
+.say.intro{border-left-color:var(--ok);}
+.say.intro .no{color:var(--ok);}
+.procs{display:flex; flex-direction:column; gap:10px;}
+.vars{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;}
+.var{border:1.5px solid var(--line); border-radius:8px; padding:3px 10px; font-size:15px;}
+.var b{font-weight:600; color:var(--muted); margin-right:6px; font-size:14px;}
+.var span{font:700 15px Menlo,"Courier New",monospace;}
+.var.chg{border:3px solid var(--chg);}
+.badge.dead{background:var(--sleep); color:var(--muted);}
+pre.code .ln u{display:inline-block; width:1.2em; text-decoration:none; font-family:-apple-system,"PingFang SC",sans-serif; font-size:12px; font-weight:700; color:var(--hl-bd);}
+@media (max-width:1000px){ .grid{height:auto !important;} .grid > .panel{overflow:visible;} }
+.bar a.back{font-size:14px; font-weight:600; color:var(--accent,#2E75B6); text-decoration:none; white-space:nowrap;}
+.bar a.back:hover{text-decoration:underline;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>信号专题</h1>
+    <div class="tabs" id="tabs"></div>
+    <button class="btn" id="liveBtn" type="button" style="display:none">返回</button>
+  </div>
+
+  <div class="live">
+    <div class="bar">
+      <div class="dots" id="dots"></div>
+      <a class="back" href="../index.html#ics17">← 回到讲义</a><a class="back" href="../index.html#steps">全部专题</a>
+      <button class="btn" id="comicBtn" type="button">全部帧（可打印）</button>
+      <button class="btn" id="prev" type="button">← 上一帧</button>
+      <button class="btn pri" id="next" type="button">下一帧 →</button>
+    </div>
+
+    <div class="grid">
+      <div class="panel">
+        <div class="say" id="say" aria-live="polite"></div>
+        <h3>进程状态 <small>红框 = 这一步改变的</small></h3>
+        <div class="procs" id="procs"></div>
+        <div class="kids" id="kids"></div>
+        <div class="vars" id="vars"></div>
+      </div>
+      <div class="panel">
+        <h3 id="codeT">程序</h3>
+        <div class="codewrap"><pre class="code" id="code"></pre>
+        <div class="term" id="term"></div></div>
+      </div>
+      <div class="panel rules">
+        <h3>规则卡 <small>本帧用到的高亮</small></h3>
+        <ol id="rules"></ol>
+      </div>
+    </div>
+  </div>
+
+  <div class="strip" id="strip"></div>
+</div>
+
+<script>
+const RULES = {
+  R1:'<em>发送</em>：pending 位置 1；已是 1 则不变（不排队）',
+  R2:'<em>阻塞</em>：blocked 为 1 时只记入 pending，不接收',
+  R3:'<em>检查</em>：返回用户态时算 pnb = pending & ~blocked',
+  R4:'<em>接收</em>：取 pnb 中编号最小的，清 pending 位，执行动作',
+  R5:'<em>隐式阻塞</em>：处理程序运行时同种信号被阻塞，别种可打断',
+  R6:'<em>返回</em>：回到被打断处；pause、sleep 提前返回',
+  R7:'<em>不能计数</em>：处理程序要循环处理所有事件',
+  R8:'<em>fork</em>：子进程继承处理程序和 blocked，pending 为空；execve 保留 blocked',
+  R9:'<em>竞争</em>：fork 后谁先运行不确定，处理程序可插在任意两句之间',
+  R10:'<em>sigsuspend(&m)</em>：原子地把 blocked 换成 m 并睡眠，返回时恢复',
+};
+
+const SIGS = [[2,'SIGINT'],[10,'SIGUSR1'],[17,'SIGCHLD']];
+
+/* ---------- 状态模型：场景脚本逐步修改状态，帧由快照自动生成 ---------- */
+const newProc = n => ({n, mode:'user', note:'', pending:{2:0,10:0,17:0}, blocked:{2:0,10:0,17:0}, pnb:null});
+function init(sc) {
+  const p = newProc(sc.pname || '进程');
+  return {hl:null, ctx:'main', procs:[p], kids:(sc.kids||[]).map(n => ({n, st:'run'})), vars:[], out:''};
+}
+const clone = x => JSON.parse(JSON.stringify(x));
+function build(sc) {
+  let s = init(sc); const frames = [];
+  if (sc.intro) frames.push({intro:sc.intro, rules:[], s:clone(s), prev:null});
+  for (const st of sc.steps) {
+    if (st.ask) { frames.push({ask:st.ask, opts:st.opts, ans:st.ans, why:st.why, rules:st.rules||[], s:clone(s), prev:null}); continue; }
+    const prev = clone(s);
+    s.procs.forEach(p => p.pnb = null);
+    st.f(s);
+    frames.push({say:st.say, rules:st.rules||[], s:clone(s), prev});
+  }
+  return frames;
+}
+/* 常用操作（p 为进程下标，默认 0） */
+const P = (s, i) => s.procs[i || 0];
+const send = (s, k, i) => { P(s, i).pending[k] = 1; };
+const calcPnb = (s, i) => { const p = P(s, i); p.pnb = SIGS.map(x => x[0]).filter(k => p.pending[k] && !p.blocked[k]); };
+const mode = (s, m, note, i) => { const p = P(s, i); p.mode = m; if (note !== undefined) p.note = note; };
+function receive(s, k, hl, name, i) {
+  const p = P(s, i); p.pending[k] = 0; p.blocked[k] = 1; p.mode = 'user'; p.note = '执行 ' + name;
+  s.ctx = name; s.hl = hl;
+}
+const setVar = (s, k, v) => { const e = s.vars.find(x => x[0] === k); if (e) e[1] = v; else s.vars.push([k, v]); };
+
+/* ---------- 场景 1：阻塞与 pending ---------- */
+const S1 = {name:'阻塞与 pending', code:`void handler(int sig)
+{
+    sio_puts("caught SIGINT\\n");
+}
+
+int main(void)
+{
+    sigset_t mask, prev;
+    Signal(SIGINT, handler);
+    sigemptyset(&mask);
+    sigaddset(&mask, SIGINT);
+    sigprocmask(SIG_BLOCK, &mask, &prev);
+    do_work();  /* 期间按两次 Ctrl-C */
+    sigprocmask(SIG_SETMASK, &prev, NULL);
+    printf("main done\\n");
+    return 0;
+}`,
+intro:{
+  know:['信号怎样发送：内核把 pending 中的一位置 1','阻塞：blocked 中的位为 1 时，信号记下来但不处理','什么时候接收：从内核返回用户态时检查 pnb','sigprocmask 的 SIG_BLOCK 与 SIG_SETMASK'],
+  why:'先阻塞 SIGINT，再连续按两次 Ctrl-C，最后解除阻塞。一个例子同时看清两件事：阻塞时信号只是被记下来；pending 只有一位，记不下“来了几次”。',
+  exam:'给一段阻塞、发送、解除阻塞的代码，问处理程序运行几次、输出几行。'},
+steps:[
+  {say:'main 为 SIGINT 安装了处理程序，并准备好只含 SIGINT 的集合 mask。pending、blocked 全为 0。',
+   f:s => { s.hl = 11; mode(s, 'user', '执行 main'); }},
+  {say:'sigprocmask(SIG_BLOCK, &mask, &prev) 把 mask 加进 blocked：SIGINT 被阻塞；原来的 blocked 存进 prev。', rules:['R2'],
+   f:s => { s.hl = 12; P(s).blocked[2] = 1; }},
+  {ask:'进程正在执行 do_work，你按下 Ctrl-C。接下来会怎样？',
+   opts:['立刻跳到 handler 运行','pending 中 SIGINT 的位置 1，进程照常执行 do_work','信号被丢弃，什么也不记录'], ans:1,
+   why:'SIGINT 被阻塞：可以发送、会记入 pending，但不会被接收。', rules:['R1','R2']},
+  {say:'Ctrl-C 让内核向前台进程组的每个进程发送 SIGINT：pending 的第 2 位置 1。SIGINT 被阻塞，进程继续执行 do_work。', rules:['R1','R2'],
+   f:s => { s.hl = 13; send(s, 2); }},
+  {ask:'再按一次 Ctrl-C，pending 会怎样？', opts:['SIGINT 那一位记成 2','仍然是 1','被清成 0'], ans:1,
+   why:'pending 是位向量，每种信号只有一位。', rules:['R1']},
+  {say:'第二次 Ctrl-C：pending 的第 2 位本来就是 1，没有变化。这一次 SIGINT 没有留下任何记录。', rules:['R1','R7'],
+   f:s => { send(s, 2); }},
+  {say:'第 14 行的 sigprocmask 是系统调用：进程进入内核，blocked 恢复为 prev，SIGINT 不再被阻塞。', rules:['R2'],
+   f:s => { s.hl = 14; mode(s, 'kern', '在内核中执行系统调用'); P(s).blocked[2] = 0; }},
+  {ask:'系统调用马上要返回用户态。处理程序会运行几次？', opts:['0 次','1 次','2 次'], ans:1,
+   why:'pending 里只有一个 SIGINT。返回用户态之前内核检查一次，接收它。', rules:['R3','R4']},
+  {say:'返回用户态之前，内核计算 pnb = pending & ~blocked，得到 {SIGINT}。', rules:['R3'],
+   f:s => { calcPnb(s); }},
+  {say:'接收 SIGINT：pending 的第 2 位清 0，转去执行处理程序，期间 SIGINT 自动被阻塞。处理程序输出一行。', rules:['R4','R5'],
+   f:s => { receive(s, 2, 3, 'handler'); s.out += 'caught SIGINT\n'; }},
+  {say:'处理程序返回：blocked 恢复为进入处理程序前的状态，回到第 14 行的系统调用之后。', rules:['R5','R6'],
+   f:s => { s.hl = 4; P(s).blocked[2] = 0; P(s).note = 'handler 返回'; }},
+  {say:'main 继续执行。按了两次 Ctrl-C，处理程序只运行了一次（实测相同）。', rules:['R7'],
+   f:s => { s.hl = 15; s.ctx = 'main'; P(s).note = '执行 main'; s.out += 'main done\n'; }},
+]};
+
+/* ---------- 场景 2：给自己发信号 ---------- */
+const S2 = {name:'kill 自己', code:`void handler(int sig)
+{
+    sio_puts("h ");
+}
+
+int main(void)
+{
+    Signal(SIGUSR1, handler);
+    printf("a ");
+    fflush(stdout);
+    kill(getpid(), SIGUSR1);
+    printf("b\\n");
+    return 0;
+}`,
+intro:{
+  know:['kill 发送信号','接收发生在系统调用返回用户态之前','处理程序返回后回到被打断的地方','没有处理程序时执行默认行为'],
+  why:'进程用 kill 给自己发信号，发送和接收之间没有其他进程插手，输出顺序是确定的，最适合看清“接收在什么时候发生”。',
+  exam:'判断输出顺序；去掉处理程序后进程还会不会往下执行。'},
+steps:[
+  {say:'main 为 SIGUSR1 安装处理程序。', f:s => { s.hl = 8; mode(s, 'user', '执行 main'); }},
+  {say:'输出 a 并立即刷新缓冲区，保证它先出现在终端上。', f:s => { s.hl = 10; s.out += 'a '; }},
+  {ask:'第 11 行用 kill 给自己发送 SIGUSR1。最终输出是什么？', opts:['a b h','a h b','a b，h 不一定出现'], ans:1,
+   why:'kill 是系统调用。它返回用户态之前，内核就检查 pending，处理程序在 kill 返回之前运行。', rules:['R3','R4']},
+  {say:'kill 进入内核，内核把本进程 pending 的第 10 位置 1。', rules:['R1'],
+   f:s => { s.hl = 11; mode(s, 'kern', '在内核中执行 kill'); send(s, 10); }},
+  {say:'kill 返回用户态之前，内核计算 pnb = {SIGUSR1}。', rules:['R3'], f:s => { calcPnb(s); }},
+  {say:'接收 SIGUSR1，先执行处理程序，输出 h。', rules:['R4','R5'], f:s => { receive(s, 10, 3, 'handler'); s.out += 'h '; }},
+  {say:'处理程序返回，回到 kill 返回之后的地方。', rules:['R6'], f:s => { s.hl = 4; P(s).blocked[10] = 0; P(s).note = 'handler 返回'; }},
+  {say:'main 输出 b。实测输出为 a h b。', f:s => { s.hl = 12; s.ctx = 'main'; P(s).note = '执行 main'; s.out += 'b\n'; }},
+  {ask:'如果删掉第 8 行、不安装处理程序，输出是什么？', opts:['a b','a，然后进程被终止','a h b'], ans:1,
+   why:'SIGUSR1 的默认行为是终止进程，第 12 行不会执行。实测输出 a 后进程终止，shell 显示 User defined signal 1。', rules:['R4']},
+]};
+
+/* ---------- 场景 3：处理程序的嵌套 ---------- */
+const S3 = {name:'处理程序嵌套', code:`void int_handler(int sig)
+{
+    sio_puts("int-begin ");
+    sleep(2);
+    sio_puts("int-end ");
+}
+
+void usr1_handler(int sig)
+{
+    sio_puts("usr1 ");
+}
+
+int main(void)
+{
+    Signal(SIGINT, int_handler);
+    Signal(SIGUSR1, usr1_handler);
+    pause();
+    sio_puts("main\\n");
+    return 0;
+}`,
+intro:{
+  know:['隐式阻塞只针对正在处理的那一种信号','别种信号可以打断处理程序（嵌套）','被打断的 sleep、pause 提前返回','同种信号在处理期间到达，等处理程序返回后再接收'],
+  why:'int_handler 里睡 2 秒，期间先来一个同种的 SIGINT、再来一个别种的 SIGUSR1，两种信号的不同待遇放在一起对比。',
+  exam:'多个信号先后到达时写出输出顺序。'},
+steps:[
+  {say:'安装两个处理程序后，main 在 pause 中睡眠。', f:s => { s.hl = 17; mode(s, 'sleep', '在 pause 中睡眠'); }},
+  {say:'按下 Ctrl-C：pending 的第 2 位置 1。', rules:['R1'], f:s => { send(s, 2); }},
+  {say:'SIGINT 唤醒进程，返回用户态前 pnb = {SIGINT}。', rules:['R3'], f:s => { mode(s, 'kern', '被唤醒'); calcPnb(s); }},
+  {say:'接收 SIGINT，进入 int_handler，SIGINT 自动被阻塞。', rules:['R4','R5'],
+   f:s => { receive(s, 2, 3, 'int_handler'); s.out += 'int-begin '; }},
+  {say:'int_handler 调用 sleep(2)。', f:s => { s.hl = 4; mode(s, 'sleep', 'int_handler 中的 sleep'); }},
+  {ask:'这时再按一次 Ctrl-C，会怎样？', opts:['int_handler 立刻从头再运行一次','记入 pending，等 int_handler 返回后再处理','被丢弃'], ans:1,
+   why:'处理程序运行期间同种信号被阻塞。', rules:['R5','R2']},
+  {say:'第二次 Ctrl-C：SIGINT 正被阻塞，只记入 pending。', rules:['R1','R2','R5'], f:s => { send(s, 2); }},
+  {ask:'接着另一个进程发来 SIGUSR1，它没有被阻塞。会怎样？', opts:['等 int_handler 结束后才处理','立刻打断 sleep，运行 usr1_handler','被丢弃'], ans:1,
+   why:'隐式阻塞只针对正在处理的 SIGINT。', rules:['R5']},
+  {say:'SIGUSR1 到达，pending 的第 10 位置 1，进程被唤醒。pnb = {SIGUSR1}；SIGINT 仍被阻塞，不在 pnb 中。', rules:['R1','R3'],
+   f:s => { send(s, 10); mode(s, 'kern', '被唤醒'); calcPnb(s); }},
+  {say:'接收 SIGUSR1：usr1_handler 在 int_handler 的中途运行，这就是处理程序的嵌套。', rules:['R4','R5'],
+   f:s => { receive(s, 10, 10, 'usr1_handler'); P(s).note = '执行 usr1_handler（嵌套在 int_handler 中）'; s.out += 'usr1 '; }},
+  {say:'usr1_handler 返回，回到 int_handler。被打断的 sleep 提前返回（实测还剩 1 秒没睡）。', rules:['R6'],
+   f:s => { s.hl = 4; s.ctx = 'int_handler'; P(s).blocked[10] = 0; P(s).note = '执行 int_handler'; }},
+  {say:'int_handler 输出 int-end。', f:s => { s.hl = 5; s.out += 'int-end '; }},
+  {say:'int_handler 返回，SIGINT 解除阻塞；返回用户态前 pnb = {SIGINT}：第二次 Ctrl-C 还在 pending 里。', rules:['R5','R3'],
+   f:s => { s.hl = 6; P(s).blocked[2] = 0; mode(s, 'kern', '从处理程序返回'); calcPnb(s); }},
+  {say:'第二次进入 int_handler。这次没有别的信号打断，sleep 睡满 2 秒。', rules:['R4'],
+   f:s => { receive(s, 2, 5, 'int_handler'); s.out += 'int-begin int-end '; }},
+  {say:'int_handler 返回，pause 返回 −1，main 继续。实测输出：int-begin usr1 int-end int-begin int-end main。', rules:['R6'],
+   f:s => { s.hl = 18; s.ctx = 'main'; P(s).blocked[2] = 0; P(s).note = '执行 main'; s.out += 'main\n'; }},
+]};
+
+/* ---------- 场景 4：信号不排队 ---------- */
+const K3 = ['子进程 1','子进程 2','子进程 3'];
+const MAIN3 = `
+int main(void)
+{
+    Signal(SIGCHLD, HANDLER);
+    for (int i = 0; i < 3; i++)
+        if (Fork() == 0)
+            exit(0);   /* 子进程退出 */
+    while (1)
+        pause();   /* 等信号 */
+}`;
+const S4 = {name:'信号不排队', pname:'父进程', kids:K3, code:`void handler1(int sig)
+{
+    pid_t pid;
+    if ((pid = waitpid(-1, NULL, 0)) > 0)
+        sio_puts("reaped a child\\n");
+    sleep(1);
+}
+` + MAIN3.replace('HANDLER', 'handler1'),
+intro:{
+  know:['pending 只有一位：同种信号不排队','子进程终止时内核给父进程发 SIGCHLD','处理程序运行期间同种信号被阻塞','用 SIGCHLD 处理程序回收子进程'],
+  why:'三个子进程先后退出，处理程序每次只回收一个（教材 signal1.c 的写法）。三个 SIGCHLD 中有一个落在 pending 已经为 1 的时候，于是丢了。',
+  exam:'处理程序运行几次、剩几个僵死进程。2026 年第 2 次测验 16.3 考的就是这一点。'},
+steps:[
+  {say:'父进程安装 handler1，创建 3 个子进程，然后在 pause 中睡眠。', f:s => { s.hl = 16; mode(s, 'sleep', '在 pause 中睡眠'); }},
+  {ask:'3 个子进程会先后退出。handler1 会被调用几次、回收几个子进程？', opts:['3 次，回收 3 个','2 次，回收 2 个','1 次，回收 1 个'], ans:1,
+   why:'往下看每一步的原因。'},
+  {say:'子进程 1 退出，变成僵死进程；内核给父进程发送 SIGCHLD，pending 的第 17 位置 1。', rules:['R1'],
+   f:s => { s.kids[0].st = 'zomb'; send(s, 17); }},
+  {say:'SIGCHLD 唤醒了父进程。返回用户态之前，内核计算 pnb = {SIGCHLD}。', rules:['R3'],
+   f:s => { mode(s, 'kern', '被唤醒'); calcPnb(s); }},
+  {say:'接收 SIGCHLD：pending 的第 17 位清 0，开始执行 handler1，期间 SIGCHLD 自动被阻塞。', rules:['R4','R5'],
+   f:s => { receive(s, 17, 4, 'handler1'); }},
+  {say:'waitpid 回收了子进程 1。', f:s => { s.hl = 5; s.kids[0].st = 'gone'; s.out += 'reaped a child\n'; }},
+  {say:'handler1 调用 sleep(1)。', f:s => { s.hl = 6; mode(s, 'sleep', 'handler1 中的 sleep'); }},
+  {ask:'这时子进程 2 退出。父进程会马上再进入一次 handler1 吗？',
+   opts:['会，新的 SIGCHLD 立即被接收','不会：SIGCHLD 正被阻塞，只是 pending 的位置 1','不会：这个信号被丢弃'], ans:1,
+   why:'处理程序运行期间 SIGCHLD 被阻塞，新来的 SIGCHLD 记入 pending，等处理程序返回后再接收。', rules:['R5','R2']},
+  {say:'子进程 2 退出，pending 的第 17 位又置 1；SIGCHLD 被阻塞，暂不接收。', rules:['R1','R2','R5'],
+   f:s => { s.kids[1].st = 'zomb'; send(s, 17); }},
+  {ask:'紧接着子进程 3 也退出。pending 会怎样？', opts:['第 17 位记成 2','仍然是 1','内核替父进程回收子进程 3'], ans:1,
+   why:'同种信号不排队：第 17 位已经是 1。', rules:['R1']},
+  {say:'子进程 3 退出。pending 的第 17 位本来就是 1，这个 SIGCHLD 没有留下记录。', rules:['R1','R7'],
+   f:s => { s.kids[2].st = 'zomb'; send(s, 17); }},
+  {say:'handler1 返回，SIGCHLD 解除阻塞；返回用户态之前，内核再次计算 pnb = {SIGCHLD}。', rules:['R5','R3'],
+   f:s => { s.hl = 7; P(s).blocked[17] = 0; mode(s, 'kern', '从处理程序返回'); calcPnb(s); }},
+  {say:'第二次接收 SIGCHLD，handler1 再次运行。', rules:['R4','R5'], f:s => { receive(s, 17, 4, 'handler1'); }},
+  {say:'waitpid 回收了一个僵死的子进程（实测是子进程 2），随后 sleep 并返回。',
+   f:s => { s.hl = 5; s.kids[1].st = 'gone'; s.out += 'reaped a child\n'; }},
+  {say:'handler1 返回，pnb 为空。被打断的 pause 返回，循环再次调用 pause，父进程继续睡眠。', rules:['R3','R6'],
+   f:s => { s.hl = 16; s.ctx = 'main'; P(s).blocked[17] = 0; mode(s, 'sleep', '在 pause 中睡眠'); calcPnb(s); }},
+  {say:'不会再有 SIGCHLD 了：子进程 3 永远是僵死进程。实测 handler1 运行 2 次，剩 1 个僵死进程。', rules:['R7'], f:s => {}},
+]};
+
+/* ---------- 场景 5：用循环回收 ---------- */
+const S5 = {name:'循环回收', pname:'父进程', kids:K3, code:`void handler2(int sig)
+{
+    int olderrno = errno;
+    pid_t pid;
+    while ((pid = waitpid(-1, NULL, 0)) > 0)
+        sio_puts("reaped a child\\n");
+    if (errno != ECHILD)
+        sio_error("waitpid error");
+    sleep(1);
+    errno = olderrno;
+}
+` + MAIN3.replace('HANDLER', 'handler2'),
+intro:{
+  know:['处理程序要假设“可能来了不止一个”','waitpid(-1, NULL, 0) 在还有子进程时会阻塞，没有子进程时返回 −1、errno 为 ECHILD','处理程序要保存并恢复 errno'],
+  why:'只把上一个例子的 if 改成 while，其他完全相同，对比哪里变了。',
+  exam:'写出正确的 SIGCHLD 处理程序；判断多出来的一次调用会不会出错。'},
+steps:[
+  {say:'和上一个例子相同，只是处理程序换成用 while 循环的 handler2。', f:s => { s.hl = 20; mode(s, 'sleep', '在 pause 中睡眠'); }},
+  {say:'子进程 1 退出，pending 的第 17 位置 1；父进程被唤醒，返回用户态前 pnb = {SIGCHLD}。', rules:['R1','R3'],
+   f:s => { s.kids[0].st = 'zomb'; send(s, 17); mode(s, 'kern', '被唤醒'); calcPnb(s); }},
+  {say:'接收 SIGCHLD，执行 handler2，SIGCHLD 被阻塞。waitpid 回收子进程 1。', rules:['R4','R5'],
+   f:s => { receive(s, 17, 5, 'handler2'); s.kids[0].st = 'gone'; s.out += 'reaped a child\n'; }},
+  {ask:'循环再次调用 waitpid(-1, NULL, 0)，但子进程 2、3 还在运行。waitpid 会怎样？',
+   opts:['立即返回 0','阻塞，直到有子进程终止','返回 −1，循环结束'], ans:1,
+   why:'选项为 0 时，只要还有子进程，waitpid 就等待其中一个终止（第 16 讲）。'},
+  {say:'waitpid 阻塞，父进程在内核中等待。', f:s => { mode(s, 'sleep', '在 waitpid 中等待'); }},
+  {say:'子进程 2 退出：pending 的第 17 位置 1（SIGCHLD 被阻塞，暂不接收），同时 waitpid 返回，回收子进程 2。', rules:['R1','R2'],
+   f:s => { s.kids[1].st = 'gone'; send(s, 17); s.hl = 6; mode(s, 'user', '执行 handler2'); s.out += 'reaped a child\n'; }},
+  {say:'子进程 3 退出：pending 的第 17 位已经是 1，没有留下记录；但循环还在 waitpid 中，照样回收它。', rules:['R1'],
+   f:s => { s.kids[2].st = 'gone'; send(s, 17); s.out += 'reaped a child\n'; }},
+  {say:'已经没有子进程：waitpid 返回 −1，errno 为 ECHILD，循环结束，不报错。', f:s => { s.hl = 7; }},
+  {say:'handler2 返回，SIGCHLD 解除阻塞；子进程 2、3 退出时留下了一位，所以 pnb = {SIGCHLD}。', rules:['R5','R3'],
+   f:s => { s.hl = 11; P(s).blocked[17] = 0; mode(s, 'kern', '从处理程序返回'); calcPnb(s); }},
+  {ask:'pending 里还留着一个 SIGCHLD。handler2 再运行一次会出错吗？',
+   opts:['会：waitpid 失败，打印 waitpid error','不会：waitpid 立即返回 −1、errno 为 ECHILD，循环体不执行','不会：内核发现没有子进程，不递送这个信号'], ans:1,
+   why:'内核只看 pending 位，不知道子进程已经回收完；多运行一次处理程序无害。', rules:['R4','R7']},
+  {say:'第二次接收 SIGCHLD，handler2 运行：waitpid 立即返回 −1（ECHILD），什么也没回收。', rules:['R4','R5'],
+   f:s => { receive(s, 17, 7, 'handler2'); }},
+  {say:'handler2 返回，父进程回到 pause。实测 handler2 运行 2 次：第 1 次回收全部 3 个，第 2 次直接返回 ECHILD。', rules:['R6','R7'],
+   f:s => { s.hl = 20; s.ctx = 'main'; P(s).blocked[17] = 0; mode(s, 'sleep', '在 pause 中睡眠'); }},
+]};
+
+/* ---------- 场景 6：父子进程的变量 ---------- */
+const S6 = {name:'父子进程的变量', pname:'父进程', code:`volatile long counter = 2;
+
+void handler1(int sig)
+{
+    sio_putl(--counter);
+    _exit(0);
+}
+
+int main(void)
+{
+    printf("%ld", counter);
+    fflush(stdout);
+    Signal(SIGUSR1, handler1);
+    pid_t pid = Fork();
+    if (pid == 0)
+        while (1) ;    /* 子进程空转 */
+    Kill(pid, SIGUSR1);
+    Waitpid(-1, NULL, 0);
+    printf("%ld", ++counter);
+    exit(0);
+}`,
+intro:{
+  know:['fork 之后父子进程各有一份变量','信号只发给指定的进程，处理程序在接收信号的进程里运行','子进程继承处理程序','进程在用户态空转时，也会在时钟中断返回时接收信号'],
+  why:'改编自教材练习题 8.8。counter 在两个进程中各自变化，把“处理程序改的是谁的变量”这件事直接摆出来。',
+  exam:'求程序输出（本例为 213）。'},
+steps:[
+  {say:'输出 counter 的值 2，并刷新缓冲区。', f:s => { s.hl = 12; mode(s, 'user', '执行 main'); setVar(s, 'counter（父）', '2'); s.out += '2'; }},
+  {say:'安装处理程序后 fork：现在有两个进程，各有一份 counter，值都是 2。子进程继承了处理程序，pending 为空。', rules:['R8'],
+   f:s => { s.hl = [[17,'父'],[16,'子']]; s.ctx = '父：main；子：main'; const c = newProc('子进程'); c.note = '在 while 中空转'; s.procs.push(c); setVar(s, 'counter（子）', '2'); }},
+  {ask:'最终输出是什么？', opts:['211','213','223'], ans:1,
+   why:'子进程的处理程序把它自己的 counter 减为 1；父进程的 counter 不受影响，加 1 后是 3。'},
+  {say:'父进程用 kill 向子进程发送 SIGUSR1：子进程 pending 的第 10 位置 1。', rules:['R1'],
+   f:s => { mode(s, 'kern', '在内核中执行 kill'); send(s, 10, 1); }},
+  {say:'父进程进入 waitpid，等待子进程终止。', f:s => { s.hl = [[18,'父'],[16,'子']]; mode(s, 'sleep', '在 waitpid 中等待'); }},
+  {say:'子进程一直在用户态空转，没有调用系统调用。它下一次从内核返回用户态时（例如时钟中断处理完之后），内核算出 pnb = {SIGUSR1}。', rules:['R3'],
+   f:s => { mode(s, 'kern', '时钟中断，准备返回用户态', 1); calcPnb(s, 1); }},
+  {say:'子进程接收 SIGUSR1，运行 handler1：减的是子进程自己的 counter，输出 1。', rules:['R4'],
+   f:s => { receive(s, 10, 5, 'handler1', 1); s.hl = [[18,'父'],[5,'子']]; s.ctx = '父：main；子：handler1'; setVar(s, 'counter（子）', '1'); s.out += '1'; }},
+  {say:'handler1 调用 _exit(0)：子进程在处理程序中直接终止，不再返回。',
+   f:s => { s.hl = [[18,'父'],[6,'子']]; mode(s, 'dead', '已终止', 1); }},
+  {say:'waitpid 回收子进程后返回。父进程的 counter 一直是 2，加 1 后输出 3。实测输出 213。',
+   f:s => { s.hl = 19; s.ctx = 'main'; mode(s, 'user', '执行 main'); P(s, 1).note = '已回收'; setVar(s, 'counter（父）', '3'); s.out += '3'; }},
+]};
+
+/* ---------- 场景 7：竞争 ---------- */
+const JOBS = '作业列表';
+const S7 = {name:'addjob 的竞争', pname:'父进程', code:`void handler(int sig)
+{
+    pid_t pid;
+    while ((pid = waitpid(-1, NULL, 0)) > 0)
+        deletejob(pid);
+}
+
+int main(int argc, char **argv)
+{
+    Signal(SIGCHLD, handler);
+    initjobs();
+    while (1) {
+        pid_t pid = Fork();
+        if (pid == 0)
+            Execve("/bin/date", argv, NULL);
+        addjob(pid);
+    }
+}`,
+intro:{
+  know:['fork 之后父子谁先运行不确定','处理程序与主程序共享全局数据（作业列表）','SIGCHLD 可能在父进程执行 addjob 之前就被接收'],
+  why:'教材 procmask1 的简化版，也是 Shell Lab 里最容易出的错：子进程跑得太快，deletejob 先于 addjob 执行。',
+  exam:'指出代码中的竞争，说明后果；给出改正方法（见下一个例子）。'},
+steps:[
+  {say:'安装 SIGCHLD 处理程序，作业列表为空。', f:s => { s.hl = 11; mode(s, 'user', '执行 main'); setVar(s, JOBS, '{ }'); }},
+  {say:'父进程 fork 出一个子进程。', rules:['R8'],
+   f:s => { s.hl = [[16,'父'],[15,'子']]; s.kids.push({n:'子进程', st:'run'}); }},
+  {ask:'fork 返回后，父进程一定先执行第 16 行 addjob 吗？', opts:['一定','不一定'], ans:1,
+   why:'父子谁先运行由内核调度决定，程序不能假设任何顺序。', rules:['R9']},
+  {say:'假设内核先运行子进程：子进程 execve 执行 date，输出日期后退出，变成僵死进程；内核给父进程发送 SIGCHLD。', rules:['R9','R1'],
+   f:s => { s.kids[0].st = 'zomb'; send(s, 17); mode(s, 'kern', '还没被调度'); s.out += '（date 输出的日期）\n'; }},
+  {say:'父进程被调度运行，返回用户态之前 pnb = {SIGCHLD}。此时它还没执行 addjob。', rules:['R3'], f:s => { calcPnb(s); }},
+  {say:'接收 SIGCHLD：处理程序回收子进程，deletejob 要删除它，但作业列表里还没有这一项，什么也没删。', rules:['R4'],
+   f:s => { receive(s, 17, 5, 'handler'); s.kids[0].st = 'gone'; }},
+  {say:'处理程序返回，父进程执行 addjob，把一个已经不存在的进程加进作业列表。', rules:['R6'],
+   f:s => { s.hl = 16; s.ctx = 'main'; P(s).blocked[17] = 0; P(s).note = '执行 main'; setVar(s, JOBS, '{ 子进程 }'); }},
+  {say:'这一项永远不会被删除。第 17 讲讲义实测：这样写的程序运行 100 次，有 94 次留下了这样的作业。', rules:['R9'], f:s => {}},
+]};
+
+/* ---------- 场景 8：消除竞争 ---------- */
+const S8 = {name:'先阻塞再 fork', pname:'父进程', small:true, code:`void handler(int sig)
+{
+    pid_t pid;
+    while ((pid = waitpid(-1, NULL, 0)) > 0)
+        deletejob(pid);
+}
+
+int main(int argc, char **argv)
+{
+    sigset_t mask, prev;
+    Signal(SIGCHLD, handler);
+    initjobs();
+    sigemptyset(&mask);
+    sigaddset(&mask, SIGCHLD);
+    while (1) {
+        sigprocmask(SIG_BLOCK, &mask, &prev);
+        pid_t pid = Fork();
+        if (pid == 0) {
+            sigprocmask(SIG_SETMASK, &prev, NULL);
+            Execve("/bin/date", argv, NULL);
+        }
+        addjob(pid);
+        sigprocmask(SIG_SETMASK, &prev, NULL);
+    }
+}`,
+intro:{
+  know:['fork 之前阻塞 SIGCHLD，保证 addjob 先于 deletejob','子进程继承 blocked，要在 execve 之前恢复','execve 保留 blocked'],
+  why:'教材 procmask2：与上一个例子相比只多了三处 sigprocmask。子进程还是可能先退出，但 SIGCHLD 会被挡到 addjob 之后。',
+  exam:'在代码中填出 sigprocmask 的位置和参数；说明子进程为什么也要调用一次。'},
+steps:[
+  {say:'准备好只含 SIGCHLD 的集合 mask，作业列表为空。', f:s => { s.hl = 14; mode(s, 'user', '执行 main'); setVar(s, JOBS, '{ }'); }},
+  {say:'fork 之前先阻塞 SIGCHLD。', rules:['R2'], f:s => { s.hl = 16; P(s).blocked[17] = 1; }},
+  {say:'fork：子进程继承了 blocked，SIGCHLD 在子进程中也被阻塞。', rules:['R8'],
+   f:s => { s.hl = [[22,'父'],[19,'子']]; s.kids.push({n:'子进程', st:'run'}); }},
+  {say:'子进程先恢复 blocked 再 execve。如果不恢复，date 运行时 SIGCHLD 仍被阻塞，因为 execve 保留 blocked。', rules:['R8'],
+   f:s => { s.hl = [[22,'父'],[20,'子']]; }},
+  {say:'和上例一样，假设子进程先运行并退出：父进程 pending 的第 17 位置 1，但 SIGCHLD 被阻塞，不会被接收。', rules:['R9','R1','R2'],
+   f:s => { s.kids[0].st = 'zomb'; send(s, 17); s.out += '（date 输出的日期）\n'; }},
+  {ask:'父进程接着执行第 22 行 addjob。处理程序会在 addjob 之前运行吗？', opts:['会','不会'], ans:1,
+   why:'SIGCHLD 被阻塞，要到第 23 行解除阻塞后才会被接收。', rules:['R2']},
+  {say:'addjob 把子进程加进作业列表。', f:s => { s.hl = 22; setVar(s, JOBS, '{ 子进程 }'); }},
+  {say:'第 23 行解除阻塞；这是系统调用，返回用户态前 pnb = {SIGCHLD}。', rules:['R2','R3'],
+   f:s => { s.hl = 23; mode(s, 'kern', '在内核中执行 sigprocmask'); P(s).blocked[17] = 0; calcPnb(s); }},
+  {say:'处理程序回收子进程，deletejob 把它从作业列表删除。现在顺序一定是先 addjob、后 deletejob。', rules:['R4'],
+   f:s => { receive(s, 17, 5, 'handler'); s.kids[0].st = 'gone'; setVar(s, JOBS, '{ }'); }},
+]};
+
+/* ---------- 场景 9：pause 的竞争 ---------- */
+const S9 = {name:'pause 的竞争', pname:'父进程', code:`volatile sig_atomic_t pid;
+
+void sigchld_handler(int s)
+{
+    pid = waitpid(-1, NULL, 0);
+}
+
+int main(void)
+{
+    Signal(SIGCHLD, sigchld_handler);
+    pid = 0;
+    if (Fork() == 0)
+        exit(0);
+    while (!pid)      /* 检查 */
+        pause();      /* 睡眠 */
+    printf("done\\n");
+    exit(0);
+}`,
+intro:{
+  know:['“先检查条件、再 pause”之间有一个窗口','信号落在窗口里时，pause 会一直睡下去','处理程序与主程序共享的变量用 volatile sig_atomic_t'],
+  why:'用 while (!pid) pause() 等子进程结束，看起来没有问题，但窗口确实存在。这个例子说明为什么需要 sigsuspend。',
+  exam:'指出程序可能永远睡眠的原因。'},
+steps:[
+  {say:'安装处理程序，pid 置 0。', f:s => { s.hl = 11; mode(s, 'user', '执行 main'); setVar(s, 'pid', '0'); }},
+  {say:'fork 创建子进程。', f:s => { s.hl = [[14,'父'],[13,'子']]; s.kids.push({n:'子进程', st:'run'}); }},
+  {say:'父进程检查 pid：仍为 0，条件成立，下一步要执行 pause。', f:s => { s.hl = 14; }},
+  {ask:'如果子进程恰好在这一刻退出，SIGCHLD 在父进程执行 pause 之前就被接收，会怎样？',
+   opts:['pause 立即返回，循环结束','pause 永远睡下去','程序报错退出'], ans:1,
+   why:'处理程序已经运行过了，pause 要等的是下一个信号，而它不会再来。', rules:['R9']},
+  {say:'子进程退出，父进程 pending 的第 17 位置 1。父进程刚好在第 14 行之后因时钟中断进入内核，返回用户态时 pnb = {SIGCHLD}。', rules:['R1','R3','R9'],
+   f:s => { s.kids[0].st = 'zomb'; send(s, 17); mode(s, 'kern', '时钟中断'); calcPnb(s); }},
+  {say:'处理程序回收子进程，把 pid 设为它的 PID。', rules:['R4'],
+   f:s => { receive(s, 17, 5, 'sigchld_handler'); s.kids[0].st = 'gone'; setVar(s, 'pid', '子进程的 PID'); }},
+  {say:'处理程序返回，回到第 15 行。条件已经检查过了，父进程照样执行 pause。', rules:['R6'],
+   f:s => { s.hl = 15; s.ctx = 'main'; P(s).blocked[17] = 0; P(s).note = '执行 main'; }},
+  {say:'不会再有信号来唤醒它，父进程永远睡眠。实测：在检查与 pause 之间插入 200 ms 延迟，程序不再结束。',
+   f:s => { mode(s, 'sleep', '在 pause 中睡眠，等不到信号'); }},
+]};
+
+/* ---------- 场景 10：sigsuspend ---------- */
+const S10 = {name:'sigsuspend', pname:'父进程', code:`volatile sig_atomic_t pid;
+
+void sigchld_handler(int s)
+{
+    pid = waitpid(-1, NULL, 0);
+}
+
+int main(void)
+{
+    sigset_t mask, prev;
+    Signal(SIGCHLD, sigchld_handler);
+    sigemptyset(&mask);
+    sigaddset(&mask, SIGCHLD);
+    sigprocmask(SIG_BLOCK, &mask, &prev);
+    pid = 0;
+    if (Fork() == 0)
+        exit(0);
+    while (!pid)
+        sigsuspend(&prev);
+    sigprocmask(SIG_SETMASK, &prev, NULL);
+    printf("done\\n");
+    exit(0);
+}`,
+intro:{
+  know:['先阻塞 SIGCHLD，让信号在检查条件时不可能被接收','sigsuspend(&prev) 原子地解除阻塞并睡眠','sigsuspend 返回时恢复调用前的 blocked'],
+  why:'把上一个例子改成教材的写法，子进程仍然在最不巧的时刻退出，看程序怎样照样正确结束。',
+  exam:'sigsuspend 的参数为什么是 prev；它相当于 sigprocmask(SIG_SETMASK, &prev, &old); pause(); sigprocmask(SIG_SETMASK, &old, NULL); 三行的原子版本（课件与教材把第一行写成 SIG_BLOCK，第 17 讲讲义按实测改为 SIG_SETMASK）。'},
+steps:[
+  {say:'先阻塞 SIGCHLD，原来的 blocked 存进 prev；pid 置 0。', rules:['R2'],
+   f:s => { s.hl = 15; mode(s, 'user', '执行 main'); P(s).blocked[17] = 1; setVar(s, 'pid', '0'); }},
+  {say:'fork 创建子进程。', f:s => { s.hl = [[18,'父'],[17,'子']]; s.kids.push({n:'子进程', st:'run'}); }},
+  {say:'子进程同样恰好在父进程检查 pid 之前退出：pending 的第 17 位置 1，但被阻塞，处理程序不会运行。', rules:['R1','R2'],
+   f:s => { s.kids[0].st = 'zomb'; send(s, 17); }},
+  {say:'父进程检查 pid：仍为 0，进入循环。', f:s => { s.hl = 18; }},
+  {ask:'sigsuspend(&prev) 会像上一个例子那样永远睡下去吗？', opts:['会','不会：它把 blocked 换成 prev，SIGCHLD 立即被接收'], ans:1,
+   why:'换掉 blocked 和开始睡眠是一个原子操作，中间不会漏掉信号；而 pending 里已经有 SIGCHLD。', rules:['R10']},
+  {say:'sigsuspend 把 blocked 换成 prev（SIGCHLD 解除阻塞）并准备睡眠；pending 里已有 SIGCHLD，返回用户态前 pnb = {SIGCHLD}。', rules:['R10','R3'],
+   f:s => { s.hl = 19; mode(s, 'kern', '在 sigsuspend 中'); P(s).blocked[17] = 0; calcPnb(s); }},
+  {say:'处理程序回收子进程，设置 pid。', rules:['R4'],
+   f:s => { receive(s, 17, 5, 'sigchld_handler'); s.kids[0].st = 'gone'; setVar(s, 'pid', '子进程的 PID'); }},
+  {say:'处理程序返回，sigsuspend 返回，blocked 恢复为调用前的值（SIGCHLD 又被阻塞）。再次检查，pid 不为 0，退出循环。', rules:['R10','R6'],
+   f:s => { s.hl = 18; s.ctx = 'main'; P(s).blocked[17] = 1; P(s).note = '执行 main'; }},
+  {say:'解除阻塞，输出 done。实测：子进程在 sigsuspend 之前就已退出，程序照样正常结束。',
+   f:s => { s.hl = 21; P(s).blocked[17] = 0; s.out += 'done\n'; }},
+]};
+
+const SCENES = [S1, S2, S3, S4, S5, S6, S7, S8, S9, S10].map(sc => ({...sc, frames:build(sc)}));
+
+/* ---------- 渲染 ---------- */
+const $ = id => document.getElementById(id);
+let sc = 0, fi = 0, answered = {};
+const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+$('rules').innerHTML = Object.entries(RULES).map(([k, v]) => '<li id="rule-' + k + '"><b>' + k + '</b><span>' + v + '</span></li>').join('');
+$('tabs').innerHTML = SCENES.map((x, i) => '<button type="button" data-i="' + i + '">' + (i + 1) + ' ' + x.name + '</button>').join('');
+$('tabs').querySelectorAll('button').forEach(b => b.onclick = () => { sc = +b.dataset.i; fi = 0; render(); if (document.body.classList.contains('comic')) comic(); });
+
+function bitsTable(p, q, head) {
+  let h = head ? '<tr><th></th>' + SIGS.map(([k, n]) => '<th>' + k + '<br>' + n + '</th>').join('') + '</tr>' : '';
+  for (const row of ['pending', 'blocked']) {
+    h += '<tr><th class="r">' + row + '</th>' + SIGS.map(([k]) => {
+      const v = p[row][k], c = q && q[row][k] !== v;
+      return '<td class="' + (v ? 'one' : '') + (c ? ' chg' : '') + '">' + v + '</td>';
+    }).join('') + '</tr>';
+  }
+  const on = p.pnb !== null;
+  h += '<tr class="pnb' + (on ? '' : ' off') + '"><th class="r">pnb</th>' + SIGS.map(([k]) => {
+    const v = on && p.pnb.includes(k) ? 1 : 0;
+    return '<td class="' + (v ? 'one chg' : '') + '">' + (on ? v : '') + '</td>';
+  }).join('') + '</tr>';
+  return h;
+}
+const MODE = {user:['user','用户态'], kern:['kern','内核态'], sleep:['sleep','睡眠'], dead:['dead','已终止']};
+
+function render() {
+  const S = SCENES[sc], F = S.frames[fi], s = F.s, prev = F.prev;
+  const num = []; let c = 0; S.frames.forEach(f => num.push(f.ask || f.intro ? 0 : ++c));
+  $('tabs').querySelectorAll('button').forEach((b, i) => b.classList.toggle('cur', i === sc));
+  $('dots').innerHTML = S.frames.map((f, i) =>
+    '<button type="button" class="' + (f.ask ? 'q ' : '') + (i === fi ? 'cur' : i < fi ? 'done' : '') + '" data-i="' + i + '" title="' + (f.intro ? '知识点概览' : f.ask ? '先猜一猜' : '第 ' + num[i] + ' 帧') + '">' + (f.intro ? '概' : f.ask ? '?' : num[i]) + '</button>').join('');
+  $('dots').querySelectorAll('button').forEach(b => b.onclick = () => { fi = +b.dataset.i; render(); });
+
+  const tags = r => r.length ? '<div class="tags">' + r.map(x => '<span class="tag">' + x + '</span>').join('') + '</div>' : '';
+  const say = $('say');
+  if (F.intro) {
+    say.className = 'say intro';
+    say.innerHTML = '<div class="no">知识点概览</div><div class="intro">' +
+      '<h4>涉及的知识点</h4><ul>' + F.intro.know.map(x => '<li>' + x + '</li>').join('') + '</ul>' +
+      '<h4>为什么用这个例子</h4><p>' + F.intro.why + '</p>' +
+      '<h4>考试怎么考</h4><p>' + F.intro.exam + '</p></div>';
+  } else if (F.ask) {
+    const key = sc + ':' + fi, a = answered[key];
+    say.className = 'say ask';
+    say.innerHTML = '<div class="no">先猜一猜（可以跳过）</div><div class="txt q">' + F.ask + '</div><div class="opts">' +
+      F.opts.map((o, i) => '<button type="button" data-i="' + i + '" class="' + (a === undefined ? '' : i === F.ans ? 'right' : i === a ? 'wrong' : '') + '">' + String.fromCharCode(65 + i) + '. ' + o + '</button>').join('') + '</div>' +
+      (a === undefined
+        ? '<div class="skip">不想猜？<a id="skip">直接看结果 →</a></div>'
+        : '<div class="why">' + (a === F.ans ? '✓ 对。' : '✗ 答案是 ' + String.fromCharCode(65 + F.ans) + '。') + F.why + '</div>' + tags(F.rules));
+    say.querySelectorAll('.opts button').forEach(b => b.onclick = () => { answered[key] = +b.dataset.i; render(); });
+    const sk = $('skip'); if (sk) sk.onclick = () => $('next').click();
+  } else {
+    say.className = 'say';
+    say.innerHTML = '<div class="no">第 ' + num[fi] + ' / ' + c + ' 帧</div><div class="txt">' + F.say + '</div>' + tags(F.rules);
+  }
+  const use = new Set(F.ask && answered[sc + ':' + fi] === undefined ? [] : F.rules);
+  Object.keys(RULES).forEach(k => $('rule-' + k).classList.toggle('use', use.has(k)));
+
+  $('codeT').textContent = s.ctx.includes('：') ? '程序（' + s.ctx.replace('；', '，') + '）' : '程序 · 正在执行 ' + s.ctx;
+  const hl = s.hl === null ? [] : typeof s.hl === 'number' ? [[s.hl, '']] : s.hl;
+  const lab = {}; hl.forEach(([l, t]) => lab[l] = (lab[l] || '') + t);
+  const two = hl.length > 1;
+  $('code').className = 'code' + (S.small ? ' small' : '');
+  $('code').innerHTML = S.code.split('\n').map((l, i) => '<span class="ln' + (i + 1 in lab ? ' hl' : '') + '"><i>' + (i + 1) + '</i>' + (two ? '<u>' + (lab[i + 1] || '') + '</u>' : '') + esc(l) + '</span>').join('');
+  const old = prev ? prev.out.length : s.out.length;
+  const fmt = t => esc(t).replace(/\n/g, '<br>');
+  $('term').innerHTML = '$ ./a.out<br>' + fmt(s.out.slice(0, old)) + '<span class="new">' + fmt(s.out.slice(old)) + '</span>';
+
+  $('procs').innerHTML = s.procs.map((p, i) => {
+    const q = prev && prev.procs[i], [mc, mt] = MODE[p.mode];
+    return '<div><div class="proc"><b>' + p.n + '</b><span class="badge ' + mc + (q && q.mode !== p.mode ? ' chg' : '') + '">' + mt + '</span><span>' + p.note + '</span></div>' +
+      '<table class="bits">' + bitsTable(p, q, i === 0) + '</table></div>';
+  }).join('');
+  const kname = {run:'运行', zomb:'僵死', gone:'已回收'};
+  $('kids').innerHTML = s.kids.map((k, i) => { const q = prev && prev.kids[i];
+    return '<div class="kid ' + k.st + (prev && (!q || q.st !== k.st) ? ' chg' : '') + '"><b>' + k.n + '</b>' + kname[k.st] + '</div>'; }).join('');
+  $('vars').innerHTML = s.vars.map(([k, v]) => { const q = prev && prev.vars.find(x => x[0] === k);
+    return '<div class="var' + (prev && (!q || q[1] !== v) ? ' chg' : '') + '"><b>' + k + '</b><span>' + v + '</span></div>'; }).join('');
+
+  $('prev').disabled = fi === 0;
+  $('next').disabled = fi === S.frames.length - 1;
+  $('next').textContent = F.ask ? '看结果 →' : F.intro ? '开始 →' : '下一帧 →';
+}
+$('prev').onclick = () => { if (fi > 0) { fi--; render(); } };
+$('next').onclick = () => { if (fi < SCENES[sc].frames.length - 1) { fi++; render(); } };
+document.addEventListener('keydown', e => {
+  if (document.body.classList.contains('comic')) return;
+  if (e.key === 'ArrowRight') $('next').click();
+  if (e.key === 'ArrowLeft') $('prev').click();
+});
+
+/* 三栏等高，填满窗口 */
+function fit() {
+  const g = document.querySelector('.grid');
+  if (window.innerWidth <= 1000) { g.style.height = ''; return; }
+  g.style.height = Math.max(560, window.innerHeight - g.getBoundingClientRect().top - window.scrollY - 14) + 'px';
+}
+window.addEventListener('resize', fit);
+
+/* 全部帧：同一份帧数据的静态版本，可打印 */
+function comic() {
+  const S = SCENES[sc];
+  $('strip').innerHTML = S.frames.filter(f => !f.ask && !f.intro).map((f, i) =>
+    '<div class="fr"><div class="no">' + (i + 1) + (f.rules.length ? ' · ' + f.rules.join(' ') : '') + '</div>' + f.say +
+    f.s.procs.map((p, j) => '<div class="no" style="margin-top:6px">' + p.n + '</div><table class="bits mini">' + bitsTable(p, f.prev && f.prev.procs[j], j === 0) + '</table>').join('') +
+    (f.s.kids.length ? '<div class="no" style="margin-top:4px">' + f.s.kids.map(k => k.n + ' ' + {run:'运行', zomb:'僵死', gone:'已回收'}[k.st]).join('　') + '</div>' : '') +
+    (f.s.vars.length ? '<div class="no" style="margin-top:2px">' + f.s.vars.map(v => v[0] + ' = ' + v[1]).join('　') + '</div>' : '') +
+    '</div>').join('');
+}
+$('comicBtn').onclick = () => { document.body.classList.add('comic'); comic(); };
+$('liveBtn').onclick = () => { document.body.classList.remove('comic'); render(); fit(); };
+
+render(); fit();
+</script>
+<script data-goatcounter="https://aobakaoyangtui.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

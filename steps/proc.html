@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>专题</title>
+<style>
+
+:root{
+  --bg:#ffffff; --fg:#222; --muted:#5f6670; --line:#d9dee5; --head:#1F3864; --accent:#2E75B6;
+  --side:#f6f8fa; --card:#ffffff; --code:#f7f8fa;
+  --hl:#FFE699; --hl-bd:#c99a00;
+  --chg:#d32f2f; --on:#BDD7EE; --on-fg:#1f4e79;
+  --user:#C5E0B4; --kern:#F8CBAD; --sleep:#E7E6E6;
+  --ok:#2e7d32; --bad:#c62828;
+  --tag-bg:#eaf3fc; --tag-bd:#b8d4f0; --tag-fg:#1f4e79;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#16181c; --fg:#e3e3e3; --muted:#a3abb7; --line:#33373e; --head:#8db4e8; --accent:#6aa7e0;
+    --side:#1d2026; --card:#1f232b; --code:#1a1d23;
+    --hl:#5c4a12; --hl-bd:#e6c24d;
+    --chg:#ff6b6b; --on:#2c4a6b; --on-fg:#cfe4fb;
+    --user:#2f4a2a; --kern:#5a3624; --sleep:#33363c;
+    --ok:#81c784; --bad:#ef9a9a;
+    --tag-bg:#1e2e40; --tag-bd:#3a5c82; --tag-fg:#a5cdf5;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0; background:var(--bg); color:var(--fg);
+  font:15px/1.6 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; padding:12px 16px 12px;}
+.wrap{max-width:1360px; margin:0 auto;}
+button{font:inherit; cursor:pointer;}
+
+/* 顶栏 */
+.top{display:flex; align-items:center; gap:10px 14px; flex-wrap:wrap; margin-bottom:10px;}
+.top h1{font-size:21px; color:var(--head); margin:0 6px 0 0;}
+.tabs{display:flex; flex-wrap:wrap; gap:6px; flex:1;}
+.tabs button, .btn{font-size:14px; font-weight:600; padding:5px 12px; border-radius:7px;
+  border:1px solid var(--line); background:var(--bg); color:var(--fg);}
+.tabs button.cur{background:var(--accent); border-color:var(--accent); color:#fff;}
+.btn:disabled{opacity:.35; cursor:default;}
+.btn.pri{background:var(--accent); border-color:var(--accent); color:#fff;}
+
+/* 帧条 */
+.bar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;}
+.dots{display:flex; gap:4px; flex-wrap:wrap; flex:1; min-width:0;}
+.dots button{width:26px; height:26px; border-radius:50%; border:1.5px solid var(--accent); background:var(--card);
+  color:var(--accent); font-size:12px; font-weight:700; padding:0;}
+.dots button.q{border-style:dashed;}
+.dots button.cur{background:var(--accent); color:#fff;}
+.dots button.done{background:var(--tag-bg);}
+.keys{font-size:14px; color:var(--muted);}
+
+/* 三栏 */
+.grid{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,.8fr); gap:12px; align-items:start;}
+.panel{min-width:0; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:11px 13px;}
+.panel h3{margin:0 0 8px; font-size:15px; color:var(--head);}
+.panel h3 small{font-size:14px; font-weight:400; color:var(--muted); margin-left:6px;}
+
+/* 解说 */
+.say{border-left:4px solid var(--accent); background:var(--side); border-radius:0 8px 8px 0; padding:9px 12px; margin-bottom:12px; min-height:104px;}
+.say .no{font-size:14px; color:var(--muted); font-weight:600;}
+.say .txt{font-size:16.5px; line-height:1.6;}
+.say.ask{border-left-color:var(--hl-bd);}
+.say.ask .no{color:var(--hl-bd);}
+.say .q{font-weight:700;}
+.opts{display:flex; flex-direction:column; gap:6px; margin-top:8px;}
+.opts button{font-size:15px; text-align:left; padding:6px 11px; border-radius:7px; border:1px solid var(--line);
+  background:var(--card); color:var(--fg);}
+.opts button:hover{border-color:var(--accent);}
+.opts button.right{border:2px solid var(--ok); color:var(--ok); font-weight:700;}
+.opts button.wrong{border-color:var(--bad); color:var(--bad); text-decoration:line-through;}
+.skip{margin-top:8px; font-size:14.5px; color:var(--muted);}
+.skip a{color:var(--accent); font-weight:700; cursor:pointer; text-decoration:underline;}
+.why{margin-top:8px; font-size:15px;}
+.tags{margin-top:6px; display:flex; gap:5px; flex-wrap:wrap;}
+.tag{font-size:13px; font-weight:700; padding:0 8px; border-radius:5px; background:var(--tag-bg); border:1px solid var(--tag-bd); color:var(--tag-fg);}
+
+/* 状态 */
+.proc{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px; font-size:15px;}
+.badge{font-size:14px; font-weight:700; padding:2px 10px; border-radius:6px; border:2px solid transparent;}
+.badge.user{background:var(--user);} .badge.kern{background:var(--kern);} .badge.sleep{background:var(--sleep);}
+.badge.chg{border-color:var(--chg);}
+table.bits{border-collapse:separate; border-spacing:5px; margin:-5px;}
+table.bits th{font-weight:600; color:var(--muted); font-size:13.5px; text-align:center; line-height:1.3;}
+table.bits th.r{text-align:right; padding-right:4px; color:var(--fg); font-size:14.5px;}
+table.bits td{width:66px; height:36px; text-align:center; border:1.5px solid var(--line); border-radius:6px;
+  font:700 17px Menlo,"Courier New",monospace; transition:background .25s;}
+table.bits td.one{background:var(--on); color:var(--on-fg);}
+table.bits td.chg{border:3px solid var(--chg);}
+table.bits tr.pnb td{border-style:dashed;}
+table.bits tr.pnb.off td{opacity:.3;}
+.kids{display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;}
+.kid{border:1.5px solid var(--line); border-radius:8px; padding:3px 10px; font-size:15px; font-weight:700; min-width:84px; text-align:center;}
+.kid b{display:block; font-size:13px; font-weight:600; color:var(--muted);}
+.kid.run{background:var(--user);} .kid.zomb{background:var(--kern);} .kid.gone{background:var(--sleep); color:var(--muted);}
+.kid.chg{border:3px solid var(--chg);}
+
+/* 代码 */
+pre.code{margin:0; background:var(--code); border-radius:7px; padding:5px 0; overflow-x:auto;
+  font:12.8px/1.5 Menlo,"Courier New",monospace;}
+pre.code .ln{display:block; padding:0 10px 0 4px; border-left:4px solid transparent; white-space:pre;}
+pre.code .ln i{display:inline-block; width:1.7em; color:var(--muted); font-style:normal; text-align:right; margin-right:8px;}
+pre.code.small{font-size:11.8px;}
+pre.code .ln.hl{background:var(--hl); border-left-color:var(--hl-bd); font-weight:700;}
+.term{margin-top:8px; background:#1e1e1e; color:#e8e8e8; border-radius:7px; padding:5px 10px; min-height:52px;
+  font:13.5px/1.55 Menlo,"Courier New",monospace;}
+.term .new{color:#ffd54f; font-weight:700;}
+
+/* 规则卡 */
+.rules ol{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:6px;}
+.rules li{font-size:14.5px; line-height:1.45; padding:4px 9px; border-radius:7px; border:1.5px solid var(--line);}
+.rules li b{display:inline-block; min-width:2.2em; color:var(--accent);}
+.rules li em{font-style:normal; font-weight:700;}
+.rules li.use{background:var(--hl); border-color:var(--hl-bd);}
+
+.nav{display:flex; gap:8px; justify-content:flex-end; margin-top:10px;}
+
+/* 连环画 */
+.strip{display:none; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:10px;}
+.strip .fr{border:1px solid var(--line); border-radius:8px; padding:8px 10px; background:var(--card); font-size:14.5px;}
+.strip .fr .no{font-size:13.5px; color:var(--muted); font-weight:700;}
+.strip table.bits td{width:44px; height:26px; font-size:14px;}
+.strip .mini{margin-top:6px;}
+body.comic .live{display:none;} body.comic .strip{display:grid;}
+body.comic #liveBtn{display:inline-block !important;}
+
+@media (max-width:1000px){
+  .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+  .rules{grid-column:1 / -1;}
+}
+@media (max-width:700px){
+  .grid{grid-template-columns:minmax(0,1fr);}
+  .keys{display:none;}
+  .dots{flex-basis:100%;}
+  .top{flex-direction:column; align-items:flex-start;}
+}
+@media print{ .tabs,.bar,.nav,.btn{display:none !important;} }
+
+/* 等高三栏，填满一屏 */
+.grid{align-items:stretch;}
+.grid > .panel{display:flex; flex-direction:column; overflow:auto;}
+.codewrap{flex:1; display:flex; flex-direction:column; min-height:0;}
+pre.code{flex:1;}
+.rules ol{flex:1;}
+.rules li{flex:1; display:flex; align-items:center; gap:6px;}
+.rules li b{flex:none;}
+.tabs button{font-size:13px; padding:3px 7px;}
+.top h1{font-size:20px;}
+.intro h4{margin:6px 0 2px; font-size:14.5px; color:var(--head);}
+.intro p, .intro ul{margin:0 0 2px; font-size:15px;}
+.intro ul{padding-left:20px;}
+.say.intro{border-left-color:var(--ok);}
+.say.intro .no{color:var(--ok);}
+.procs{display:flex; flex-direction:column; gap:10px;}
+.vars{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;}
+.var{border:1.5px solid var(--line); border-radius:8px; padding:3px 10px; font-size:15px;}
+.var b{font-weight:600; color:var(--muted); margin-right:6px; font-size:14px;}
+.var span{font:700 15px Menlo,"Courier New",monospace;}
+.var.chg{border:3px solid var(--chg);}
+.badge.dead{background:var(--sleep); color:var(--muted);}
+pre.code .ln u{display:inline-block; width:1.2em; text-decoration:none; font-family:-apple-system,"PingFang SC",sans-serif; font-size:12px; font-weight:700; color:var(--hl-bd);}
+@media (max-width:1000px){ .grid{height:auto !important;} .grid > .panel{overflow:visible;} }
+.bar a.back{font-size:14px; font-weight:600; color:var(--accent,#2E75B6); text-decoration:none; white-space:nowrap;}
+.bar a.back:hover{text-decoration:underline;}
+
+/* 公共补充 */
+.midwrap{flex:1; display:flex; flex-direction:column; gap:10px; min-height:0;}
+.midwrap pre.code{flex:1;}
+.tbl{margin-top:10px;}
+.tbl .tt{font-size:14px; font-weight:700; color:var(--head); margin-bottom:4px;}
+table.grid-t{border-collapse:collapse; font-size:13.5px;}
+table.grid-t th{font-weight:600; color:var(--muted); font-size:13px; padding:2px 7px; text-align:center; border-bottom:1.5px solid var(--line);}
+table.grid-t td{padding:2px 7px; text-align:center; border:1px solid var(--line); font-family:Menlo,"Courier New",monospace;}
+table.grid-t tr.hi td{background:var(--hl);}
+table.grid-t td.chg{outline:3px solid var(--chg); outline-offset:-3px;}
+.ft{font-size:14.5px;}
+#topP{grid-column:1 / 3;}
+.grid.wide{grid-template-rows:auto minmax(0,1fr);}
+.grid.wide .rules{grid-row:1 / 3; grid-column:3;}
+.pgw{margin-top:4px;}
+.pgw .tt{font-size:14px; font-weight:700; color:var(--head);}
+.pgw .tt small{font-weight:400; color:var(--muted); font-size:12.5px; margin-left:4px;}
+svg.pg{max-width:100%; height:auto; display:block;}
+svg.pg .lane{stroke:var(--fg); stroke-width:2;}
+svg.pg .fedge{stroke:var(--accent); stroke-width:2;}
+svg.pg .wedge{stroke:var(--chg); stroke-width:2; stroke-dasharray:5 3;}
+svg.pg .off{opacity:.25;}
+svg.pg .nd{fill:var(--card); stroke:var(--fg); stroke-width:2;}
+svg.pg .nd.kp{fill:#C5E0B4;} svg.pg .nd.kf{fill:#BDD7EE;} svg.pg .nd.kx{fill:#F8CBAD;} svg.pg .nd.kw{fill:#FFE699;} svg.pg .nd.ks{fill:var(--fg);}
+svg.pg .nd.nw{stroke:var(--chg); stroke-width:3.5;}
+svg.pg text{font:13px Menlo,"Courier New",monospace; fill:var(--fg); text-anchor:middle;}
+svg.pg text.ln{text-anchor:start; font-weight:700; font-family:inherit; fill:var(--head);}
+svg.pg text.lb.nw{fill:var(--chg); font-weight:700;}
+#midT small{font-weight:400; color:var(--muted); font-size:13px;}
+.midwrap pre.code{flex:none;}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1 id="h1"></h1>
+    <div class="tabs" id="tabs"></div>
+    <button class="btn" id="liveBtn" type="button" style="display:none">返回</button>
+  </div>
+  <div class="live">
+    <div class="bar">
+      <div class="dots" id="dots"></div>
+      <a class="back" href="../index.html#ics16">← 回到讲义</a><a class="back" href="../index.html#steps">全部专题</a>
+      <button class="btn" id="comicBtn" type="button">全部帧（可打印）</button>
+      <button class="btn" id="prev" type="button">← 上一帧</button>
+      <button class="btn pri" id="next" type="button">下一帧 →</button>
+    </div>
+    <div class="grid">
+      <div class="panel" id="topP" style="display:none"><div id="topBody"></div></div>
+      <div class="panel">
+        <div class="say" id="say" aria-live="polite"></div>
+        <div id="state"></div>
+      </div>
+      <div class="panel">
+        <h3 id="midT"></h3>
+        <div class="midwrap" id="mid"></div>
+      </div>
+      <div class="panel rules">
+        <h3>规则卡 <small>本帧用到的高亮</small></h3>
+        <ol id="rules"></ol>
+      </div>
+    </div>
+  </div>
+  <div class="strip" id="strip"></div>
+</div>
+<script>
+const TITLE = '进程与 fork 专题';
+const RULES = {
+  R1:'<em>fork</em>：复制父进程的地址空间；返回两次，父进程得子进程 PID，子进程得 0',
+  R2:'<em>并发</em>：fork 之后父子谁先运行不确定',
+  R3:'<em>进程图</em>：边表示先后；可行的输出 = 图的一个拓扑排序',
+  R4:'<em>各自独立</em>：fork 之后父子各改各的变量',
+  R5:'<em>缓冲区</em>：终端行缓冲、文件全缓冲；缓冲区随 fork 一起复制',
+  R6:'<em>僵死</em>：进程终止后保留到父进程回收为止（ps 显示 Z）',
+  R7:'<em>回收</em>：wait / waitpid 阻塞到一个子进程终止并回收它',
+  R8:'<em>收养</em>：父进程先终止，子进程由 PID 1 收养并回收',
+  R9:'<em>exit</em>：先执行 atexit 登记的函数、刷新缓冲区，再终止',
+};
+
+/* ---------- 模型：进程、进程图上的事件、输出 ---------- */
+/* 事件 {lane, x, t（文字）, k: 'p' 输出 | 'f' fork | 'x' 终止 | 'w' wait 返回 | 's' 子进程开始, from（fork 或回收边的起点事件）} */
+const ST = {run:'运行', block:'阻塞', zomb:'僵死', gone:'已回收', loop:'运行（死循环）'};
+function proc(s, n) { return s.procs.find(p => p.n === n); }
+function ev(s, n, k, t, from) { const p = proc(s, n); p.x = (p.x === undefined ? 0 : p.x + 1); s.ev.push({lane:p.lane, x:p.x, k, t, from}); return s.ev.length - 1; }
+function out(s, n, t) { ev(s, n, 'p', t.replace(/\n$/, '')); s.out += t; }
+function fork(s, n, c, vars) {
+  const p = proc(s, n), f = ev(s, n, 'f', 'fork');
+  s.procs.push({n:c, par:n, st:'run', lane:s.procs.length, x:p.x, vars:JSON.parse(JSON.stringify(vars || p.vars || {}))});
+  s.ev.push({lane:s.procs.length - 1, x:p.x + 1, k:'s', t:'', from:f}); proc(s, c).x = p.x + 1;
+}
+function term(s, n, t) { const p = proc(s, n); p.xev = ev(s, n, 'x', t || '终止'); p.st = 'zomb'; }
+function reap(s, n, c, t) { const p = proc(s, n), cx = s.ev[proc(s, c).xev].x; if (p.x < cx) p.x = cx; const k = ev(s, n, 'w', t || 'wait', proc(s, c).xev); proc(s, c).st = 'gone'; proc(s, n).st = 'run'; return k; }
+const V = (o) => Object.entries(o || {}).map(([k, v]) => k + ' = ' + v).join('，');
+
+/* ---------- 场景 ---------- */
+const S1 = {name:'fork 返回两次', code:`int main(int argc, char **argv)
+{
+    pid_t pid;
+    int x = 1;
+
+    pid = Fork();
+    if (pid == 0) {  /* Child */
+        printf("child : x=%d\\n", ++x);
+        return 0;
+    }
+
+    /* Parent */
+    printf("parent: x=%d\\n", --x);
+    return 0;
+}`, intro:{
+  know:['fork 调用一次、返回两次','父进程中返回子进程的 PID，子进程中返回 0','子进程得到父进程地址空间的副本，之后各改各的','父子谁先运行不确定'],
+  why:'课件 p.39 的 fork.c，最小的 fork 程序。x 在两个进程里分别加、减，说明地址空间是复制出来的。',
+  exam:'写出所有可能的输出；问父子进程中变量的值。'},
+  steps:[
+  {say:'父进程开始执行，x = 1。', f:s => { s.hl = 4; proc(s, 'P').vars = {x:1}; ev(s, 'P', 's', ''); }},
+  {say:'Fork 创建子进程 C：它得到父进程地址空间的一份副本，x 也是 1。fork 在父进程中返回 C 的 PID，在子进程中返回 0。', rules:['R1'],
+   f:s => { s.hl = [[7, '父'], [7, '子']]; fork(s, 'P', 'C'); proc(s, 'P').vars.pid = 'C 的 PID'; proc(s, 'C').vars.pid = '0'; }},
+  {ask:'接下来谁先输出？', opts:['一定是父进程','一定是子进程','都有可能'], ans:2,
+   why:'由内核调度决定。默认环境实测：父进程先输出的占九成多，子进程先的约 3–6%。', rules:['R2']},
+  {say:'假设父进程先运行：pid 不为 0，执行 --x，输出 parent: x=0。父进程的 x 变成 0。', rules:['R4'],
+   f:s => { s.hl = [[13, '父'], [8, '子']]; proc(s, 'P').vars.x = 0; out(s, 'P', 'parent: x=0\n'); }},
+  {say:'子进程中 pid == 0，执行 ++x：它改的是自己的副本，从 1 变成 2，输出 child : x=2。', rules:['R4'],
+   f:s => { s.hl = [[14, '父'], [8, '子']]; proc(s, 'C').vars.x = 2; out(s, 'C', 'child : x=2\n'); }},
+  {say:'两个进程都从 main 返回。可能的输出只有两种：父进程的一行在前，或子进程的一行在前；数值总是 0 和 2。', rules:['R2','R4'],
+   f:s => { s.hl = [[14, '父'], [9, '子']]; term(s, 'P'); term(s, 'C'); }},
+]};
+
+const S2 = {name:'进程图', code:`void fork2()
+{
+    printf("L0\\n");
+    fork();
+    printf("L1\\n");
+    fork();
+    printf("Bye\\n");
+}`, intro:{
+  know:['进程图：每个进程一条横线，fork 处分叉','图中的边规定先后：同一进程内按顺序，fork 之后才有子进程的语句','可行的输出就是图的拓扑排序','n 次连续 fork 得到 2^n 个进程'],
+  why:'课件 p.46 的 fork2。两次 fork、4 个进程、7 行输出，正好可以完整地画出进程图并数出所有可行输出。',
+  exam:'画进程图；判断某个输出序列是否可行；数输出行数。'},
+  steps:[
+  {say:'父进程 P 输出 L0。', f:s => { s.hl = 3; ev(s, 'P', 's', ''); out(s, 'P', 'L0\n'); }},
+  {say:'第一次 fork：创建 C1。从这里起图分成两条线，两条线上都要执行“L1、fork、Bye”。', rules:['R1','R3'],
+   f:s => { s.hl = [[5, 'P'], [5, 'C1']]; fork(s, 'P', 'C1'); }},
+  {ask:'这个程序一共输出几行？', opts:['4 行','5 行','7 行'], ans:2, why:'L0 1 行；两个进程各输出 L1，共 2 行；4 个进程各输出 Bye，共 4 行。'},
+  {say:'P 输出 L1，再 fork 出 C2。', rules:['R1'], f:s => { s.hl = [[7, 'P'], [5, 'C1'], [7, 'C2']]; out(s, 'P', 'L1\n'); fork(s, 'P', 'C2'); }},
+  {say:'P 和 C2 各输出 Bye。', f:s => { out(s, 'P', 'Bye\n'); out(s, 'C2', 'Bye\n'); term(s, 'P'); term(s, 'C2'); s.hl = [[5, 'C1']]; }},
+  {say:'C1 输出 L1，fork 出 C3，两者各输出 Bye。', rules:['R1'],
+   f:s => { s.hl = [[7, 'C1'], [7, 'C3']]; out(s, 'C1', 'L1\n'); fork(s, 'C1', 'C3'); out(s, 'C1', 'Bye\n'); out(s, 'C3', 'Bye\n'); term(s, 'C1'); term(s, 'C3'); }},
+  {ask:'下面哪个输出不可能出现？', opts:['L0 L1 Bye Bye L1 Bye Bye','L0 Bye L1 Bye L1 Bye Bye','L0 L1 L1 Bye Bye Bye Bye'], ans:1,
+   why:'第一个 Bye 之前必须有某个进程已经输出 L1：每条线上 Bye 都在 L1 之后。', rules:['R3']},
+  {say:'这次得到 L0 L1 Bye Bye L1 Bye Bye。按图枚举，可行的输出只有 3 种：L1 之后跟 0、1、2 个 Bye 再出现第二个 L1。实测运行 2000 次，出现的正是这 3 种。', rules:['R3'], f:s => { s.hl = null; }},
+]};
+
+const S3 = {name:'嵌套的 if', code:`void fork4()
+{
+    printf("L0\\n");
+    if (fork() != 0) {
+        printf("L1\\n");
+        if (fork() != 0) {
+            printf("L2\\n");
+        }
+    }
+    printf("Bye\\n");
+}`, intro:{
+  know:['if (fork() != 0) 的花括号只有父进程执行','子进程从 fork 返回后直接跳到花括号之后','进程图的形状由 if 的条件决定'],
+  why:'课件 p.47 的 fork4：两次 fork 都只在父进程中继续，进程图是“一条主线加两个短分支”，可行输出有 5 种。',
+  exam:'判断某个输出是否可行（课件给出了可行、不可行各一个例子）。'},
+  steps:[
+  {say:'P 输出 L0。', f:s => { s.hl = 3; ev(s, 'P', 's', ''); out(s, 'P', 'L0\n'); }},
+  {say:'fork 创建 C1。在 P 中 fork() != 0，进入花括号；在 C1 中 fork() 返回 0，跳过花括号，下一句就是 Bye。', rules:['R1'],
+   f:s => { s.hl = [[5, 'P'], [10, 'C1']]; fork(s, 'P', 'C1'); }},
+  {say:'P 输出 L1，再 fork 出 C2；C2 同样跳到 Bye。', rules:['R1'], f:s => { s.hl = [[7, 'P'], [10, 'C1'], [10, 'C2']]; out(s, 'P', 'L1\n'); fork(s, 'P', 'C2'); }},
+  {ask:'输出 L0 Bye L1 Bye Bye L2 可行吗？', opts:['可行','不可行'], ans:1, why:'L2 之后 P 还要输出自己的 Bye；最后一行是 L2 说明 P 的 Bye 没有出现。', rules:['R3']},
+  {say:'P 输出 L2、Bye；C2、C1 各输出 Bye。得到 L0 L1 L2 Bye Bye Bye。', f:s => { s.hl = null; out(s, 'P', 'L2\n'); out(s, 'P', 'Bye\n'); out(s, 'C2', 'Bye\n'); out(s, 'C1', 'Bye\n'); term(s, 'P'); term(s, 'C2'); term(s, 'C1'); }},
+  {say:'按图枚举共 5 种可行输出（C1 的 Bye 可以在 L1 之前或之后，C2 的 Bye 可以在 L2 之前或之后）。实测 2000 次，最常见的是 L0 L1 Bye Bye L2 Bye（1650 次），5 种都出现过。', rules:['R3'], f:s => {}},
+]};
+
+const S4 = {name:'wait 与进程图', code:`void fork9()
+{
+    int child_status;
+
+    if (fork() == 0) {
+        printf("HC: hello from child\\n");
+        exit(0);
+    } else {
+        printf("HP: hello from parent\\n");
+        wait(&child_status);
+        printf("CT: child has terminated\\n");
+    }
+    printf("Bye\\n");
+}`, intro:{
+  know:['wait 阻塞到某个子进程终止，并回收它','wait 在进程图中加一条边：子进程终止 → wait 返回','子进程终止后先变成僵死进程，被回收后才消失'],
+  why:'课件 p.55 的 fork9，进程图中多了一条“回收”的边，输出的可能性因此少了。',
+  exam:'判断输出是否可行；说明 wait 带来的先后关系。'},
+  steps:[
+  {say:'fork 创建子进程 C。', rules:['R1'], f:s => { s.hl = [[9, 'P'], [6, 'C']]; ev(s, 'P', 's', ''); fork(s, 'P', 'C'); }},
+  {say:'P 输出 HP，然后调用 wait：C 还没终止，P 阻塞。', rules:['R7'], f:s => { s.hl = [[10, 'P'], [6, 'C']]; out(s, 'P', 'HP\n'); proc(s, 'P').st = 'block'; }},
+  {say:'C 输出 HC，调用 exit(0)：C 终止，变成僵死进程，内核给 P 发 SIGCHLD。', rules:['R6'],
+   f:s => { s.hl = [[10, 'P'], [7, 'C']]; out(s, 'C', 'HC\n'); term(s, 'C', 'exit'); }},
+  {say:'P 的 wait 返回，C 被回收。图中虚线是这条新的先后关系：C 终止之后，P 才能继续。', rules:['R7','R3'],
+   f:s => { s.hl = 11; reap(s, 'P', 'C', 'wait'); }},
+  {ask:'输出 HP CT Bye HC 可行吗？', opts:['可行','不可行'], ans:1, why:'CT 在 wait 返回之后，而 wait 返回要等 C 输出 HC 并终止。', rules:['R7','R3']},
+  {say:'P 输出 CT、Bye。可行输出只有 2 种：HC HP CT Bye、HP HC CT Bye。实测 2000 次，HP 在前 1952 次。', rules:['R3'],
+   f:s => { s.hl = 13; out(s, 'P', 'CT\n'); out(s, 'P', 'Bye\n'); term(s, 'P'); }},
+]};
+
+const S5 = {name:'僵死进程', code:`void fork7()
+{
+    if (fork() == 0) {
+        /* Child */
+        printf("Terminating Child, PID = %d\\n", getpid());
+        exit(0);
+    } else {
+        printf("Running Parent, PID = %d\\n", getpid());
+        while (1)
+            ; /* Infinite loop */
+    }
+}`, intro:{
+  know:['子进程终止后不会立即消失，而是成为僵死进程','僵死进程仍占用 PID 和一点内核资源，直到父进程回收','父进程终止后，僵死的子进程由 PID 1 收养并回收'],
+  why:'课件 p.51 的 fork7：父进程不回收子进程，ps 能看到 <defunct>。',
+  exam:'问 ps 中看到什么；问怎样才能让僵死进程消失。'},
+  steps:[
+  {say:'fork 之后，P 输出 Running Parent 并进入死循环；C 输出 Terminating Child 并 exit。', rules:['R1'],
+   f:s => { s.hl = [[9, 'P'], [6, 'C']]; ev(s, 'P', 's', ''); fork(s, 'P', 'C'); out(s, 'P', 'Running Parent\n'); out(s, 'C', 'Terminating Child\n'); proc(s, 'P').st = 'loop'; }},
+  {say:'C 终止，但 P 没有调用 wait：C 成为僵死进程。实测 ps 显示它的 STAT 为 Z、命令为 <defunct>。', rules:['R6'],
+   f:s => { term(s, 'C', 'exit'); s.vars = [['ps 中的 C', 'Z  <defunct>']]; }},
+  {ask:'怎样让这个僵死进程消失？', opts:['kill 这个僵死进程','kill 它的父进程','等一会儿它会自己消失'], ans:1,
+   why:'僵死进程已经终止，kill 它没有作用；父进程终止后，它由 PID 1 收养并回收。', rules:['R8']},
+  {say:'kill 父进程 P：P 终止并被 shell 回收；C 的父进程变成 PID 1，随即被回收。实测 C 的 PPID 变成 1，随后从 ps 中消失。', rules:['R8'],
+   f:s => { s.hl = null; proc(s, 'P').st = 'gone'; ev(s, 'P', 'x', '被 kill'); proc(s, 'C').par = 'PID 1'; proc(s, 'C').st = 'gone'; s.vars = [['ps 中的 C', '消失']]; }},
+]};
+
+const S6 = {name:'孤儿进程', code:`void fork8()
+{
+    if (fork() == 0) {
+        /* Child */
+        printf("Running Child, PID = %d\\n", getpid());
+        while (1)
+            ; /* Infinite loop */
+    } else {
+        printf("Terminating Parent, PID = %d\\n", getpid());
+        exit(0);
+    }
+}`, intro:{
+  know:['父进程先终止，子进程成为孤儿，由 PID 1 收养','孤儿进程照常运行，不会因为父进程终止而终止'],
+  why:'课件 p.52 的 fork8，与上一个例子相反：这次是父进程先终止。',
+  exam:'问子进程的父进程变成谁；问子进程会不会跟着终止。'},
+  steps:[
+  {say:'fork 之后，P 输出 Terminating Parent 并 exit，被 shell 回收；C 输出 Running Child 并进入死循环。', rules:['R1'],
+   f:s => { s.hl = [[10, 'P'], [6, 'C']]; ev(s, 'P', 's', ''); fork(s, 'P', 'C'); out(s, 'P', 'Terminating Parent\n'); out(s, 'C', 'Running Child\n'); term(s, 'P', 'exit'); proc(s, 'P').st = 'gone'; proc(s, 'C').st = 'loop'; }},
+  {ask:'父进程终止后，C 会怎样？', opts:['跟着终止','继续运行，父进程变成 PID 1','变成僵死进程'], ans:1, why:'子进程不会因为父进程终止而终止。', rules:['R8']},
+  {say:'C 被 PID 1 收养，继续运行。实测它的 PPID 变成 1，一直在后台运行，必须显式 kill。', rules:['R8'],
+   f:s => { proc(s, 'C').par = 'PID 1'; s.vars = [['C 的 PPID', '1']]; }},
+]};
+
+const S7 = {name:'回收顺序', code:`void fork10()
+{
+    pid_t pid[N];
+    int i, child_status;
+
+    for (i = 0; i < N; i++)
+        if ((pid[i] = fork()) == 0)
+            exit(100+i); /* Child */
+    for (i = 0; i < N; i++) { /* Parent */
+        pid_t wpid = wait(&child_status);
+        if (WIFEXITED(child_status))
+            printf("Child %d terminated with exit status %d\\n",
+                   wpid, WEXITSTATUS(child_status));
+    }
+}`, intro:{
+  know:['wait 回收任意一个已终止的子进程，顺序不保证','WIFEXITED、WEXITSTATUS 从 status 中取出退出状态','waitpid(pid[i], …) 可以指定回收哪一个'],
+  why:'课件 p.56–57 的 fork10、fork11（这里 N = 3）：同样回收全部子进程，wait 的顺序不确定，waitpid 的顺序由程序决定。',
+  exam:'问输出顺序是否确定；写出退出状态。'},
+  steps:[
+  {say:'父进程 fork 出 3 个子进程，它们分别 exit(100)、exit(101)、exit(102)，都成为僵死进程。', rules:['R1','R6'],
+   f:s => { s.hl = 8; ev(s, 'P', 's', ''); for (const c of ['C0','C1','C2']) fork(s, 'P', c); term(s, 'C0', 'exit(100)'); term(s, 'C1', 'exit(101)'); term(s, 'C2', 'exit(102)'); }},
+  {ask:'第一次 wait 一定回收 C0 吗？', opts:['一定','不一定'], ans:1, why:'wait 回收任意一个已终止的子进程。实测 200 次中 182 次按创建顺序，但不保证。', rules:['R7']},
+  {say:'wait 依次回收三个子进程，输出它们的 PID 和退出状态 100、101、102（这一次按创建顺序）。', rules:['R7'],
+   f:s => { s.hl = 12; for (const [c, k] of [['C0', 100], ['C1', 101], ['C2', 102]]) { reap(s, 'P', c, 'wait'); s.out += 'Child ' + c + ' terminated with exit status ' + k + '\n'; } }},
+  {say:'fork11 把第二个循环改为 for (i = N-1; i >= 0; i--) waitpid(pid[i], &child_status, 0)：指定按逆序回收，输出一定是 102、101、100 的顺序（实测总是逆序）。', rules:['R7'], f:s => {}},
+]};
+
+const S8 = {name:'缓冲区与 fork', code:`int main(void)
+{
+    printf("hello\\n");   /* 全缓冲时这一行还在缓冲区里 */
+    fork();              /* 缓冲区随地址空间一起被复制 */
+    printf("bye\\n");
+    return 0;
+}`, intro:{
+  know:['printf 先写进 stdout 的缓冲区','输出到终端是行缓冲，遇到换行就输出；输出到文件或管道是全缓冲','fork 复制地址空间，缓冲区里还没输出的内容也被复制'],
+  why:'第 16 讲讲义的 buf.c：同一个程序，输出到终端是 3 行，输出到文件是 4 行。',
+  exam:'问输出几行；问为什么重定向之后行数变了。'},
+  steps:[
+  {say:'输出到终端：stdout 行缓冲，printf("hello\\n") 遇到换行立即输出，缓冲区变空。', rules:['R5'],
+   f:s => { s.hl = 3; ev(s, 'P', 's', ''); out(s, 'P', 'hello\n'); proc(s, 'P').vars = {缓冲区:'（空）'}; }},
+  {say:'fork：子进程复制了一个空的缓冲区。两个进程各输出 bye。共 3 行。', rules:['R1','R5'],
+   f:s => { s.hl = [[5, '父'], [5, '子']]; fork(s, 'P', 'C'); out(s, 'P', 'bye\n'); out(s, 'C', 'bye\n'); term(s, 'P'); term(s, 'C'); }},
+  {ask:'改为 ./buf > out.txt，输出到文件。out.txt 有几行？', opts:['3 行','4 行'], ans:1,
+   why:'文件是全缓冲：fork 时 hello 还在缓冲区里，被复制了一份。', rules:['R5']},
+  {say:'输出到文件：stdout 全缓冲，hello 留在缓冲区，没有写出。', rules:['R5'],
+   f:s => { s.procs = [{n:'P', par:'shell', st:'run', lane:0, vars:{缓冲区:'hello'}}]; s.ev = []; s.out = ''; s.hl = 3; ev(s, 'P', 's', ''); }},
+  {say:'fork：子进程的缓冲区里也有 hello。两个进程各自追加 bye，在 return（exit）时刷新：各输出 hello、bye，共 4 行。实测输出到文件为 4 行。', rules:['R1','R5','R9'],
+   f:s => { s.hl = [[6, '父'], [6, '子']]; fork(s, 'P', 'C'); proc(s, 'P').vars = {缓冲区:'hello bye'}; proc(s, 'C').vars = {缓冲区:'hello bye'};
+     out(s, 'P', 'hello\n'); out(s, 'P', 'bye\n'); out(s, 'C', 'hello\n'); out(s, 'C', 'bye\n'); term(s, 'P', 'exit'); term(s, 'C', 'exit'); }},
+]};
+
+const S9 = {name:'作业 8.18', code:`void end(void)
+{
+    printf("2"); fflush(stdout);
+}
+
+int main()
+{
+    if (fork() == 0)
+        atexit(end);
+    if (fork() == 0) {
+        printf("0"); fflush(stdout);
+    }
+    else {
+        printf("1"); fflush(stdout);
+    }
+    exit(0);
+}`, intro:{
+  know:['atexit 登记的函数在 exit 时执行','atexit 的登记也随 fork 复制给子进程','用进程图判断每个“2”必须出现在哪一个输出之后'],
+  why:'教材作业 8.18（forkprob2.c），判断 5 个输出中哪些可能。是 fork 题里最考验进程图的一道。',
+  exam:'原题：A 112002、B 211020、C 102120、D 122001、E 100212，哪些可能？'},
+  steps:[
+  {say:'第一次 fork 创建 C1；只有 C1 调用 atexit(end)，登记了“exit 时输出 2”。', rules:['R1','R9'],
+   f:s => { s.hl = [[10, 'P'], [10, 'C1']]; ev(s, 'P', 's', ''); fork(s, 'P', 'C1'); proc(s, 'C1').vars = {atexit:'end'}; }},
+  {say:'P、C1 都执行第二次 fork：P 生出 C2，C1 生出 C3。C3 复制了 C1 的地址空间，也登记了 end。', rules:['R1','R9'],
+   f:s => { fork(s, 'P', 'C2', {}); fork(s, 'C1', 'C3'); s.hl = [[14, 'P'], [14, 'C1'], [11, 'C2'], [11, 'C3']]; }},
+  {say:'于是四个进程各输出一个数：P、C1 输出 1，C2、C3 输出 0；只有 C1、C3 在 exit 时再输出 2。每个 2 都在同一进程的 1 或 0 之后（图中 C1、C3 末尾的 2 来自 exit 时执行的 end）。', rules:['R3','R9'],
+   f:s => { out(s, 'P', '1'); out(s, 'C1', '1'); out(s, 'C1', '2'); term(s, 'C1', 'exit'); out(s, 'C2', '0'); out(s, 'C3', '0'); out(s, 'C3', '2'); term(s, 'C3', 'exit'); term(s, 'P'); term(s, 'C2'); }},
+  {ask:'B 211020 可能吗？', opts:['可能','不可能'], ans:1, why:'第一个字符就是 2，但 2 必须出现在 C1 的 1 或 C3 的 0 之后。', rules:['R3']},
+  {ask:'D 122001 可能吗？', opts:['可能','不可能'], ans:1, why:'两个 2 都在任何 0 之前，而 C3 的 2 必须在 C3 的 0 之后。', rules:['R3']},
+  {say:'这一次的输出是 112002，即选项 A。按进程图枚举共 50 种可行输出：A、C、E 可能，B、D 不可能。实测 2000 次中 A 出现 149 次、E 出现 7 次，C 没有出现，但按枚举是可能的。', rules:['R3'], f:s => { s.hl = null; }},
+]};
+
+const SCENES = [S1, S2, S3, S4, S5, S6, S7, S8, S9];
+
+/* ---------- 状态与渲染 ---------- */
+const T = {
+  init(sc) { return {procs:[{n:'P', par:'shell', st:'run', lane:0, vars:{}}], ev:[], out:'', hl:null, vars:[]}; },
+  left(s, prev) {
+    const t = {title:'进程', cols:['进程', '父进程', '状态', '变量'], rows:s.procs.map(p => [p.n, p.par, ST[p.st], V(p.vars)])};
+    return '<h3>状态 <small>红框 = 这一步改变的</small></h3>' + tableHtml(t, prev ? {rows:prev.procs.map(p => [p.n, p.par, ST[p.st], V(p.vars)])} : null) + chips(s.vars, prev && prev.vars);
+  },
+  mid(s, prev, sc) {
+    return {title:'程序与进程图', html:codeHtml(sc.code, s.hl) + graphHtml(s, prev, sc) + (s.out || (prev && prev.out) ? termHtml(s.out, prev ? prev.out : null) : '')};
+  },
+  mini(s, prev, sc) { return graphHtml(s, prev, sc); },
+};
+
+/* 进程图：每个进程一条横线；实线箭头为 fork，虚线为回收；未执行的部分画成浅灰 */
+function graphHtml(s, prev, sc) {
+  const full = sc.fullEv || s.ev, lanes = Math.max(...full.map(e => e.lane)) + 1, xs = Math.max(...full.map(e => e.x)) + 1;
+  const dx = 58, dy = 40, L = 34, W = L + xs * dx + 16, H = lanes * dy + 18;
+  const done = new Set(s.ev.map(e => e.lane + ':' + e.x + ':' + e.k));
+  const newOnes = new Set(prev ? s.ev.slice(prev.ev.length).map(e => e.lane + ':' + e.x + ':' + e.k) : []);
+  const X = e => L + e.x * dx + 10, Y = e => 14 + e.lane * dy + 12;
+  let g = '<svg class="pg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '">';
+  const names = (sc.fullProcs || s.procs).map(p => p.n);
+  for (let l = 0; l < lanes; l++) {
+    const es = full.filter(e => e.lane === l);
+    if (!es.length) continue;
+    const a = Math.min(...es.map(e => e.x)), b = Math.max(...es.map(e => e.x));
+    g += '<text x="2" y="' + (Y({lane:l}) + 4) + '" class="ln">' + (names[l] || '') + '</text>';
+    g += '<line x1="' + (L + a * dx + 10) + '" y1="' + Y({lane:l}) + '" x2="' + (L + b * dx + 10) + '" y2="' + Y({lane:l}) + '" class="lane"/>';
+  }
+  full.forEach(e => {
+    const key = e.lane + ':' + e.x + ':' + e.k, on = done.has(key);
+    if (e.from !== undefined && e.from !== null && full[e.from]) {
+      const f = full[e.from];
+      g += '<line x1="' + X(f) + '" y1="' + Y(f) + '" x2="' + X(e) + '" y2="' + Y(e) + '" class="' + (e.k === 'w' ? 'wedge' : 'fedge') + (on ? '' : ' off') + '"/>';
+    }
+  });
+  full.forEach(e => {
+    const key = e.lane + ':' + e.x + ':' + e.k, on = done.has(key), nw = newOnes.has(key);
+    g += '<circle cx="' + X(e) + '" cy="' + Y(e) + '" r="' + (e.k === 's' ? 3 : 5) + '" class="nd k' + e.k + (on ? '' : ' off') + (nw ? ' nw' : '') + '"/>';
+    if (e.t) g += '<text x="' + X(e) + '" y="' + (Y(e) - 9) + '" class="lb' + (on ? '' : ' off') + (nw ? ' nw' : '') + '">' + esc(e.t) + '</text>';
+  });
+  return '<div class="pgw"><div class="tt">进程图 <small>实线：fork；虚线：回收；灰色：还没执行</small></div>' + g + '</svg></div>';
+}
+
+/* 预先跑一遍，得到完整的进程图 */
+for (const sc of SCENES) {
+  const s = T.init(sc);
+  for (const st of sc.steps) if (!st.ask) st.f(s);
+  sc.fullEv = s.ev; sc.fullProcs = s.procs;
+}
+
+/* steps/core.js：专题逐帧页面的公共部分。
+   每个专题提供：TITLE、RULES、SCENES，以及对象 T：
+     T.init(sc)            初始状态（场景用 steps 时）
+     T.left(s, prev, sc)   左栏解说之下的状态 HTML
+     T.mid(s, prev, sc)    中栏 {title, html}
+     T.top(s, prev, sc)    （可选）横跨左、中两栏的一行，例如堆
+   场景：{name, intro:{know, why, exam}, steps:[{say, rules, f} | {ask, opts, ans, why, rules}]}
+         或者直接给出 frames（由脚本根据实测生成）。 */
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const clone = x => JSON.parse(JSON.stringify(x));
+
+function buildFrames(sc) {
+  if (sc.frames) return sc.frames;
+  let s = T.init(sc); const frames = [];
+  if (sc.intro) frames.push({intro:sc.intro, rules:[], s:clone(s), prev:null});
+  for (const st of sc.steps) {
+    if (st.ask) { frames.push({ask:st.ask, opts:st.opts, ans:st.ans, why:st.why, rules:st.rules || [], s:clone(s), prev:null}); continue; }
+    const prev = clone(s);
+    if (T.reset) T.reset(s);
+    st.f(s);
+    frames.push({say:st.say, rules:st.rules || [], s:clone(s), prev});
+  }
+  return frames;
+}
+
+/* 代码与终端 */
+function codeHtml(code, hl, small) {
+  const L = hl === null || hl === undefined ? [] : typeof hl === 'number' ? [[hl, '']] : hl;
+  const lab = {}; L.forEach(([l, t]) => lab[l] = (lab[l] || '') + t);
+  const two = L.length > 1;
+  return '<pre class="code' + (small ? ' small' : '') + '">' + code.split('\n').map((l, i) =>
+    '<span class="ln' + (i + 1 in lab ? ' hl' : '') + '"><i>' + (i + 1) + '</i>' + (two ? '<u>' + (lab[i + 1] || '') + '</u>' : '') + esc(l) + '</span>').join('') + '</pre>';
+}
+function termHtml(out, prevOut) {
+  const old = prevOut === null || prevOut === undefined ? out.length : prevOut.length;
+  const fmt = t => esc(t).replace(/\n/g, '<br>');
+  return '<div class="term">$ ./a.out<br>' + fmt(out.slice(0, old)) + '<span class="new">' + fmt(out.slice(old)) + '</span></div>';
+}
+/* 一组“名称 值”小块；值变了加红框 */
+function chips(vars, prevVars) {
+  if (!vars || !vars.length) return '';
+  return '<div class="vars">' + vars.map(([k, v]) => {
+    const q = prevVars && prevVars.find(x => x[0] === k);
+    return '<div class="var' + (prevVars && (!q || q[1] !== v) ? ' chg' : '') + '"><b>' + k + '</b><span>' + v + '</span></div>';
+  }).join('') + '</div>';
+}
+/* 小表格：{title, cols, rows, hi:[行号]}；与上一帧逐格比较 */
+function tableHtml(t, q) {
+  return '<div class="tbl"><div class="tt">' + t.title + '</div><table class="grid-t"><tr>' + t.cols.map(c => '<th>' + c + '</th>').join('') + '</tr>' +
+    t.rows.map((r, i) => '<tr class="' + ((t.hi || []).includes(i) ? 'hi' : '') + '">' + r.map((c, j) => {
+      const old = q && q.rows[i] ? q.rows[i][j] : undefined;
+      return '<td class="' + (q && old !== c ? 'chg' : '') + '">' + c + '</td>';
+    }).join('') + '</tr>').join('') + '</table></div>';
+}
+
+/* ---------- 渲染 ---------- */
+let sc = 0, fi = 0, answered = {};
+const SC = SCENES.map(x => ({...x, frames:buildFrames(x)}));
+document.title = TITLE;
+if (typeof WIDE !== 'undefined' && WIDE) document.querySelector('.grid').classList.add('wide');
+$('h1').textContent = TITLE;
+$('rules').innerHTML = Object.entries(RULES).map(([k, v]) => '<li id="rule-' + k + '"><b>' + k + '</b><span>' + v + '</span></li>').join('');
+$('tabs').innerHTML = SC.map((x, i) => '<button type="button" data-i="' + i + '">' + (i + 1) + ' ' + x.name + '</button>').join('');
+$('tabs').querySelectorAll('button').forEach(b => b.onclick = () => { sc = +b.dataset.i; fi = 0; render(); fit(); if (document.body.classList.contains('comic')) comic(); });
+
+function render() {
+  const S = SC[sc], F = S.frames[fi], s = F.s, prev = F.prev;
+  const num = []; let c = 0; S.frames.forEach(f => num.push(f.ask || f.intro ? 0 : ++c));
+  $('tabs').querySelectorAll('button').forEach((b, i) => b.classList.toggle('cur', i === sc));
+  $('dots').innerHTML = S.frames.map((f, i) =>
+    '<button type="button" class="' + (f.ask ? 'q ' : '') + (i === fi ? 'cur' : i < fi ? 'done' : '') + '" data-i="' + i + '" title="' + (f.intro ? '知识点概览' : f.ask ? '先猜一猜' : '第 ' + num[i] + ' 帧') + '">' + (f.intro ? '概' : f.ask ? '?' : num[i]) + '</button>').join('');
+  $('dots').querySelectorAll('button').forEach(b => b.onclick = () => { fi = +b.dataset.i; render(); });
+
+  const tags = r => r.length ? '<div class="tags">' + r.map(x => '<span class="tag">' + x + '</span>').join('') + '</div>' : '';
+  const say = $('say');
+  if (F.intro) {
+    say.className = 'say intro';
+    say.innerHTML = '<div class="no">知识点概览</div><div class="intro">' +
+      '<h4>涉及的知识点</h4><ul>' + F.intro.know.map(x => '<li>' + x + '</li>').join('') + '</ul>' +
+      '<h4>为什么用这个例子</h4><p>' + F.intro.why + '</p>' +
+      '<h4>考试怎么考</h4><p>' + F.intro.exam + '</p></div>';
+  } else if (F.ask) {
+    const key = sc + ':' + fi, a = answered[key];
+    say.className = 'say ask';
+    say.innerHTML = '<div class="no">先猜一猜（可以跳过）</div><div class="txt q">' + F.ask + '</div><div class="opts">' +
+      F.opts.map((o, i) => '<button type="button" data-i="' + i + '" class="' + (a === undefined ? '' : i === F.ans ? 'right' : i === a ? 'wrong' : '') + '">' + String.fromCharCode(65 + i) + '. ' + o + '</button>').join('') + '</div>' +
+      (a === undefined
+        ? '<div class="skip">不想猜？<a id="skip">直接看结果 →</a></div>'
+        : '<div class="why">' + (a === F.ans ? '✓ 对。' : '✗ 答案是 ' + String.fromCharCode(65 + F.ans) + '。') + F.why + '</div>' + tags(F.rules));
+    say.querySelectorAll('.opts button').forEach(b => b.onclick = () => { answered[key] = +b.dataset.i; render(); });
+    const sk = $('skip'); if (sk) sk.onclick = () => $('next').click();
+  } else {
+    say.className = 'say';
+    say.innerHTML = '<div class="no">第 ' + num[fi] + ' / ' + c + ' 帧</div><div class="txt">' + F.say + '</div>' + tags(F.rules);
+  }
+  const use = new Set(F.ask && answered[sc + ':' + fi] === undefined ? [] : F.rules);
+  Object.keys(RULES).forEach(k => $('rule-' + k).classList.toggle('use', use.has(k)));
+
+  $('state').innerHTML = T.left(s, prev, S);
+  const m = T.mid(s, prev, S);
+  $('midT').innerHTML = m.title;
+  $('mid').innerHTML = m.html;
+  if (T.top) { $('topP').style.display = ''; $('topBody').innerHTML = T.top(s, prev, S); }
+  fitCode();
+
+  $('prev').disabled = fi === 0;
+  $('next').disabled = fi === S.frames.length - 1;
+  $('next').textContent = F.ask ? '看结果 →' : F.intro ? '开始 →' : '下一帧 →';
+}
+$('prev').onclick = () => { if (fi > 0) { fi--; render(); } };
+$('next').onclick = () => { if (fi < SC[sc].frames.length - 1) { fi++; render(); } };
+document.addEventListener('keydown', e => {
+  if (document.body.classList.contains('comic')) return;
+  if (e.key === 'ArrowRight') $('next').click();
+  if (e.key === 'ArrowLeft') $('prev').click();
+});
+
+/* 代码字号随栏宽缩放，避免横向滚动（汉字按 2 个字符计） */
+function fitCode() {
+  document.querySelectorAll('.live pre.code').forEach(p => {
+    let fs = 12.8; p.style.fontSize = fs + 'px';
+    while (p.scrollWidth > p.clientWidth + 1 && fs > 10) { fs -= 0.3; p.style.fontSize = fs + 'px'; }
+  });
+}
+window.addEventListener('resize', fitCode);
+
+/* 三栏等高，填满窗口 */
+function fit() {
+  const g = document.querySelector('.grid');
+  if (window.innerWidth <= 1000) { g.style.height = ''; return; }
+  g.style.height = Math.max(560, window.innerHeight - g.getBoundingClientRect().top - window.scrollY - 14) + 'px';
+}
+window.addEventListener('resize', fit);
+
+/* 全部帧：同一份帧数据的静态版本，可打印 */
+function comic() {
+  const S = SC[sc];
+  $('strip').innerHTML = S.frames.filter(f => !f.ask && !f.intro).map((f, i) =>
+    '<div class="fr"><div class="no">' + (i + 1) + (f.rules.length ? ' · ' + f.rules.join(' ') : '') + '</div><div class="ft">' + f.say + '</div>' +
+    (T.mini ? T.mini(f.s, f.prev, S) : '') + '</div>').join('');
+}
+$('comicBtn').onclick = () => { document.body.classList.add('comic'); comic(); };
+$('liveBtn').onclick = () => { document.body.classList.remove('comic'); render(); fit(); };
+
+render(); fit();
+
+</script>
+<script data-goatcounter="https://aobakaoyangtui.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

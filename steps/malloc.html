@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>专题</title>
+<style>
+
+:root{
+  --bg:#ffffff; --fg:#222; --muted:#5f6670; --line:#d9dee5; --head:#1F3864; --accent:#2E75B6;
+  --side:#f6f8fa; --card:#ffffff; --code:#f7f8fa;
+  --hl:#FFE699; --hl-bd:#c99a00;
+  --chg:#d32f2f; --on:#BDD7EE; --on-fg:#1f4e79;
+  --user:#C5E0B4; --kern:#F8CBAD; --sleep:#E7E6E6;
+  --ok:#2e7d32; --bad:#c62828;
+  --tag-bg:#eaf3fc; --tag-bd:#b8d4f0; --tag-fg:#1f4e79;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#16181c; --fg:#e3e3e3; --muted:#a3abb7; --line:#33373e; --head:#8db4e8; --accent:#6aa7e0;
+    --side:#1d2026; --card:#1f232b; --code:#1a1d23;
+    --hl:#5c4a12; --hl-bd:#e6c24d;
+    --chg:#ff6b6b; --on:#2c4a6b; --on-fg:#cfe4fb;
+    --user:#2f4a2a; --kern:#5a3624; --sleep:#33363c;
+    --ok:#81c784; --bad:#ef9a9a;
+    --tag-bg:#1e2e40; --tag-bd:#3a5c82; --tag-fg:#a5cdf5;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0; background:var(--bg); color:var(--fg);
+  font:15px/1.6 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; padding:12px 16px 12px;}
+.wrap{max-width:1360px; margin:0 auto;}
+button{font:inherit; cursor:pointer;}
+
+/* 顶栏 */
+.top{display:flex; align-items:center; gap:10px 14px; flex-wrap:wrap; margin-bottom:10px;}
+.top h1{font-size:21px; color:var(--head); margin:0 6px 0 0;}
+.tabs{display:flex; flex-wrap:wrap; gap:6px; flex:1;}
+.tabs button, .btn{font-size:14px; font-weight:600; padding:5px 12px; border-radius:7px;
+  border:1px solid var(--line); background:var(--bg); color:var(--fg);}
+.tabs button.cur{background:var(--accent); border-color:var(--accent); color:#fff;}
+.btn:disabled{opacity:.35; cursor:default;}
+.btn.pri{background:var(--accent); border-color:var(--accent); color:#fff;}
+
+/* 帧条 */
+.bar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;}
+.dots{display:flex; gap:4px; flex-wrap:wrap; flex:1; min-width:0;}
+.dots button{width:26px; height:26px; border-radius:50%; border:1.5px solid var(--accent); background:var(--card);
+  color:var(--accent); font-size:12px; font-weight:700; padding:0;}
+.dots button.q{border-style:dashed;}
+.dots button.cur{background:var(--accent); color:#fff;}
+.dots button.done{background:var(--tag-bg);}
+.keys{font-size:14px; color:var(--muted);}
+
+/* 三栏 */
+.grid{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,.8fr); gap:12px; align-items:start;}
+.panel{min-width:0; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:11px 13px;}
+.panel h3{margin:0 0 8px; font-size:15px; color:var(--head);}
+.panel h3 small{font-size:14px; font-weight:400; color:var(--muted); margin-left:6px;}
+
+/* 解说 */
+.say{border-left:4px solid var(--accent); background:var(--side); border-radius:0 8px 8px 0; padding:9px 12px; margin-bottom:12px; min-height:104px;}
+.say .no{font-size:14px; color:var(--muted); font-weight:600;}
+.say .txt{font-size:16.5px; line-height:1.6;}
+.say.ask{border-left-color:var(--hl-bd);}
+.say.ask .no{color:var(--hl-bd);}
+.say .q{font-weight:700;}
+.opts{display:flex; flex-direction:column; gap:6px; margin-top:8px;}
+.opts button{font-size:15px; text-align:left; padding:6px 11px; border-radius:7px; border:1px solid var(--line);
+  background:var(--card); color:var(--fg);}
+.opts button:hover{border-color:var(--accent);}
+.opts button.right{border:2px solid var(--ok); color:var(--ok); font-weight:700;}
+.opts button.wrong{border-color:var(--bad); color:var(--bad); text-decoration:line-through;}
+.skip{margin-top:8px; font-size:14.5px; color:var(--muted);}
+.skip a{color:var(--accent); font-weight:700; cursor:pointer; text-decoration:underline;}
+.why{margin-top:8px; font-size:15px;}
+.tags{margin-top:6px; display:flex; gap:5px; flex-wrap:wrap;}
+.tag{font-size:13px; font-weight:700; padding:0 8px; border-radius:5px; background:var(--tag-bg); border:1px solid var(--tag-bd); color:var(--tag-fg);}
+
+/* 状态 */
+.proc{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px; font-size:15px;}
+.badge{font-size:14px; font-weight:700; padding:2px 10px; border-radius:6px; border:2px solid transparent;}
+.badge.user{background:var(--user);} .badge.kern{background:var(--kern);} .badge.sleep{background:var(--sleep);}
+.badge.chg{border-color:var(--chg);}
+table.bits{border-collapse:separate; border-spacing:5px; margin:-5px;}
+table.bits th{font-weight:600; color:var(--muted); font-size:13.5px; text-align:center; line-height:1.3;}
+table.bits th.r{text-align:right; padding-right:4px; color:var(--fg); font-size:14.5px;}
+table.bits td{width:66px; height:36px; text-align:center; border:1.5px solid var(--line); border-radius:6px;
+  font:700 17px Menlo,"Courier New",monospace; transition:background .25s;}
+table.bits td.one{background:var(--on); color:var(--on-fg);}
+table.bits td.chg{border:3px solid var(--chg);}
+table.bits tr.pnb td{border-style:dashed;}
+table.bits tr.pnb.off td{opacity:.3;}
+.kids{display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;}
+.kid{border:1.5px solid var(--line); border-radius:8px; padding:3px 10px; font-size:15px; font-weight:700; min-width:84px; text-align:center;}
+.kid b{display:block; font-size:13px; font-weight:600; color:var(--muted);}
+.kid.run{background:var(--user);} .kid.zomb{background:var(--kern);} .kid.gone{background:var(--sleep); color:var(--muted);}
+.kid.chg{border:3px solid var(--chg);}
+
+/* 代码 */
+pre.code{margin:0; background:var(--code); border-radius:7px; padding:5px 0; overflow-x:auto;
+  font:12.8px/1.5 Menlo,"Courier New",monospace;}
+pre.code .ln{display:block; padding:0 10px 0 4px; border-left:4px solid transparent; white-space:pre;}
+pre.code .ln i{display:inline-block; width:1.7em; color:var(--muted); font-style:normal; text-align:right; margin-right:8px;}
+pre.code.small{font-size:11.8px;}
+pre.code .ln.hl{background:var(--hl); border-left-color:var(--hl-bd); font-weight:700;}
+.term{margin-top:8px; background:#1e1e1e; color:#e8e8e8; border-radius:7px; padding:5px 10px; min-height:52px;
+  font:13.5px/1.55 Menlo,"Courier New",monospace;}
+.term .new{color:#ffd54f; font-weight:700;}
+
+/* 规则卡 */
+.rules ol{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:6px;}
+.rules li{font-size:14.5px; line-height:1.45; padding:4px 9px; border-radius:7px; border:1.5px solid var(--line);}
+.rules li b{display:inline-block; min-width:2.2em; color:var(--accent);}
+.rules li em{font-style:normal; font-weight:700;}
+.rules li.use{background:var(--hl); border-color:var(--hl-bd);}
+
+.nav{display:flex; gap:8px; justify-content:flex-end; margin-top:10px;}
+
+/* 连环画 */
+.strip{display:none; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:10px;}
+.strip .fr{border:1px solid var(--line); border-radius:8px; padding:8px 10px; background:var(--card); font-size:14.5px;}
+.strip .fr .no{font-size:13.5px; color:var(--muted); font-weight:700;}
+.strip table.bits td{width:44px; height:26px; font-size:14px;}
+.strip .mini{margin-top:6px;}
+body.comic .live{display:none;} body.comic .strip{display:grid;}
+body.comic #liveBtn{display:inline-block !important;}
+
+@media (max-width:1000px){
+  .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+  .rules{grid-column:1 / -1;}
+}
+@media (max-width:700px){
+  .grid{grid-template-columns:minmax(0,1fr);}
+  .keys{display:none;}
+  .dots{flex-basis:100%;}
+  .top{flex-direction:column; align-items:flex-start;}
+}
+@media print{ .tabs,.bar,.nav,.btn{display:none !important;} }
+
+/* 等高三栏，填满一屏 */
+.grid{align-items:stretch;}
+.grid > .panel{display:flex; flex-direction:column; overflow:auto;}
+.codewrap{flex:1; display:flex; flex-direction:column; min-height:0;}
+pre.code{flex:1;}
+.rules ol{flex:1;}
+.rules li{flex:1; display:flex; align-items:center; gap:6px;}
+.rules li b{flex:none;}
+.tabs button{font-size:13px; padding:3px 7px;}
+.top h1{font-size:20px;}
+.intro h4{margin:6px 0 2px; font-size:14.5px; color:var(--head);}
+.intro p, .intro ul{margin:0 0 2px; font-size:15px;}
+.intro ul{padding-left:20px;}
+.say.intro{border-left-color:var(--ok);}
+.say.intro .no{color:var(--ok);}
+.procs{display:flex; flex-direction:column; gap:10px;}
+.vars{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;}
+.var{border:1.5px solid var(--line); border-radius:8px; padding:3px 10px; font-size:15px;}
+.var b{font-weight:600; color:var(--muted); margin-right:6px; font-size:14px;}
+.var span{font:700 15px Menlo,"Courier New",monospace;}
+.var.chg{border:3px solid var(--chg);}
+.badge.dead{background:var(--sleep); color:var(--muted);}
+pre.code .ln u{display:inline-block; width:1.2em; text-decoration:none; font-family:-apple-system,"PingFang SC",sans-serif; font-size:12px; font-weight:700; color:var(--hl-bd);}
+@media (max-width:1000px){ .grid{height:auto !important;} .grid > .panel{overflow:visible;} }
+.bar a.back{font-size:14px; font-weight:600; color:var(--accent,#2E75B6); text-decoration:none; white-space:nowrap;}
+.bar a.back:hover{text-decoration:underline;}
+
+/* 公共补充 */
+.midwrap{flex:1; display:flex; flex-direction:column; gap:10px; min-height:0;}
+.midwrap pre.code{flex:1;}
+.tbl{margin-top:10px;}
+.tbl .tt{font-size:14px; font-weight:700; color:var(--head); margin-bottom:4px;}
+table.grid-t{border-collapse:collapse; font-size:13.5px;}
+table.grid-t th{font-weight:600; color:var(--muted); font-size:13px; padding:2px 7px; text-align:center; border-bottom:1.5px solid var(--line);}
+table.grid-t td{padding:2px 7px; text-align:center; border:1px solid var(--line); font-family:Menlo,"Courier New",monospace;}
+table.grid-t tr.hi td{background:var(--hl);}
+table.grid-t td.chg{outline:3px solid var(--chg); outline-offset:-3px;}
+.ft{font-size:14.5px;}
+#topP{grid-column:1 / 3;}
+.grid.wide{grid-template-rows:auto minmax(0,1fr);}
+.grid.wide .rules{grid-row:1 / 3; grid-column:3;}
+.heap{display:grid; gap:2px; margin-top:6px; position:relative;}
+.hn{font-size:13.5px; font-weight:700; color:var(--head); text-align:center; white-space:nowrap; overflow:hidden; border-bottom:2px solid var(--head); margin:0 2px 2px;}
+.hc{height:46px; border:1px solid var(--line); border-radius:4px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  font:700 12.5px/1.15 Menlo,"Courier New",monospace; overflow:hidden;}
+.hc.dum{background:#E7E6E6; font-family:inherit; font-weight:600; color:#555;}
+.hc.ah{background:#FFE699; color:#222;} .hc.ap{background:#C5E0B4;} .hc.fh{background:#BDD7EE; color:#222;} .hc.fp{background:var(--card);}
+.hc.ptr{background:#D9C3E9; color:#222;} .hc.old{color:#a0a0a0; font-weight:600;}
+.hc.chg{border:3px solid var(--chg);}
+.hb{border:3px solid; border-radius:6px; pointer-events:none; margin:-3px;}
+.hb.cur{border-color:#2E75B6; border-style:dashed;} .hb.pick{border-color:#2e7d32;}
+.ho{font-size:12px; color:var(--muted); white-space:nowrap;}
+.hhead{display:flex; gap:12px; align-items:baseline; flex-wrap:wrap; font-size:14px; color:var(--muted);}
+.hhead b{font-size:15px; color:var(--head);}
+.lg i{display:inline-block; width:12px; height:12px; border-radius:3px; vertical-align:-1px; margin:0 3px 0 8px; border:1px solid var(--line);}
+.lg i.ah{background:#FFE699;} .lg i.ap{background:#C5E0B4;} .lg i.fh{background:#BDD7EE;} .lg i.ptr{background:#D9C3E9;} .lg i.hbx{border:2px solid var(--chg);}
+.flist{margin-top:6px; font:700 14.5px Menlo,"Courier New",monospace; color:var(--head);}
+.heap.sm .hc{height:30px; font-size:10px;} .heap.sm .hn{font-size:11px;} .heap.sm .ho{display:none;}
+#midT small{font-weight:400; color:var(--muted); font-size:13px;}
+.grid.wide .panel#topP{overflow-x:auto;}
+@media (prefers-color-scheme: dark){ .hc.fp{background:#2a2e36;} .hc.ap{color:#111;} }
+.grid.wide{grid-template-columns:minmax(0,.8fr) minmax(0,1.42fr) minmax(0,.8fr);}
+pre.code.small{line-height:1.32;}
+
+@media (max-width:1000px){ #topP{overflow-x:auto;} .heap{min-width:680px;} }
+
+@media (max-width:700px){ #topP{grid-column:1 / -1;} }
+@media (max-width:1000px){ .grid.wide{grid-template-columns:minmax(0,1fr) minmax(0,1fr);} .grid.wide .rules{grid-row:auto; grid-column:1 / -1;} }
+@media (max-width:700px){ .grid.wide{grid-template-columns:minmax(0,1fr);} }
+
+.ops{margin-top:12px;}
+.ops .tt{font-size:14px; font-weight:700; color:var(--head); margin-bottom:4px;}
+.op{font:13.5px/1.42 Menlo,"Courier New",monospace; padding:0 8px; border-left:4px solid transparent;}
+.op.cur{background:var(--hl); border-left-color:var(--hl-bd); font-weight:700;}
+.op.later{color:var(--muted); opacity:.55;}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1 id="h1"></h1>
+    <div class="tabs" id="tabs"></div>
+    <button class="btn" id="liveBtn" type="button" style="display:none">返回</button>
+  </div>
+  <div class="live">
+    <div class="bar">
+      <div class="dots" id="dots"></div>
+      <a class="back" href="../index.html#ics21">← 回到讲义</a><a class="back" href="../index.html#steps">全部专题</a>
+      <button class="btn" id="comicBtn" type="button">全部帧（可打印）</button>
+      <button class="btn" id="prev" type="button">← 上一帧</button>
+      <button class="btn pri" id="next" type="button">下一帧 →</button>
+    </div>
+    <div class="grid">
+      <div class="panel" id="topP" style="display:none"><div id="topBody"></div></div>
+      <div class="panel">
+        <div class="say" id="say" aria-live="polite"></div>
+        <div id="state"></div>
+      </div>
+      <div class="panel">
+        <h3 id="midT"></h3>
+        <div class="midwrap" id="mid"></div>
+      </div>
+      <div class="panel rules">
+        <h3>规则卡 <small>本帧用到的高亮</small></h3>
+        <ol id="rules"></ol>
+      </div>
+    </div>
+  </div>
+  <div class="strip" id="strip"></div>
+</div>
+<script>
+const CODE = {"fit": "void *mm_malloc(size_t size)\n{\n    if (size == 0)\n        return NULL;\n    size_t asize = round_up(size + dsize, dsize);\n    block_t *block = find_fit(asize);\n    ...\n}\n\nstatic block_t *find_fit(size_t asize)\n{\n    block_t *block;\n    for (block = heap_start; block != heap_end; block = find_next(block)) {\n        if (!get_alloc(block) && asize <= get_size(block))\n            return block;\n    }\n    return NULL;\n}", "split": "void *mm_malloc(size_t size)\n{\n    ...\n    size_t asize = round_up(size + dsize, dsize);\n    block_t *block = find_fit(asize);\n    if (block == NULL) {\n        size_t need = asize;\n        word_t last = *find_prev_footer(heap_end);     /* 堆中最后一块的脚部 */\n        if (!(last & 0x1))                             /* 最后一块空闲：只补差额 */\n            need -= last & ~(word_t)0xf;\n        block = extend_heap(need);\n        if (block == NULL)\n            return NULL;\n    }\n    size_t block_size = get_size(block);\n    write_header(block, block_size, true);\n    write_footer(block, block_size, true);\n    split_block(block, asize);\n\nstatic void split_block(block_t *block, size_t asize)\n{\n    size_t block_size = get_size(block);\n    if ((block_size - asize) >= min_block_size) {\n        write_header(block, asize, true);\n        write_footer(block, asize, true);\n        block_t *block_next = find_next(block);\n        write_header(block_next, block_size - asize, false);\n        write_footer(block_next, block_size - asize, false);\n    }\n}", "free": "void mm_free(void *bp)\n{\n    block_t *block = payload_to_header(bp);\n    size_t size = get_size(block);\n    write_header(block, size, false);\n    write_footer(block, size, false);\n    coalesce_block(block);\n}", "coal": "static block_t *coalesce_block(block_t *block)\n{\n    block_t *next = find_next(block);\n    bool prev_alloc = *find_prev_footer(block) & 0x1;\n    bool next_alloc = get_alloc(next);\n    size_t size = get_size(block);\n\n    if (prev_alloc && next_alloc) {                 /* 情况 1：什么也不做 */\n        return block;\n    } else if (prev_alloc && !next_alloc) {         /* 情况 2：并入后一块 */\n        size += get_size(next);\n        write_header(block, size, false);\n        write_footer(block, size, false);\n    } else if (!prev_alloc && next_alloc) {         /* 情况 3：并入前一块 */\n        block_t *prev = find_prev(block);\n        size += get_size(prev);\n        write_header(prev, size, false);\n        write_footer(prev, size, false);\n        block = prev;\n    } else {                                        /* 情况 4：三块合一 */\n        block_t *prev = find_prev(block);\n        size += get_size(prev) + get_size(next);\n        write_header(prev, size, false);\n        write_footer(prev, size, false);\n        block = prev;\n    }\n    return block;\n}", "nf": "static block_t *coalesce_block(block_t *block)\n{\n    block_t *next = find_next(block);\n    bool prev_alloc = get_prev_alloc(block);      /* 不再读前一块的脚部 */\n    bool next_alloc = get_alloc(next);\n    size_t size = get_size(block);\n\n    if (prev_alloc && next_alloc) {                 /* 情况 1：什么也不做 */\n        return block;\n    } else if (prev_alloc && !next_alloc) {         /* 情况 2：并入后一块 */\n        size += get_size(next);\n        write_header(block, size, false);\n        write_footer(block);\n    } else if (!prev_alloc && next_alloc) {         /* 情况 3：并入前一块 */\n        block_t *prev = find_prev(block);\n        size += get_size(prev);\n        write_header(prev, size, false);\n        write_footer(prev);\n        block = prev;\n    } else {                                        /* 情况 4：三块合一 */\n        block_t *prev = find_prev(block);\n        size += get_size(prev) + get_size(next);\n        write_header(prev, size, false);\n        write_footer(prev);\n        block = prev;\n    }\n    return block;\n}", "expfit": "static block_t *find_fit(size_t asize)\n{\n    block_t *block;\n    for (block = free_root; block != NULL; block = *next_ptr(block)) {\n        if (asize <= get_size(block))\n            return block;\n    }\n    return NULL;\n}\n\nstatic void split_block(block_t *block, size_t asize)\n{\n    size_t block_size = get_size(block);\n    if ((block_size - asize) >= min_block_size) {\n        write_header(block, asize, true);\n        write_footer(block, asize, true);\n        block_t *block_next = find_next(block);\n        write_header(block_next, block_size - asize, false);\n        write_footer(block_next, block_size - asize, false);\n        list_insert(block_next);             /* 剩下的部分放回链表 */\n    }\n}", "expfree": "void mm_free(void *bp)\n{\n    block_t *block = payload_to_header(bp);\n    size_t size = get_size(block);\n    write_header(block, size, false);\n    write_footer(block, size, false);\n    list_insert(coalesce_block(block));\n}\n\nstatic void link_between(block_t *block, block_t *prev, block_t *next)\n{\n    *prev_ptr(block) = prev;\n    *next_ptr(block) = next;\n    if (prev != NULL) *next_ptr(prev) = block; else free_root = block;\n    if (next != NULL) *prev_ptr(next) = block;\n}\n\nstatic void list_insert(block_t *block)\n{\n    if (!addr_order) {                       /* LIFO：插在表头 */\n        link_between(block, NULL, free_root);\n        return;\n    }\n    block_t *prev = NULL, *cur = free_root;  /* 按地址：找到第一个地址更大的块 */\n    while (cur != NULL && cur < block) {\n        prev = cur;\n        cur = *next_ptr(cur);\n    }\n    link_between(block, prev, cur);\n}"};
+const SCENES = [{"name": "块格式与遍历", "code": "fit", "frames": [{"intro": {"know": ["块 = 头部 + 有效载荷 + 脚部，头部存“块大小 | 已分配位”", "请求 size 字节，块大小 asize = round_up(size + 16, 16)", "隐式链表：沿头部中的大小从一块跳到下一块", "首次适配：从头找第一个放得下的空闲块"], "why": "课件 p.25–30 的数据结构与 find_fit。一次 malloc 要做的事全在这里：算块大小、逐块查找、判断要不要分割。", "exam": "给出堆的状态，问 malloc(n) 选哪一块、块大小与头部值；自测题 1 问各种 size 对应的块大小。"}, "rules": [], "s": {"heap": {"mem": ["1", "21", "0", "0", "21", "31", "0", "0", "0", "0", "31", "41", "0", "0", "0", "0", "0", "0", "41", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 1], [40, 48, 1], [88, 64, 1], [152, 32, 1]], "list": [], "H": 192, "kind": "ref"}, "hl": [], "cur": null, "pick": null, "names": {"8": "a1", "40": "a2", "88": "a3", "152": "a4"}, "line": null, "vars": [], "ops": ["a1 = malloc(16)", "a2 = malloc(32)", "a3 = malloc(48)", "a4 = malloc(16)", "free(a1)", "free(a3)", "a5 = malloc(30)"], "op": 3}, "prev": null}, {"say": "连续 4 次 malloc(16、32、48、16) 之后的堆。每一格是 8 字节的字；块的头部和脚部写着“大小/已分配位”，16、32、48、16 字节的请求分别得到 32、48、64、32 字节的块。", "rules": ["R1", "R2"], "s": {"heap": {"mem": ["1", "21", "0", "0", "21", "31", "0", "0", "0", "0", "31", "41", "0", "0", "0", "0", "0", "0", "41", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 1], [40, 48, 1], [88, 64, 1], [152, 32, 1]], "list": [], "H": 192, "kind": "ref"}, "hl": [], "cur": null, "pick": null, "names": {"8": "a1", "40": "a2", "88": "a3", "152": "a4"}, "line": null, "vars": [], "ops": ["a1 = malloc(16)", "a2 = malloc(32)", "a3 = malloc(48)", "a4 = malloc(16)", "free(a1)", "free(a3)", "a5 = malloc(30)"], "op": 3}, "prev": {"vars": []}}, {"ask": "malloc(48) 为什么得到 64 字节的块？", "opts": ["48 向上取到 16 的倍数", "48 加上头部、脚部 16 字节，再向上取到 16 的倍数", "最小块是 64 字节"], "ans": 1, "why": "asize = round_up(48 + 16, 16) = 64。头部、脚部各占 8 字节。", "rules": ["R2"], "s": {"heap": {"mem": ["1", "21", "0", "0", "21", "31", "0", "0", "0", "0", "31", "41", "0", "0", "0", "0", "0", "0", "41", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 1], [40, 48, 1], [88, 64, 1], [152, 32, 1]], "list": [], "H": 192, "kind": "ref"}, "hl": [], "cur": null, "pick": null, "names": {"8": "a1", "40": "a2", "88": "a3", "152": "a4"}, "line": null, "vars": [], "ops": ["a1 = malloc(16)", "a2 = malloc(32)", "a3 = malloc(48)", "a4 = malloc(16)", "free(a1)", "free(a3)", "a5 = malloc(30)"], "op": 3}, "prev": null}, {"say": "free(a1)：a1 的头部、脚部由 32/1 改为 32/0。它的前后都是已分配块，不合并。", "rules": ["R6"], "s": {"heap": {"mem": ["1", "20", "0", "0", "20", "31", "0", "0", "0", "0", "31", "41", "0", "0", "0", "0", "0", "0", "41", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 0], [40, 48, 1], [88, 64, 1], [152, 32, 1]], "list": [], "H": 192, "kind": "ref"}, "hl": [1, 4], "cur": null, "pick": null, "names": {"8": "a1", "40": "a2", "88": "a3", "152": "a4"}, "line": null, "vars": [], "ops": ["a1 = malloc(16)", "a2 = malloc(32)", "a3 = malloc(48)", "a4 = malloc(16)", "free(a1)", "free(a3)", "a5 = malloc(30)"], "op": 4}, "prev": {"vars": []}}, {"say": "free(a3)：a3 的头部、脚部改为 64/0，同样不合并。", "rules": ["R6"], "s": {"heap": {"mem": ["1", "20", "0", "0", "20", "31", "0", "0", "0", "0", "31", "40", "0", "0", "0", "0", "0", "0", "40", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 0], [40, 48, 1], [88, 64, 0], [152, 32, 1]], "list": [], "H": 192, "kind": "ref"}, "hl": [11, 18], "cur": null, "pick": null, "names": {"8": "a1", "40": "a2", "88": "a3", "152": "a4"}, "line": null, "vars": [], "ops": ["a1 = malloc(16)", "a2 = malloc(32)", "a3 = malloc(48)", "a4 = malloc(16)", "free(a1)", "free(a3)", "a5 = malloc(30)"], "op": 5}, "prev": {"vars": []}}, {"say": "a5 = malloc(30)：asize = round_up(30 + 16, 16) = 48。find_fit 从第一块开始找。", "rules": ["R2", "R3"], "s": {"heap": {"mem": ["1", "20", "0", "0", "20", "31", "0", "0", "0", "0", "31", "40", "0", "0", "0", "0", "0", "0", "40", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 0], [40, 48, 1], [88, 64, 0], [152, 32, 1]], "list": [], "H": 192, "kind": "ref"}, "hl": [], "cur": null, "pick": null, "names": {"8": "a1", "40": "a2", "88": "a3", "152": "a4"}, "line": 5, "vars": [["asize", "48"]], "ops": ["a1 = malloc(16)", "a2 = malloc(32)", "a3 = malloc(48)", "a4 = malloc(16)", "free(a1)", "free(a3)", "a5 = malloc(30)"], "op": 5}, "prev": {"vars": []}}, {"say": "@8 的块：空闲，但只有 32 字节，放不下 48，跳到下一块：@8 + 32 = @40。", "rules": ["R3"], "s": {"heap": {"mem": ["1", "20", "0", "0", "20", "31", "0", "0", "0", "0", "31", "40", "0", "0", "0", "0", "0", "0", "40", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 0], [40, 48, 1], [88, 64, 0], [152, 32, 1]], "list": [], "H": 192, "kind": "ref"}, "hl": [], "cur": 8, "pick": null, "names": {"8": "a1", "40": "a2", "88": "a3", "152": "a4"}, "line": 14, "vars": [["asize", "48"]], "ops": ["a1 = malloc(16)", "a2 = malloc(32)", "a3 = malloc(48)", "a4 = malloc(16)", "free(a1)", "free(a3)", "a5 = malloc(30)"], "op": 5}, "prev": {"vars": [["asize", "48"]]}}, {"say": "@40 的块：已分配，跳过：@40 + 48 = @88。", "rules": ["R3"], "s": {"heap": {"mem": ["1", "20", "0", "0", "20", "31", "0", "0", "0", "0", "31", "40", "0", "0", "0", "0", "0", "0", "40", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 0], [40, 48, 1], [88, 64, 0], [152, 32, 1]], "list": [], "H": 192, "kind": "ref"}, "hl": [], "cur": 40, "pick": null, "names": {"8": "a1", "40": "a2", "88": "a3", "152": "a4"}, "line": 14, "vars": [["asize", "48"]], "ops": ["a1 = malloc(16)", "a2 = malloc(32)", "a3 = malloc(48)", "a4 = malloc(16)", "free(a1)", "free(a3)", "a5 = malloc(30)"], "op": 5}, "prev": {"vars": [["asize", "48"]]}}, {"say": "@88 的块：空闲、64 字节 ≥ 48，找到了。", "rules": ["R3"], "s": {"heap": {"mem": ["1", "20", "0", "0", "20", "31", "0", "0", "0", "0", "31", "40", "0", "0", "0", "0", "0", "0", "40", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 0], [40, 48, 1], [88, 64, 0], [152, 32, 1]], "list": [], "H": 192, "kind": "ref"}, "hl": [], "cur": null, "pick": 88, "names": {"8": "a1", "40": "a2", "88": "a3", "152": "a4"}, "line": 15, "vars": [["asize", "48"]], "ops": ["a1 = malloc(16)", "a2 = malloc(32)", "a3 = malloc(48)", "a4 = malloc(16)", "free(a1)", "free(a3)", "a5 = malloc(30)"], "op": 5}, "prev": {"vars": [["asize", "48"]]}}, {"ask": "64 字节的块装 48 字节，剩下 16 字节。要分割吗？", "opts": ["要，分出一个 16 字节的空闲块", "不分割：16 小于最小块 32，整块分出"], "ans": 1, "why": "剩余部分至少要能放下头部和脚部并保持对齐，这个实现的最小块是 32 字节。", "rules": ["R5"], "s": {"heap": {"mem": ["1", "20", "0", "0", "20", "31", "0", "0", "0", "0", "31", "40", "0", "0", "0", "0", "0", "0", "40", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 0], [40, 48, 1], [88, 64, 0], [152, 32, 1]], "list": [], "H": 192, "kind": "ref"}, "hl": [], "cur": null, "pick": 88, "names": {"8": "a1", "40": "a2", "88": "a3", "152": "a4"}, "line": 15, "vars": [["asize", "48"]], "ops": ["a1 = malloc(16)", "a2 = malloc(32)", "a3 = malloc(48)", "a4 = malloc(16)", "free(a1)", "free(a3)", "a5 = malloc(30)"], "op": 5}, "prev": null}, {"say": "整块标为已分配：头部、脚部改为 64/1。a5 只用了 30 字节，块里还有 64 − 16 − 30 = 18 字节的填充，这就是内部碎片。", "rules": ["R5"], "s": {"heap": {"mem": ["1", "20", "0", "0", "20", "31", "0", "0", "0", "0", "31", "41", "0", "0", "0", "0", "0", "0", "41", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 0], [40, 48, 1], [88, 64, 1], [152, 32, 1]], "list": [], "H": 192, "kind": "ref"}, "hl": [11, 18], "cur": null, "pick": null, "names": {"8": "", "40": "a2", "88": "a5", "152": "a4"}, "line": null, "vars": [["asize", "48"]], "ops": ["a1 = malloc(16)", "a2 = malloc(32)", "a3 = malloc(48)", "a4 = malloc(16)", "free(a1)", "free(a3)", "a5 = malloc(30)"], "op": 6}, "prev": {"vars": [["asize", "48"]]}}]}, {"name": "分割", "code": "split", "frames": [{"intro": {"know": ["分割：剩余部分 ≥ 最小块时分出一个新的空闲块", "分割要改写 4 个字：本块的头部、脚部，剩余块的头部、脚部", "分割的写入顺序"], "why": "课件 p.33 与 p.41 的分割，用最小的堆演示：一个 64 字节的空闲块分配 32 字节。", "exam": "画出分割之后的堆；写出改写了哪几个字、改成什么。"}, "rules": [], "s": {"heap": {"mem": ["1", "40", "0", "0", "0", "0", "0", "0", "40", "21", "0", "0", "21", "1"], "blocks": [[8, 64, 0], [72, 32, 1]], "list": [], "H": 112, "kind": "ref"}, "hl": [], "cur": null, "pick": null, "names": {"8": "a1（已释放）", "72": "a2"}, "line": null, "vars": [], "ops": ["a1 = malloc(48)", "a2 = malloc(16)", "free(a1)", "a3 = malloc(16)"], "op": 2}, "prev": null}, {"say": "先分配 a1（64 字节的块）、a2（32 字节），再释放 a1：堆的开头是一个 64 字节的空闲块。", "rules": ["R1", "R6"], "s": {"heap": {"mem": ["1", "40", "0", "0", "0", "0", "0", "0", "40", "21", "0", "0", "21", "1"], "blocks": [[8, 64, 0], [72, 32, 1]], "list": [], "H": 112, "kind": "ref"}, "hl": [], "cur": null, "pick": null, "names": {"8": "a1（已释放）", "72": "a2"}, "line": null, "vars": [], "ops": ["a1 = malloc(48)", "a2 = malloc(16)", "free(a1)", "a3 = malloc(16)"], "op": 2}, "prev": {"vars": []}}, {"say": "a3 = malloc(16)：asize = 32。find_fit 找到 @8 的 64 字节空闲块。", "rules": ["R2", "R3"], "s": {"heap": {"mem": ["1", "40", "0", "0", "0", "0", "0", "0", "40", "21", "0", "0", "21", "1"], "blocks": [[8, 64, 0], [72, 32, 1]], "list": [], "H": 112, "kind": "ref"}, "hl": [], "cur": null, "pick": 8, "names": {"8": "a1（已释放）", "72": "a2"}, "line": 5, "vars": [["asize", "32"]], "ops": ["a1 = malloc(48)", "a2 = malloc(16)", "free(a1)", "a3 = malloc(16)"], "op": 2}, "prev": {"vars": []}}, {"ask": "64 − 32 = 32。要分割吗？", "opts": ["要：剩余 32 ≥ 最小块 32", "不分割"], "ans": 0, "why": "剩余部分正好是一个最小块。", "rules": ["R5"], "s": {"heap": {"mem": ["1", "40", "0", "0", "0", "0", "0", "0", "40", "21", "0", "0", "21", "1"], "blocks": [[8, 64, 0], [72, 32, 1]], "list": [], "H": 112, "kind": "ref"}, "hl": [], "cur": null, "pick": 8, "names": {"8": "a1（已释放）", "72": "a2"}, "line": 5, "vars": [["asize", "32"]], "ops": ["a1 = malloc(48)", "a2 = malloc(16)", "free(a1)", "a3 = malloc(16)"], "op": 2}, "prev": null}, {"say": "mm_malloc 先把整块标为已分配，split_block 再改写：本块头部、脚部为 32/1，剩余块头部、脚部为 32/0。红框是改写的 4 个字；剩余块的脚部就是原来整块的脚部所在的字。", "rules": ["R5"], "s": {"heap": {"mem": ["1", "21", "0", "0", "21", "20", "0", "0", "20", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 1], [40, 32, 0], [72, 32, 1]], "list": [], "H": 112, "kind": "ref"}, "hl": [1, 4, 5, 8], "cur": null, "pick": null, "names": {"8": "a3", "40": "剩余", "72": "a2"}, "line": 27, "vars": [["asize", "32"]], "ops": ["a1 = malloc(48)", "a2 = malloc(16)", "free(a1)", "a3 = malloc(16)"], "op": 3}, "prev": {"vars": [["asize", "32"]]}}]}, {"name": "放置策略", "code": "fit", "frames": [{"intro": {"know": ["首次适配：从头找第一个放得下的", "下一次适配：从上一次查找结束的地方接着找", "最佳适配：找放得下的块中最小的", "三种策略在吞吐率与内存利用率上的权衡"], "why": "同一个堆、同一个请求 malloc(8)，三种策略选中三个不同的块（实验分配器 mm.c 的实测）。", "exam": "给出堆与请求，分别写出三种策略选中的块和分配后的堆。"}, "rules": [], "s": {"heap": {"mem": ["1", "40", "0", "0", "0", "0", "0", "0", "40", "21", "0", "0", "21", "30", "0", "0", "0", "0", "30", "21", "0", "0", "21", "20", "0", "0", "20", "21", "0", "0", "21", "1"], "blocks": [[8, 64, 0], [72, 32, 1], [104, 48, 0], [152, 32, 1], [184, 32, 0], [216, 32, 1]], "list": [], "H": 256, "kind": "ref"}, "hl": [], "cur": null, "pick": null, "names": {}, "line": null, "vars": [], "ops": ["a1 = malloc(48)", "a2 = malloc(16)", "a3 = malloc(32)", "a4 = malloc(16)", "a5 = malloc(16)", "a6 = malloc(16)", "free(a3)", "a7 = malloc(32)", "free(a7)", "free(a1)", "free(a5)", "a8 = malloc(8)"], "op": 10}, "prev": null}, {"say": "这个堆中有 4 个空闲块：@8 的 64 字节、@104 的 48 字节、@184 的 32 字节（以及已分配的块）。malloc(8) 需要 32 字节的块。", "rules": ["R2"], "s": {"heap": {"mem": ["1", "40", "0", "0", "0", "0", "0", "0", "40", "21", "0", "0", "21", "30", "0", "0", "0", "0", "30", "21", "0", "0", "21", "20", "0", "0", "20", "21", "0", "0", "21", "1"], "blocks": [[8, 64, 0], [72, 32, 1], [104, 48, 0], [152, 32, 1], [184, 32, 0], [216, 32, 1]], "list": [], "H": 256, "kind": "ref"}, "hl": [], "cur": null, "pick": null, "names": {}, "line": null, "vars": [["asize", "32"]], "ops": ["a1 = malloc(48)", "a2 = malloc(16)", "a3 = malloc(32)", "a4 = malloc(16)", "a5 = malloc(16)", "a6 = malloc(16)", "free(a3)", "a7 = malloc(32)", "free(a7)", "free(a1)", "free(a5)", "a8 = malloc(8)"], "op": 10}, "prev": {"vars": []}}, {"ask": "首次适配选哪一块？", "opts": ["@8 的 64 字节块", "@104 的 48 字节块", "@184 的 32 字节块"], "ans": 0, "why": "从头开始，第一个放得下的就是 @8。", "rules": ["R3"], "s": {"heap": {"mem": ["1", "40", "0", "0", "0", "0", "0", "0", "40", "21", "0", "0", "21", "30", "0", "0", "0", "0", "30", "21", "0", "0", "21", "20", "0", "0", "20", "21", "0", "0", "21", "1"], "blocks": [[8, 64, 0], [72, 32, 1], [104, 48, 0], [152, 32, 1], [184, 32, 0], [216, 32, 1]], "list": [], "H": 256, "kind": "ref"}, "hl": [], "cur": null, "pick": null, "names": {}, "line": null, "vars": [["asize", "32"]], "ops": ["a1 = malloc(48)", "a2 = malloc(16)", "a3 = malloc(32)", "a4 = malloc(16)", "a5 = malloc(16)", "a6 = malloc(16)", "free(a3)", "a7 = malloc(32)", "free(a7)", "free(a1)", "free(a5)", "a8 = malloc(8)"], "op": 10}, "prev": null}, {"say": "首次适配：选 @8 的 64 字节块，剩 32 字节，分割。", "rules": ["R3", "R5"], "s": {"heap": {"mem": ["1", "21", "0", "0", "21", "20", "0", "0", "20", "21", "0", "0", "21", "30", "0", "0", "0", "0", "30", "21", "0", "0", "21", "20", "0", "0", "20", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 1], [40, 32, 0], [72, 32, 1], [104, 48, 0], [152, 32, 1], [184, 32, 0], [216, 32, 1]], "list": [], "H": 256, "kind": "ref"}, "hl": [1, 4, 5, 8], "cur": null, "pick": 8, "names": {}, "line": null, "vars": [["asize", "32"]], "ops": ["a1 = malloc(48)", "a2 = malloc(16)", "a3 = malloc(32)", "a4 = malloc(16)", "a5 = malloc(16)", "a6 = malloc(16)", "free(a3)", "a7 = malloc(32)", "free(a7)", "free(a1)", "free(a5)", "a8 = malloc(8)"], "op": 11}, "prev": {"vars": [["asize", "32"]]}}, {"ask": "上一次分配发生在 @104（下一次适配从这里接着找）。下一次适配选哪一块？", "opts": ["@8 的 64 字节块", "@104 的 48 字节块", "@184 的 32 字节块"], "ans": 1, "why": "从 @104 开始，48 ≥ 32 就选它。", "rules": ["R4"], "s": {"heap": {"mem": ["1", "21", "0", "0", "21", "20", "0", "0", "20", "21", "0", "0", "21", "30", "0", "0", "0", "0", "30", "21", "0", "0", "21", "20", "0", "0", "20", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 1], [40, 32, 0], [72, 32, 1], [104, 48, 0], [152, 32, 1], [184, 32, 0], [216, 32, 1]], "list": [], "H": 256, "kind": "ref"}, "hl": [], "cur": null, "pick": 8, "names": {}, "line": null, "vars": [["asize", "32"]], "ops": ["a1 = malloc(48)", "a2 = malloc(16)", "a3 = malloc(32)", "a4 = malloc(16)", "a5 = malloc(16)", "a6 = malloc(16)", "free(a3)", "a7 = malloc(32)", "free(a7)", "free(a1)", "free(a5)", "a8 = malloc(8)"], "op": 11}, "prev": null}, {"say": "下一次适配：从 @104 开始，48 字节放得下；剩 16 字节小于最小块，整块分出。", "rules": ["R4", "R5"], "s": {"heap": {"mem": ["1", "40", "0", "0", "0", "0", "0", "0", "40", "21", "0", "0", "21", "31", "0", "0", "0", "0", "31", "21", "0", "0", "21", "20", "0", "0", "20", "21", "0", "0", "21", "1"], "blocks": [[8, 64, 0], [72, 32, 1], [104, 48, 1], [152, 32, 1], [184, 32, 0], [216, 32, 1]], "list": [], "H": 256, "kind": "ref"}, "hl": [13, 18], "cur": null, "pick": 104, "names": {}, "line": null, "vars": [["asize", "32"]], "ops": ["a1 = malloc(48)", "a2 = malloc(16)", "a3 = malloc(32)", "a4 = malloc(16)", "a5 = malloc(16)", "a6 = malloc(16)", "free(a3)", "a7 = malloc(32)", "free(a7)", "free(a1)", "free(a5)", "a8 = malloc(8)"], "op": 11}, "prev": {"vars": [["asize", "32"]]}}, {"ask": "最佳适配选哪一块？", "opts": ["@8 的 64 字节块", "@104 的 48 字节块", "@184 的 32 字节块"], "ans": 2, "why": "放得下的块中最小的是 32 字节的那一块，正好用完。", "rules": ["R4"], "s": {"heap": {"mem": ["1", "40", "0", "0", "0", "0", "0", "0", "40", "21", "0", "0", "21", "31", "0", "0", "0", "0", "31", "21", "0", "0", "21", "20", "0", "0", "20", "21", "0", "0", "21", "1"], "blocks": [[8, 64, 0], [72, 32, 1], [104, 48, 1], [152, 32, 1], [184, 32, 0], [216, 32, 1]], "list": [], "H": 256, "kind": "ref"}, "hl": [], "cur": null, "pick": 104, "names": {}, "line": null, "vars": [["asize", "32"]], "ops": ["a1 = malloc(48)", "a2 = malloc(16)", "a3 = malloc(32)", "a4 = malloc(16)", "a5 = malloc(16)", "a6 = malloc(16)", "free(a3)", "a7 = malloc(32)", "free(a7)", "free(a1)", "free(a5)", "a8 = malloc(8)"], "op": 11}, "prev": null}, {"say": "最佳适配：选 @184 的 32 字节块，正好用完，不留碎片；代价是要看完所有空闲块。实测随机序列上开销：最佳 9.2%、首次 14.2%、下一次 18.9%。", "rules": ["R4"], "s": {"heap": {"mem": ["1", "40", "0", "0", "0", "0", "0", "0", "40", "21", "0", "0", "21", "30", "0", "0", "0", "0", "30", "21", "0", "0", "21", "21", "0", "0", "21", "21", "0", "0", "21", "1"], "blocks": [[8, 64, 0], [72, 32, 1], [104, 48, 0], [152, 32, 1], [184, 32, 1], [216, 32, 1]], "list": [], "H": 256, "kind": "ref"}, "hl": [23, 26], "cur": null, "pick": 184, "names": {}, "line": null, "vars": [["asize", "32"]], "ops": ["a1 = malloc(48)", "a2 = malloc(16)", "a3 = malloc(32)", "a4 = malloc(16)", "a5 = malloc(16)", "a6 = malloc(16)", "free(a3)", "a7 = malloc(32)", "free(a7)", "free(a1)", "free(a5)", "a8 = malloc(8)"], "op": 11}, "prev": {"vars": [["asize", "32"]]}}]}, {"name": "假碎片", "code": "free", "frames": [{"intro": {"know": ["释放时只清已分配位，相邻的空闲块不会自动连成一块", "假碎片：空闲总量够，但分成了小块", "立即合并：释放时与相邻的空闲块合成一块"], "why": "课件 p.35 的例子：两个相邻的 32 字节空闲块放不下 malloc(40)，合并之后就放得下（mm.c 的实测）。", "exam": "判断释放后是否合并、下一次 malloc 能否不扩展堆。"}, "rules": [], "s": {"heap": {"mem": ["1", "21", "0", "0", "21", "21", "0", "0", "21", "21", "0", "0", "21", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 1], [40, 32, 1], [72, 32, 1], [104, 32, 1]], "list": [], "H": 144, "kind": "ref"}, "hl": [], "cur": null, "pick": null, "names": {"8": "a1", "40": "a2", "72": "a3", "104": "a4"}, "line": null, "vars": [], "ops": ["a1 = malloc(16)", "a2 = malloc(16)", "a3 = malloc(16)", "a4 = malloc(16)", "free(a2)", "free(a3)", "a5 = malloc(40)"], "op": 3}, "prev": null}, {"say": "4 次 malloc(16)，每块 32 字节，堆 144 字节。", "rules": ["R2"], "s": {"heap": {"mem": ["1", "21", "0", "0", "21", "21", "0", "0", "21", "21", "0", "0", "21", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 1], [40, 32, 1], [72, 32, 1], [104, 32, 1]], "list": [], "H": 144, "kind": "ref"}, "hl": [], "cur": null, "pick": null, "names": {"8": "a1", "40": "a2", "72": "a3", "104": "a4"}, "line": null, "vars": [["堆大小", "144"]], "ops": ["a1 = malloc(16)", "a2 = malloc(16)", "a3 = malloc(16)", "a4 = malloc(16)", "free(a2)", "free(a3)", "a5 = malloc(40)"], "op": 3}, "prev": {"vars": []}}, {"say": "不合并：free(a2)、free(a3) 只把它们的已分配位清 0，堆中有两个相邻的 32 字节空闲块。", "rules": ["R6"], "s": {"heap": {"mem": ["1", "21", "0", "0", "21", "20", "0", "0", "20", "20", "0", "0", "20", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 1], [40, 32, 0], [72, 32, 0], [104, 32, 1]], "list": [], "H": 144, "kind": "ref"}, "hl": [5, 8, 9, 12], "cur": null, "pick": null, "names": {"8": "a1", "40": "空闲", "72": "空闲", "104": "a4"}, "line": 5, "vars": [["堆大小", "144"]], "ops": ["a1 = malloc(16)", "a2 = malloc(16)", "a3 = malloc(16)", "a4 = malloc(16)", "free(a2)", "free(a3)", "a5 = malloc(40)"], "op": 5}, "prev": {"vars": [["堆大小", "144"]]}}, {"ask": "malloc(40) 需要 64 字节。不合并时放得下吗？", "opts": ["放得下：两块加起来 64", "放不下：每一块都只有 32，只能扩展堆"], "ans": 1, "why": "分配器只看单个块的大小。", "rules": ["R3", "R8"], "s": {"heap": {"mem": ["1", "21", "0", "0", "21", "20", "0", "0", "20", "20", "0", "0", "20", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 1], [40, 32, 0], [72, 32, 0], [104, 32, 1]], "list": [], "H": 144, "kind": "ref"}, "hl": [], "cur": null, "pick": null, "names": {"8": "a1", "40": "空闲", "72": "空闲", "104": "a4"}, "line": 5, "vars": [["堆大小", "144"]], "ops": ["a1 = malloc(16)", "a2 = malloc(16)", "a3 = malloc(16)", "a4 = malloc(16)", "free(a2)", "free(a3)", "a5 = malloc(40)"], "op": 5}, "prev": null}, {"say": "不合并：找不到 64 字节的块，扩展堆，新块放在末尾，堆从 144 字节变成 208 字节。", "rules": ["R8"], "s": {"heap": {"mem": ["1", "21", "0", "0", "21", "20", "0", "0", "20", "20", "0", "0", "20", "21", "0", "0", "21", "41", "0", "0", "0", "0", "0", "0", "41", "1"], "blocks": [[8, 32, 1], [40, 32, 0], [72, 32, 0], [104, 32, 1], [136, 64, 1]], "list": [], "H": 208, "kind": "ref"}, "hl": [17, 24, 25], "cur": null, "pick": null, "names": {"8": "a1", "40": "空闲", "72": "空闲", "104": "a4", "136": "a5"}, "line": null, "vars": [["堆大小", "208"]], "ops": ["a1 = malloc(16)", "a2 = malloc(16)", "a3 = malloc(16)", "a4 = malloc(16)", "free(a2)", "free(a3)", "a5 = malloc(40)"], "op": 6}, "prev": {"vars": [["堆大小", "144"]]}}, {"say": "立即合并：free(a3) 时发现前一块 a2 也空闲，两块合成一个 64 字节的空闲块。", "rules": ["R6", "R7"], "s": {"heap": {"mem": ["1", "21", "0", "0", "21", "40", "0", "0", "0", "0", "0", "0", "40", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 1], [40, 64, 0], [104, 32, 1]], "list": [], "H": 144, "kind": "ref"}, "hl": [5, 8, 9, 12], "cur": null, "pick": null, "names": {"8": "a1", "40": "空闲", "104": "a4"}, "line": 7, "vars": [["堆大小", "144"]], "ops": ["a1 = malloc(16)", "a2 = malloc(16)", "a3 = malloc(16)", "a4 = malloc(16)", "free(a2)", "free(a3)", "a5 = malloc(40)"], "op": 5}, "prev": {"vars": [["堆大小", "208"]]}}, {"say": "立即合并：malloc(40) 放进合并出的 64 字节块，堆不用扩展。", "rules": ["R3"], "s": {"heap": {"mem": ["1", "21", "0", "0", "21", "41", "0", "0", "0", "0", "0", "0", "41", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 1], [40, 64, 1], [104, 32, 1]], "list": [], "H": 144, "kind": "ref"}, "hl": [5, 12], "cur": null, "pick": 40, "names": {"8": "a1", "40": "a5", "104": "a4"}, "line": null, "vars": [["堆大小", "144"]], "ops": ["a1 = malloc(16)", "a2 = malloc(16)", "a3 = malloc(16)", "a4 = malloc(16)", "free(a2)", "free(a3)", "a5 = malloc(40)"], "op": 6}, "prev": {"vars": [["堆大小", "144"]]}}]}, {"name": "四种合并", "code": "coal", "frames": [{"intro": {"know": ["边界标记：读前一块的脚部就知道它的大小和是否空闲", "四种情况由前后两块是否已分配决定", "每种情况只改最外侧的头部和脚部，中间的旧值留着不管"], "why": "课件 p.42–46。在同一个布局 A（32）、B（48）、C（64）上释放 B，让 A、C 的状态取遍四种组合（mmref.c 的实测）。", "exam": "给出释放前的堆，写出释放后各个头部、脚部的值；判断属于哪种情况。"}, "rules": [], "s": {"heap": {"mem": ["1", "21", "0", "0", "21", "21", "0", "0", "21", "31", "0", "0", "0", "0", "31", "41", "0", "0", "0", "0", "0", "0", "41", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 1], [40, 32, 1], [72, 48, 1], [120, 64, 1], [184, 32, 1]], "list": [], "H": 224, "kind": "ref"}, "hl": [], "cur": null, "pick": null, "names": {"40": "A（32）", "72": "B（48）", "120": "C（64）"}, "line": null, "vars": [], "ops": ["a0 = malloc(16)", "a1 = malloc(16)", "a2 = malloc(32)", "a3 = malloc(48)", "a4 = malloc(16)", "free(a2)"], "op": 4}, "prev": null}, {"say": "情况 1：前后都已分配。释放 B 之前：A、C 都已分配。", "rules": ["R7"], "s": {"heap": {"mem": ["1", "21", "0", "0", "21", "21", "0", "0", "21", "31", "0", "0", "0", "0", "31", "41", "0", "0", "0", "0", "0", "0", "41", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 1], [40, 32, 1], [72, 48, 1], [120, 64, 1], [184, 32, 1]], "list": [], "H": 224, "kind": "ref"}, "hl": [], "cur": null, "pick": null, "names": {"40": "A（32）", "72": "B（48）", "120": "C（64）"}, "line": null, "vars": [], "ops": ["a0 = malloc(16)", "a1 = malloc(16)", "a2 = malloc(32)", "a3 = malloc(48)", "a4 = malloc(16)", "free(a2)"], "op": 4}, "prev": {"vars": []}}, {"say": "只把 B 的头部、脚部从 48/1 改为 48/0，大小不变。", "rules": ["R7"], "s": {"heap": {"mem": ["1", "21", "0", "0", "21", "21", "0", "0", "21", "30", "0", "0", "0", "0", "30", "41", "0", "0", "0", "0", "0", "0", "41", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 1], [40, 32, 1], [72, 48, 0], [120, 64, 1], [184, 32, 1]], "list": [], "H": 224, "kind": "ref"}, "hl": [9, 14], "cur": null, "pick": null, "names": {"40": "A", "72": "B", "120": "C"}, "line": 8, "vars": [], "ops": ["a0 = malloc(16)", "a1 = malloc(16)", "a2 = malloc(32)", "a3 = malloc(48)", "a4 = malloc(16)", "free(a2)"], "op": 5}, "prev": {"vars": []}}, {"say": "情况 2：后一块 C 空闲。释放 B 之前：C 已释放。", "rules": ["R7"], "s": {"heap": {"mem": ["1", "21", "0", "0", "21", "21", "0", "0", "21", "31", "0", "0", "0", "0", "31", "40", "0", "0", "0", "0", "0", "0", "40", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 1], [40, 32, 1], [72, 48, 1], [120, 64, 0], [184, 32, 1]], "list": [], "H": 224, "kind": "ref"}, "hl": [], "cur": null, "pick": null, "names": {"40": "A（32）", "72": "B（48）", "120": "C（64）"}, "line": null, "vars": [], "ops": ["a0 = malloc(16)", "a1 = malloc(16)", "a2 = malloc(32)", "a3 = malloc(48)", "a4 = malloc(16)", "free(a3)", "free(a2)"], "op": 5}, "prev": {"vars": []}}, {"ask": "释放 B：B 的头部会改成什么？", "opts": ["48/0", "112/0", "64/0"], "ans": 1, "why": "与后一块合并，新块大小 48 + 64。", "rules": ["R7"], "s": {"heap": {"mem": ["1", "21", "0", "0", "21", "21", "0", "0", "21", "31", "0", "0", "0", "0", "31", "40", "0", "0", "0", "0", "0", "0", "40", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 1], [40, 32, 1], [72, 48, 1], [120, 64, 0], [184, 32, 1]], "list": [], "H": 224, "kind": "ref"}, "hl": [], "cur": null, "pick": null, "names": {"40": "A（32）", "72": "B（48）", "120": "C（64）"}, "line": null, "vars": [], "ops": ["a0 = malloc(16)", "a1 = malloc(16)", "a2 = malloc(32)", "a3 = malloc(48)", "a4 = malloc(16)", "free(a3)", "free(a2)"], "op": 5}, "prev": null}, {"say": "B 并入 C：B 的头部改为 48 + 64 = 112/0，C 的脚部（现在是新块的脚部）也改为 112/0。B 的脚部、C 的头部留在内存里，不再是边界。", "rules": ["R7"], "s": {"heap": {"mem": ["1", "21", "0", "0", "21", "21", "0", "0", "21", "70", "0", "0", "0", "0", "30", "40", "0", "0", "0", "0", "0", "0", "70", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 1], [40, 32, 1], [72, 112, 0], [184, 32, 1]], "list": [], "H": 224, "kind": "ref"}, "hl": [9, 14, 22], "cur": null, "pick": null, "names": {"40": "A", "72": "B + C"}, "line": 10, "vars": [], "ops": ["a0 = malloc(16)", "a1 = malloc(16)", "a2 = malloc(32)", "a3 = malloc(48)", "a4 = malloc(16)", "free(a3)", "free(a2)"], "op": 6}, "prev": {"vars": []}}, {"say": "情况 3：前一块 A 空闲。释放 B 之前：A 已释放。", "rules": ["R7"], "s": {"heap": {"mem": ["1", "21", "0", "0", "21", "20", "0", "0", "20", "31", "0", "0", "0", "0", "31", "41", "0", "0", "0", "0", "0", "0", "41", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 1], [40, 32, 0], [72, 48, 1], [120, 64, 1], [184, 32, 1]], "list": [], "H": 224, "kind": "ref"}, "hl": [], "cur": null, "pick": null, "names": {"40": "A（32）", "72": "B（48）", "120": "C（64）"}, "line": null, "vars": [], "ops": ["a0 = malloc(16)", "a1 = malloc(16)", "a2 = malloc(32)", "a3 = malloc(48)", "a4 = malloc(16)", "free(a1)", "free(a2)"], "op": 5}, "prev": {"vars": []}}, {"ask": "怎样找到前一块 A 的头部？", "opts": ["从堆的开头一块块往后找", "读 B 头部前面那个字（A 的脚部）得到 A 的大小，往回跳"], "ans": 1, "why": "这就是脚部（边界标记）的作用，常数时间。", "rules": ["R1", "R7"], "s": {"heap": {"mem": ["1", "21", "0", "0", "21", "20", "0", "0", "20", "31", "0", "0", "0", "0", "31", "41", "0", "0", "0", "0", "0", "0", "41", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 1], [40, 32, 0], [72, 48, 1], [120, 64, 1], [184, 32, 1]], "list": [], "H": 224, "kind": "ref"}, "hl": [], "cur": null, "pick": null, "names": {"40": "A（32）", "72": "B（48）", "120": "C（64）"}, "line": null, "vars": [], "ops": ["a0 = malloc(16)", "a1 = malloc(16)", "a2 = malloc(32)", "a3 = malloc(48)", "a4 = malloc(16)", "free(a1)", "free(a2)"], "op": 5}, "prev": null}, {"say": "A 并入 B：A 的头部改为 32 + 48 = 80/0，B 的脚部改为 80/0；新块从 A 开始。", "rules": ["R7"], "s": {"heap": {"mem": ["1", "21", "0", "0", "21", "50", "0", "0", "20", "30", "0", "0", "0", "0", "50", "41", "0", "0", "0", "0", "0", "0", "41", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 1], [40, 80, 0], [120, 64, 1], [184, 32, 1]], "list": [], "H": 224, "kind": "ref"}, "hl": [5, 9, 14], "cur": null, "pick": null, "names": {"40": "A + B", "120": "C"}, "line": 14, "vars": [], "ops": ["a0 = malloc(16)", "a1 = malloc(16)", "a2 = malloc(32)", "a3 = malloc(48)", "a4 = malloc(16)", "free(a1)", "free(a2)"], "op": 6}, "prev": {"vars": []}}, {"say": "情况 4：前后都空闲。释放 B 之前：A、C 都已释放。", "rules": ["R7"], "s": {"heap": {"mem": ["1", "21", "0", "0", "21", "20", "0", "0", "20", "31", "0", "0", "0", "0", "31", "40", "0", "0", "0", "0", "0", "0", "40", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 1], [40, 32, 0], [72, 48, 1], [120, 64, 0], [184, 32, 1]], "list": [], "H": 224, "kind": "ref"}, "hl": [], "cur": null, "pick": null, "names": {"40": "A（32）", "72": "B（48）", "120": "C（64）"}, "line": null, "vars": [], "ops": ["a0 = malloc(16)", "a1 = malloc(16)", "a2 = malloc(32)", "a3 = malloc(48)", "a4 = malloc(16)", "free(a1)", "free(a3)", "free(a2)"], "op": 6}, "prev": {"vars": []}}, {"say": "三块合一：A 的头部、C 的脚部改为 32 + 48 + 64 = 144/0。", "rules": ["R7"], "s": {"heap": {"mem": ["1", "21", "0", "0", "21", "90", "0", "0", "20", "30", "0", "0", "0", "0", "30", "40", "0", "0", "0", "0", "0", "0", "90", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 1], [40, 144, 0], [184, 32, 1]], "list": [], "H": 224, "kind": "ref"}, "hl": [5, 9, 14, 22], "cur": null, "pick": null, "names": {"40": "A + B + C"}, "line": 20, "vars": [], "ops": ["a0 = malloc(16)", "a1 = malloc(16)", "a2 = malloc(32)", "a3 = malloc(48)", "a4 = malloc(16)", "free(a1)", "free(a3)", "free(a2)"], "op": 7}, "prev": {"vars": []}}]}, {"name": "不要脚部", "code": "nf", "frames": [{"intro": {"know": ["已分配块不需要脚部，省下 8 字节", "头部第 1 位 b 记“前一块是否已分配”", "释放、分配时要同时更新后一块头部的 b 位", "空闲块仍然要有脚部"], "why": "课件 p.50–55 的改进（mmnf.c 的实测），还是释放 B，看 b 位怎样代替前一块的脚部。", "exam": "写出“大小 | b | a”格式的头部值；判断释放时要改哪几个字。"}, "rules": [], "s": {"heap": {"mem": ["3", "23", "0", "0", "22", "23", "0", "0", "22", "33", "0", "0", "0", "0", "32", "42", "0", "0", "0", "0", "0", "0", "42", "21", "0", "0", "22", "3"], "blocks": [[8, 32, 1], [40, 32, 1], [72, 48, 1], [120, 64, 0], [184, 32, 1]], "list": [], "H": 224, "kind": "nf"}, "hl": [], "cur": null, "pick": null, "names": {"40": "A（32）", "72": "B（48）", "120": "C（64）"}, "line": null, "vars": [], "ops": ["a0 = malloc(16)", "a1 = malloc(16)", "a2 = malloc(32)", "a3 = malloc(48)", "a4 = malloc(16)", "free(a3)", "free(a2)"], "op": 5}, "prev": null}, {"say": "情况 2：后一块 C 空闲。格子中“48 / |11”表示大小 48、b = 1、a = 1；已分配块没有脚部，最后一个字属于有效载荷。", "rules": ["R9"], "s": {"heap": {"mem": ["3", "23", "0", "0", "22", "23", "0", "0", "22", "33", "0", "0", "0", "0", "32", "42", "0", "0", "0", "0", "0", "0", "42", "21", "0", "0", "22", "3"], "blocks": [[8, 32, 1], [40, 32, 1], [72, 48, 1], [120, 64, 0], [184, 32, 1]], "list": [], "H": 224, "kind": "nf"}, "hl": [], "cur": null, "pick": null, "names": {"40": "A（32）", "72": "B（48）", "120": "C（64）"}, "line": null, "vars": [], "ops": ["a0 = malloc(16)", "a1 = malloc(16)", "a2 = malloc(32)", "a3 = malloc(48)", "a4 = malloc(16)", "free(a3)", "free(a2)"], "op": 5}, "prev": {"vars": []}}, {"say": "B 并入 C：B 的头部改为 112，b = 1（A 已分配）、a = 0；C 的脚部改为同样的值。C 原来的头部 b 位也被清 0，但它已不是边界；再后一块的 b 位本来就是 0（C 原来空闲），不用改。", "rules": ["R9", "R7"], "s": {"heap": {"mem": ["3", "23", "0", "0", "22", "23", "0", "0", "22", "72", "0", "0", "0", "0", "32", "40", "0", "0", "0", "0", "0", "0", "72", "21", "0", "0", "22", "3"], "blocks": [[8, 32, 1], [40, 32, 1], [72, 112, 0], [184, 32, 1]], "list": [], "H": 224, "kind": "nf"}, "hl": [9, 15, 22], "cur": null, "pick": null, "names": {"40": "A", "72": "B + C"}, "line": 10, "vars": [], "ops": ["a0 = malloc(16)", "a1 = malloc(16)", "a2 = malloc(32)", "a3 = malloc(48)", "a4 = malloc(16)", "free(a3)", "free(a2)"], "op": 6}, "prev": {"vars": []}}, {"say": "情况 3：前一块 A 空闲。格子中“48 / |11”表示大小 48、b = 1、a = 1；已分配块没有脚部，最后一个字属于有效载荷。", "rules": ["R9"], "s": {"heap": {"mem": ["3", "23", "0", "0", "22", "22", "0", "0", "22", "31", "0", "0", "0", "0", "32", "43", "0", "0", "0", "0", "0", "0", "42", "23", "0", "0", "22", "3"], "blocks": [[8, 32, 1], [40, 32, 0], [72, 48, 1], [120, 64, 1], [184, 32, 1]], "list": [], "H": 224, "kind": "nf"}, "hl": [], "cur": null, "pick": null, "names": {"40": "A（32）", "72": "B（48）", "120": "C（64）"}, "line": null, "vars": [], "ops": ["a0 = malloc(16)", "a1 = malloc(16)", "a2 = malloc(32)", "a3 = malloc(48)", "a4 = malloc(16)", "free(a1)", "free(a2)"], "op": 5}, "prev": {"vars": []}}, {"ask": "没有 A 的脚部可读，怎么知道 A 空闲？", "opts": ["读 B 头部的 b 位：为 0 说明前一块空闲", "无法知道"], "ans": 0, "why": "空闲的 A 仍有脚部，知道它空闲后再读它的脚部得到大小。", "rules": ["R9"], "s": {"heap": {"mem": ["3", "23", "0", "0", "22", "22", "0", "0", "22", "31", "0", "0", "0", "0", "32", "43", "0", "0", "0", "0", "0", "0", "42", "23", "0", "0", "22", "3"], "blocks": [[8, 32, 1], [40, 32, 0], [72, 48, 1], [120, 64, 1], [184, 32, 1]], "list": [], "H": 224, "kind": "nf"}, "hl": [], "cur": null, "pick": null, "names": {"40": "A（32）", "72": "B（48）", "120": "C（64）"}, "line": null, "vars": [], "ops": ["a0 = malloc(16)", "a1 = malloc(16)", "a2 = malloc(32)", "a3 = malloc(48)", "a4 = malloc(16)", "free(a1)", "free(a2)"], "op": 5}, "prev": null}, {"say": "A 并入 B：A 的头部改为 80，B 的脚部写成 80；后一块 C 头部的 b 位改为 0。", "rules": ["R9", "R7"], "s": {"heap": {"mem": ["3", "23", "0", "0", "22", "52", "0", "0", "22", "30", "0", "0", "0", "0", "52", "41", "0", "0", "0", "0", "0", "0", "42", "23", "0", "0", "22", "3"], "blocks": [[8, 32, 1], [40, 80, 0], [120, 64, 1], [184, 32, 1]], "list": [], "H": 224, "kind": "nf"}, "hl": [5, 9, 14, 15], "cur": null, "pick": null, "names": {"40": "A + B", "120": "C"}, "line": 14, "vars": [], "ops": ["a0 = malloc(16)", "a1 = malloc(16)", "a2 = malloc(32)", "a3 = malloc(48)", "a4 = malloc(16)", "free(a1)", "free(a2)"], "op": 6}, "prev": {"vars": []}}]}, {"name": "显式链表分配", "code": "expfit", "frames": [{"intro": {"know": ["空闲块的有效载荷中存 next、prev 指针", "find_fit 只沿空闲链表找，不看已分配块", "分割剩下的空闲块重新插入链表"], "why": "课件 p.59–62（mmexp.c 的实测）。显式链表与隐式链表的区别，就在于查找时走的路线。", "exam": "给出空闲链表，问 malloc 选中哪一块、分配后链表的样子。"}, "rules": [], "s": {"heap": {"mem": ["1", "21", "0", "0", "21", "20", "0", "&104", "20", "21", "0", "0", "21", "60", "&40", "0", "20", "20", "0", "0", "20", "20", "&40", "0", "60", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 1], [40, 32, 0], [72, 32, 1], [104, 96, 0], [200, 32, 1]], "list": [[104, 96], [40, 32]], "H": 240, "kind": "exp"}, "hl": [], "cur": null, "pick": null, "names": {"8": "a1", "40": "空闲", "72": "a3", "104": "空闲", "200": "a7"}, "line": null, "vars": [], "ops": ["a1 = malloc(16)", "a2 = malloc(16)", "a3 = malloc(16)", "a4 = malloc(16)", "a5 = malloc(16)", "a6 = malloc(16)", "a7 = malloc(16)", "free(a2)", "free(a6)", "free(a4)", "free(a5)", "a8 = malloc(48)"], "op": 10}, "prev": null}, {"say": "7 个 32 字节的块，释放 a2、a6、a4、a5 之后（a4、a5 合并为 96 字节）。紫色格是空闲块中的 next、prev 指针，@104 表示指向偏移 104 的块。链表：表头 → @104（96） → @40（32）。", "rules": ["R10"], "s": {"heap": {"mem": ["1", "21", "0", "0", "21", "20", "0", "&104", "20", "21", "0", "0", "21", "60", "&40", "0", "20", "20", "0", "0", "20", "20", "&40", "0", "60", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 1], [40, 32, 0], [72, 32, 1], [104, 96, 0], [200, 32, 1]], "list": [[104, 96], [40, 32]], "H": 240, "kind": "exp"}, "hl": [], "cur": null, "pick": null, "names": {"8": "a1", "40": "空闲", "72": "a3", "104": "空闲", "200": "a7"}, "line": null, "vars": [], "ops": ["a1 = malloc(16)", "a2 = malloc(16)", "a3 = malloc(16)", "a4 = malloc(16)", "a5 = malloc(16)", "a6 = malloc(16)", "a7 = malloc(16)", "free(a2)", "free(a6)", "free(a4)", "free(a5)", "a8 = malloc(48)"], "op": 10}, "prev": {"vars": []}}, {"ask": "malloc(48) 需要 64 字节。find_fit 第一个看的是哪一块？", "opts": ["@8（堆的第一块）", "@104（表头）", "@40"], "ans": 1, "why": "显式链表从表头开始，只看空闲块。", "rules": ["R10"], "s": {"heap": {"mem": ["1", "21", "0", "0", "21", "20", "0", "&104", "20", "21", "0", "0", "21", "60", "&40", "0", "20", "20", "0", "0", "20", "20", "&40", "0", "60", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 1], [40, 32, 0], [72, 32, 1], [104, 96, 0], [200, 32, 1]], "list": [[104, 96], [40, 32]], "H": 240, "kind": "exp"}, "hl": [], "cur": null, "pick": null, "names": {"8": "a1", "40": "空闲", "72": "a3", "104": "空闲", "200": "a7"}, "line": null, "vars": [], "ops": ["a1 = malloc(16)", "a2 = malloc(16)", "a3 = malloc(16)", "a4 = malloc(16)", "a5 = malloc(16)", "a6 = malloc(16)", "a7 = malloc(16)", "free(a2)", "free(a6)", "free(a4)", "free(a5)", "a8 = malloc(48)"], "op": 10}, "prev": null}, {"say": "从表头 @104 开始：96 ≥ 64，找到。", "rules": ["R10", "R3"], "s": {"heap": {"mem": ["1", "21", "0", "0", "21", "20", "0", "&104", "20", "21", "0", "0", "21", "60", "&40", "0", "20", "20", "0", "0", "20", "20", "&40", "0", "60", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 1], [40, 32, 0], [72, 32, 1], [104, 96, 0], [200, 32, 1]], "list": [[104, 96], [40, 32]], "H": 240, "kind": "exp"}, "hl": [], "cur": null, "pick": 104, "names": {"8": "a1", "40": "空闲", "72": "a3", "104": "空闲", "200": "a7"}, "line": 6, "vars": [["asize", "64"]], "ops": ["a1 = malloc(16)", "a2 = malloc(16)", "a3 = malloc(16)", "a4 = malloc(16)", "a5 = malloc(16)", "a6 = malloc(16)", "a7 = malloc(16)", "free(a2)", "free(a6)", "free(a4)", "free(a5)", "a8 = malloc(48)"], "op": 10}, "prev": {"vars": []}}, {"say": "@104 从链表中摘出，分出 64 字节给 a8；剩下的 32 字节（@168）作为新的空闲块插到表头。链表：表头 → @168 → @40。", "rules": ["R5", "R10"], "s": {"heap": {"mem": ["1", "21", "0", "0", "21", "20", "0", "&168", "20", "21", "0", "0", "21", "41", "&40", "0", "20", "20", "0", "0", "41", "20", "&40", "0", "20", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 1], [40, 32, 0], [72, 32, 1], [104, 64, 1], [168, 32, 0], [200, 32, 1]], "list": [[168, 32], [40, 32]], "H": 240, "kind": "exp"}, "hl": [7, 13, 20, 24], "cur": null, "pick": null, "names": {"8": "a1", "40": "空闲", "72": "a3", "104": "a8", "168": "剩余", "200": "a7"}, "line": 20, "vars": [["asize", "64"]], "ops": ["a1 = malloc(16)", "a2 = malloc(16)", "a3 = malloc(16)", "a4 = malloc(16)", "a5 = malloc(16)", "a6 = malloc(16)", "a7 = malloc(16)", "free(a2)", "free(a6)", "free(a4)", "free(a5)", "a8 = malloc(48)"], "op": 11}, "prev": {"vars": [["asize", "64"]]}}]}, {"name": "LIFO 释放", "code": "expfree", "frames": [{"intro": {"know": ["LIFO：释放（合并后）的块插到表头", "合并前要先把相邻的空闲块从链表中摘出", "插入要改 4 个指针（自己的 next、prev，表头一侧与原表头的指针）"], "why": "课件 p.64–67 的四种情况（mmexp.c 的实测）。D 事先释放，让链表中已有一块。", "exam": "画出释放后的链表；写出被改写的指针。"}, "rules": [], "s": {"heap": {"mem": ["1", "21", "0", "0", "21", "21", "0", "0", "21", "31", "0", "0", "0", "0", "31", "41", "0", "0", "0", "0", "0", "0", "41", "21", "0", "0", "21", "20", "0", "0", "20", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 1], [40, 32, 1], [72, 48, 1], [120, 64, 1], [184, 32, 1], [216, 32, 0], [248, 32, 1]], "list": [[216, 32]], "H": 288, "kind": "exp"}, "hl": [], "cur": null, "pick": null, "names": {"40": "A", "72": "B", "120": "C", "216": "D"}, "line": null, "vars": [], "ops": ["a0 = malloc(16)", "a1 = malloc(16)", "a2 = malloc(32)", "a3 = malloc(48)", "a4 = malloc(16)", "a5 = malloc(16)", "a6 = malloc(16)", "free(a5)", "free(a2)"], "op": 7}, "prev": null}, {"say": "释放 B 之前：A、C 已分配，链表中只有 D。", "rules": ["R10"], "s": {"heap": {"mem": ["1", "21", "0", "0", "21", "21", "0", "0", "21", "31", "0", "0", "0", "0", "31", "41", "0", "0", "0", "0", "0", "0", "41", "21", "0", "0", "21", "20", "0", "0", "20", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 1], [40, 32, 1], [72, 48, 1], [120, 64, 1], [184, 32, 1], [216, 32, 0], [248, 32, 1]], "list": [[216, 32]], "H": 288, "kind": "exp"}, "hl": [], "cur": null, "pick": null, "names": {"40": "A", "72": "B", "120": "C", "216": "D"}, "line": null, "vars": [], "ops": ["a0 = malloc(16)", "a1 = malloc(16)", "a2 = malloc(32)", "a3 = malloc(48)", "a4 = malloc(16)", "a5 = malloc(16)", "a6 = malloc(16)", "free(a5)", "free(a2)"], "op": 7}, "prev": {"vars": []}}, {"ask": "LIFO 策略下，释放的 B 放在链表的哪里？", "opts": ["表头", "表尾", "按地址排在 D 前面"], "ans": 0, "why": "LIFO：后进先出，插在表头。", "rules": ["R10"], "s": {"heap": {"mem": ["1", "21", "0", "0", "21", "21", "0", "0", "21", "31", "0", "0", "0", "0", "31", "41", "0", "0", "0", "0", "0", "0", "41", "21", "0", "0", "21", "20", "0", "0", "20", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 1], [40, 32, 1], [72, 48, 1], [120, 64, 1], [184, 32, 1], [216, 32, 0], [248, 32, 1]], "list": [[216, 32]], "H": 288, "kind": "exp"}, "hl": [], "cur": null, "pick": null, "names": {"40": "A", "72": "B", "120": "C", "216": "D"}, "line": null, "vars": [], "ops": ["a0 = malloc(16)", "a1 = malloc(16)", "a2 = malloc(32)", "a3 = malloc(48)", "a4 = malloc(16)", "a5 = malloc(16)", "a6 = malloc(16)", "free(a5)", "free(a2)"], "op": 7}, "prev": null}, {"say": "情况 1：B 插到表头，B.next 指向原来的表头 D，D.prev 指向 B。链表：B → D。", "rules": ["R10"], "s": {"heap": {"mem": ["1", "21", "0", "0", "21", "21", "0", "0", "21", "30", "&216", "0", "0", "0", "30", "41", "0", "0", "0", "0", "0", "0", "41", "21", "0", "0", "21", "20", "0", "&72", "20", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 1], [40, 32, 1], [72, 48, 0], [120, 64, 1], [184, 32, 1], [216, 32, 0], [248, 32, 1]], "list": [[72, 48], [216, 32]], "H": 288, "kind": "exp"}, "hl": [9, 10, 14, 29], "cur": null, "pick": null, "names": {"40": "A", "72": "B", "120": "C", "216": "D"}, "line": 7, "vars": [], "ops": ["a0 = malloc(16)", "a1 = malloc(16)", "a2 = malloc(32)", "a3 = malloc(48)", "a4 = malloc(16)", "a5 = malloc(16)", "a6 = malloc(16)", "free(a5)", "free(a2)"], "op": 8}, "prev": {"vars": []}}, {"say": "释放 B 之前：A、C、D 都空闲，链表：C → A → D。", "rules": ["R10"], "s": {"heap": {"mem": ["1", "21", "0", "0", "21", "20", "&216", "&120", "20", "31", "0", "0", "0", "0", "31", "40", "&40", "0", "0", "0", "0", "0", "40", "21", "0", "0", "21", "20", "0", "&40", "20", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 1], [40, 32, 0], [72, 48, 1], [120, 64, 0], [184, 32, 1], [216, 32, 0], [248, 32, 1]], "list": [[120, 64], [40, 32], [216, 32]], "H": 288, "kind": "exp"}, "hl": [], "cur": null, "pick": null, "names": {"40": "A", "72": "B", "120": "C", "216": "D"}, "line": null, "vars": [], "ops": ["a0 = malloc(16)", "a1 = malloc(16)", "a2 = malloc(32)", "a3 = malloc(48)", "a4 = malloc(16)", "a5 = malloc(16)", "a6 = malloc(16)", "free(a5)", "free(a1)", "free(a3)", "free(a2)"], "op": 9}, "prev": {"vars": []}}, {"ask": "合并之前要先做什么？", "opts": ["把 A、C 从链表中摘出", "什么也不用做"], "ans": 0, "why": "合并后 A、C 不再是独立的空闲块，留在链表里就错了。", "rules": ["R10", "R7"], "s": {"heap": {"mem": ["1", "21", "0", "0", "21", "20", "&216", "&120", "20", "31", "0", "0", "0", "0", "31", "40", "&40", "0", "0", "0", "0", "0", "40", "21", "0", "0", "21", "20", "0", "&40", "20", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 1], [40, 32, 0], [72, 48, 1], [120, 64, 0], [184, 32, 1], [216, 32, 0], [248, 32, 1]], "list": [[120, 64], [40, 32], [216, 32]], "H": 288, "kind": "exp"}, "hl": [], "cur": null, "pick": null, "names": {"40": "A", "72": "B", "120": "C", "216": "D"}, "line": null, "vars": [], "ops": ["a0 = malloc(16)", "a1 = malloc(16)", "a2 = malloc(32)", "a3 = malloc(48)", "a4 = malloc(16)", "a5 = malloc(16)", "a6 = malloc(16)", "free(a5)", "free(a1)", "free(a3)", "free(a2)"], "op": 9}, "prev": null}, {"say": "情况 4：先把 A、C 从链表摘出，三块合并为 144 字节（地址是 A 的），再插到表头。链表：A+B+C → D。", "rules": ["R10"], "s": {"heap": {"mem": ["1", "21", "0", "0", "21", "90", "&216", "0", "20", "30", "0", "0", "0", "0", "30", "40", "&216", "0", "0", "0", "0", "0", "90", "21", "0", "0", "21", "20", "0", "&40", "20", "21", "0", "0", "21", "1"], "blocks": [[8, 32, 1], [40, 144, 0], [184, 32, 1], [216, 32, 0], [248, 32, 1]], "list": [[40, 144], [216, 32]], "H": 288, "kind": "exp"}, "hl": [5, 7, 9, 14, 16, 22], "cur": null, "pick": null, "names": {"40": "A + B + C", "216": "D"}, "line": 7, "vars": [], "ops": ["a0 = malloc(16)", "a1 = malloc(16)", "a2 = malloc(32)", "a3 = malloc(48)", "a4 = malloc(16)", "a5 = malloc(16)", "a6 = malloc(16)", "free(a5)", "free(a1)", "free(a3)", "free(a2)"], "op": 10}, "prev": {"vars": []}}]}];
+
+const TITLE = '动态内存分配专题';
+const WIDE = true;
+const RULES = {
+  R1:'<em>块格式</em>：头部 = 块大小 | 已分配位；空闲块有同样的脚部',
+  R2:'<em>块大小</em>：asize = round_up(size + 16, 16)，最小 32 字节',
+  R3:'<em>首次适配</em>：从头找第一个放得下的空闲块',
+  R4:'<em>下一次 / 最佳</em>：从上次结束处接着找 / 找放得下的最小块',
+  R5:'<em>分割</em>：剩余 ≥ 最小块就分出空闲块，否则整块分配',
+  R6:'<em>释放</em>：头部、脚部改为空闲，再与相邻空闲块合并',
+  R7:'<em>四种合并</em>：看前块脚部、后块头部；只改最外侧的头部和脚部',
+  R8:'<em>扩展堆</em>：找不到时 extend_heap，在堆末尾得到新块',
+  R9:'<em>不要脚部</em>：已分配块无脚部，头部第 1 位 b 记前一块是否已分配',
+  R10:'<em>显式链表</em>：空闲块中存 next、prev；LIFO 把释放的块插到表头',
+};
+const CODE_TITLE = {fit:'mm_malloc 与 find_fit', split:'mm_malloc 与 split_block', free:'mm_free', coal:'coalesce_block', nf:'coalesce_block（不要脚部）', expfit:'find_fit 与 split_block（显式链表）', expfree:'mm_free 与 list_insert（显式链表）'};
+
+function cellsOf(h) {
+  const mem = h.mem, n = mem.length, cells = new Array(n);
+  const hv = w => w.startsWith('&') ? null : parseInt(w, 16);
+  const lab = v => h.kind === 'nf' ? [String(v & ~15), '|' + ((v >> 1) & 1) + (v & 1)] : [String(v & ~15), '/' + (v & 1)];
+  cells[0] = ['dum', '序', '言']; cells[n - 1] = ['dum', '结', '尾'];
+  for (const [off, size, a] of h.blocks) {
+    const i0 = off / 8, i1 = (off + size) / 8 - 1;
+    for (let i = i0; i <= i1; i++) cells[i] = [a ? 'ap' : 'fp', '', ''];
+    cells[i0] = [a ? 'ah' : 'fh', ...lab(hv(mem[i0]))];
+    const foot = h.kind !== 'nf' || !a;
+    if (foot) cells[i1] = [a ? 'ah' : 'fh', ...lab(hv(mem[i1]))];
+    if (!a) {
+      if (h.kind === 'exp') for (const j of [i0 + 1, i0 + 2]) cells[j] = ['ptr', mem[j].startsWith('&') ? '@' + mem[j].slice(1) : '—', ''];
+      const lo = i0 + (h.kind === 'exp' ? 3 : 1);
+      for (let j = lo; j < (foot ? i1 : i1 + 1); j++) {
+        if (mem[j].startsWith('&')) { cells[j] = ['fp old', '@' + mem[j].slice(1), '']; continue; }
+        const v = hv(mem[j]), sz = v & ~15;
+        if (v && sz >= 16 && sz < 4096 && sz % 16 === 0) cells[j] = ['fp old', ...lab(v)];
+      }
+    }
+  }
+  return cells;
+}
+function heapHtml(s, small) {
+  const h = s.heap, cells = cellsOf(h), n = cells.length, hl = new Set(s.hl);
+  let x = '<div class="heap' + (small ? ' sm' : '') + '" style="grid-template-columns:repeat(' + n + ',minmax(0,1fr))">';
+  for (const [off, size] of h.blocks) {
+    const nm = s.names && s.names[off];
+    if (nm) x += '<div class="hn" style="grid-row:1;grid-column:' + (off / 8 + 1) + ' / span ' + size / 8 + '">' + nm + '</div>';
+  }
+  cells.forEach(([c, a, b], i) => { x += '<div class="hc ' + c + (hl.has(i) ? ' chg' : '') + '" style="grid-row:2;grid-column:' + (i + 1) + '"><span>' + a + '</span><span>' + b + '</span></div>'; });
+  for (const [off, size] of h.blocks) {
+    x += '<div class="ho" style="grid-row:3;grid-column:' + (off / 8 + 1) + '">@' + off + '</div>';
+    if (off === s.cur || off === s.pick) x += '<div class="hb ' + (off === s.pick ? 'pick' : 'cur') + '" style="grid-row:2;grid-column:' + (off / 8 + 1) + ' / span ' + size / 8 + '"></div>';
+  }
+  x += '</div>';
+  if (h.kind === 'exp') x += '<div class="flist">空闲链表：表头' + (h.list.length ? h.list.map(([o, z]) => ' → @' + o + '（' + z + '）').join('') : ' → 空') + '</div>';
+  return x;
+}
+const T = {
+  top(s) {
+    return '<div class="hhead"><b>堆</b><span>堆大小 ' + s.heap.H + ' 字节　每格 8 字节</span>' +
+      '<span class="lg"><i class="ah"></i>已分配块头部、脚部 <i class="ap"></i>有效载荷 <i class="fh"></i>空闲块头部、脚部' + (s.heap.kind === 'exp' ? ' <i class="ptr"></i>链表指针' : '') + ' <i class="hbx"></i>红框：这一步改写的字　灰字：已失效的旧值</span></div>' + heapHtml(s);
+  },
+  left(s, prev) {
+    let h = chips(s.vars, prev && prev.vars);
+    if (s.ops && s.ops.length) h += '<div class="ops"><div class="tt">请求序列</div>' + s.ops.map((o, i) =>
+      '<div class="op' + (i === s.op ? ' cur' : i > s.op ? ' later' : '') + '">' + esc(o) + '</div>').join('') + '</div>';
+    return h;
+  },
+  mid(s, prev, sc) { return {title:CODE_TITLE[sc.code] + ' <small>（第 21 讲附录的代码）</small>', html:codeHtml(CODE[sc.code], s.line, CODE[sc.code].split('\n').length > 24)}; },
+  mini(s) { return heapHtml(s, true); },
+};
+
+/* steps/core.js：专题逐帧页面的公共部分。
+   每个专题提供：TITLE、RULES、SCENES，以及对象 T：
+     T.init(sc)            初始状态（场景用 steps 时）
+     T.left(s, prev, sc)   左栏解说之下的状态 HTML
+     T.mid(s, prev, sc)    中栏 {title, html}
+     T.top(s, prev, sc)    （可选）横跨左、中两栏的一行，例如堆
+   场景：{name, intro:{know, why, exam}, steps:[{say, rules, f} | {ask, opts, ans, why, rules}]}
+         或者直接给出 frames（由脚本根据实测生成）。 */
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const clone = x => JSON.parse(JSON.stringify(x));
+
+function buildFrames(sc) {
+  if (sc.frames) return sc.frames;
+  let s = T.init(sc); const frames = [];
+  if (sc.intro) frames.push({intro:sc.intro, rules:[], s:clone(s), prev:null});
+  for (const st of sc.steps) {
+    if (st.ask) { frames.push({ask:st.ask, opts:st.opts, ans:st.ans, why:st.why, rules:st.rules || [], s:clone(s), prev:null}); continue; }
+    const prev = clone(s);
+    if (T.reset) T.reset(s);
+    st.f(s);
+    frames.push({say:st.say, rules:st.rules || [], s:clone(s), prev});
+  }
+  return frames;
+}
+
+/* 代码与终端 */
+function codeHtml(code, hl, small) {
+  const L = hl === null || hl === undefined ? [] : typeof hl === 'number' ? [[hl, '']] : hl;
+  const lab = {}; L.forEach(([l, t]) => lab[l] = (lab[l] || '') + t);
+  const two = L.length > 1;
+  return '<pre class="code' + (small ? ' small' : '') + '">' + code.split('\n').map((l, i) =>
+    '<span class="ln' + (i + 1 in lab ? ' hl' : '') + '"><i>' + (i + 1) + '</i>' + (two ? '<u>' + (lab[i + 1] || '') + '</u>' : '') + esc(l) + '</span>').join('') + '</pre>';
+}
+function termHtml(out, prevOut) {
+  const old = prevOut === null || prevOut === undefined ? out.length : prevOut.length;
+  const fmt = t => esc(t).replace(/\n/g, '<br>');
+  return '<div class="term">$ ./a.out<br>' + fmt(out.slice(0, old)) + '<span class="new">' + fmt(out.slice(old)) + '</span></div>';
+}
+/* 一组“名称 值”小块；值变了加红框 */
+function chips(vars, prevVars) {
+  if (!vars || !vars.length) return '';
+  return '<div class="vars">' + vars.map(([k, v]) => {
+    const q = prevVars && prevVars.find(x => x[0] === k);
+    return '<div class="var' + (prevVars && (!q || q[1] !== v) ? ' chg' : '') + '"><b>' + k + '</b><span>' + v + '</span></div>';
+  }).join('') + '</div>';
+}
+/* 小表格：{title, cols, rows, hi:[行号]}；与上一帧逐格比较 */
+function tableHtml(t, q) {
+  return '<div class="tbl"><div class="tt">' + t.title + '</div><table class="grid-t"><tr>' + t.cols.map(c => '<th>' + c + '</th>').join('') + '</tr>' +
+    t.rows.map((r, i) => '<tr class="' + ((t.hi || []).includes(i) ? 'hi' : '') + '">' + r.map((c, j) => {
+      const old = q && q.rows[i] ? q.rows[i][j] : undefined;
+      return '<td class="' + (q && old !== c ? 'chg' : '') + '">' + c + '</td>';
+    }).join('') + '</tr>').join('') + '</table></div>';
+}
+
+/* ---------- 渲染 ---------- */
+let sc = 0, fi = 0, answered = {};
+const SC = SCENES.map(x => ({...x, frames:buildFrames(x)}));
+document.title = TITLE;
+if (typeof WIDE !== 'undefined' && WIDE) document.querySelector('.grid').classList.add('wide');
+$('h1').textContent = TITLE;
+$('rules').innerHTML = Object.entries(RULES).map(([k, v]) => '<li id="rule-' + k + '"><b>' + k + '</b><span>' + v + '</span></li>').join('');
+$('tabs').innerHTML = SC.map((x, i) => '<button type="button" data-i="' + i + '">' + (i + 1) + ' ' + x.name + '</button>').join('');
+$('tabs').querySelectorAll('button').forEach(b => b.onclick = () => { sc = +b.dataset.i; fi = 0; render(); fit(); if (document.body.classList.contains('comic')) comic(); });
+
+function render() {
+  const S = SC[sc], F = S.frames[fi], s = F.s, prev = F.prev;
+  const num = []; let c = 0; S.frames.forEach(f => num.push(f.ask || f.intro ? 0 : ++c));
+  $('tabs').querySelectorAll('button').forEach((b, i) => b.classList.toggle('cur', i === sc));
+  $('dots').innerHTML = S.frames.map((f, i) =>
+    '<button type="button" class="' + (f.ask ? 'q ' : '') + (i === fi ? 'cur' : i < fi ? 'done' : '') + '" data-i="' + i + '" title="' + (f.intro ? '知识点概览' : f.ask ? '先猜一猜' : '第 ' + num[i] + ' 帧') + '">' + (f.intro ? '概' : f.ask ? '?' : num[i]) + '</button>').join('');
+  $('dots').querySelectorAll('button').forEach(b => b.onclick = () => { fi = +b.dataset.i; render(); });
+
+  const tags = r => r.length ? '<div class="tags">' + r.map(x => '<span class="tag">' + x + '</span>').join('') + '</div>' : '';
+  const say = $('say');
+  if (F.intro) {
+    say.className = 'say intro';
+    say.innerHTML = '<div class="no">知识点概览</div><div class="intro">' +
+      '<h4>涉及的知识点</h4><ul>' + F.intro.know.map(x => '<li>' + x + '</li>').join('') + '</ul>' +
+      '<h4>为什么用这个例子</h4><p>' + F.intro.why + '</p>' +
+      '<h4>考试怎么考</h4><p>' + F.intro.exam + '</p></div>';
+  } else if (F.ask) {
+    const key = sc + ':' + fi, a = answered[key];
+    say.className = 'say ask';
+    say.innerHTML = '<div class="no">先猜一猜（可以跳过）</div><div class="txt q">' + F.ask + '</div><div class="opts">' +
+      F.opts.map((o, i) => '<button type="button" data-i="' + i + '" class="' + (a === undefined ? '' : i === F.ans ? 'right' : i === a ? 'wrong' : '') + '">' + String.fromCharCode(65 + i) + '. ' + o + '</button>').join('') + '</div>' +
+      (a === undefined
+        ? '<div class="skip">不想猜？<a id="skip">直接看结果 →</a></div>'
+        : '<div class="why">' + (a === F.ans ? '✓ 对。' : '✗ 答案是 ' + String.fromCharCode(65 + F.ans) + '。') + F.why + '</div>' + tags(F.rules));
+    say.querySelectorAll('.opts button').forEach(b => b.onclick = () => { answered[key] = +b.dataset.i; render(); });
+    const sk = $('skip'); if (sk) sk.onclick = () => $('next').click();
+  } else {
+    say.className = 'say';
+    say.innerHTML = '<div class="no">第 ' + num[fi] + ' / ' + c + ' 帧</div><div class="txt">' + F.say + '</div>' + tags(F.rules);
+  }
+  const use = new Set(F.ask && answered[sc + ':' + fi] === undefined ? [] : F.rules);
+  Object.keys(RULES).forEach(k => $('rule-' + k).classList.toggle('use', use.has(k)));
+
+  $('state').innerHTML = T.left(s, prev, S);
+  const m = T.mid(s, prev, S);
+  $('midT').innerHTML = m.title;
+  $('mid').innerHTML = m.html;
+  if (T.top) { $('topP').style.display = ''; $('topBody').innerHTML = T.top(s, prev, S); }
+  fitCode();
+
+  $('prev').disabled = fi === 0;
+  $('next').disabled = fi === S.frames.length - 1;
+  $('next').textContent = F.ask ? '看结果 →' : F.intro ? '开始 →' : '下一帧 →';
+}
+$('prev').onclick = () => { if (fi > 0) { fi--; render(); } };
+$('next').onclick = () => { if (fi < SC[sc].frames.length - 1) { fi++; render(); } };
+document.addEventListener('keydown', e => {
+  if (document.body.classList.contains('comic')) return;
+  if (e.key === 'ArrowRight') $('next').click();
+  if (e.key === 'ArrowLeft') $('prev').click();
+});
+
+/* 代码字号随栏宽缩放，避免横向滚动（汉字按 2 个字符计） */
+function fitCode() {
+  document.querySelectorAll('.live pre.code').forEach(p => {
+    let fs = 12.8; p.style.fontSize = fs + 'px';
+    while (p.scrollWidth > p.clientWidth + 1 && fs > 10) { fs -= 0.3; p.style.fontSize = fs + 'px'; }
+  });
+}
+window.addEventListener('resize', fitCode);
+
+/* 三栏等高，填满窗口 */
+function fit() {
+  const g = document.querySelector('.grid');
+  if (window.innerWidth <= 1000) { g.style.height = ''; return; }
+  g.style.height = Math.max(560, window.innerHeight - g.getBoundingClientRect().top - window.scrollY - 14) + 'px';
+}
+window.addEventListener('resize', fit);
+
+/* 全部帧：同一份帧数据的静态版本，可打印 */
+function comic() {
+  const S = SC[sc];
+  $('strip').innerHTML = S.frames.filter(f => !f.ask && !f.intro).map((f, i) =>
+    '<div class="fr"><div class="no">' + (i + 1) + (f.rules.length ? ' · ' + f.rules.join(' ') : '') + '</div><div class="ft">' + f.say + '</div>' +
+    (T.mini ? T.mini(f.s, f.prev, S) : '') + '</div>').join('');
+}
+$('comicBtn').onclick = () => { document.body.classList.add('comic'); comic(); };
+$('liveBtn').onclick = () => { document.body.classList.remove('comic'); render(); fit(); };
+
+render(); fit();
+
+</script>
+<script data-goatcounter="https://aobakaoyangtui.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

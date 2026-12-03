@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>专题</title>
+<style>
+
+:root{
+  --bg:#ffffff; --fg:#222; --muted:#5f6670; --line:#d9dee5; --head:#1F3864; --accent:#2E75B6;
+  --side:#f6f8fa; --card:#ffffff; --code:#f7f8fa;
+  --hl:#FFE699; --hl-bd:#c99a00;
+  --chg:#d32f2f; --on:#BDD7EE; --on-fg:#1f4e79;
+  --user:#C5E0B4; --kern:#F8CBAD; --sleep:#E7E6E6;
+  --ok:#2e7d32; --bad:#c62828;
+  --tag-bg:#eaf3fc; --tag-bd:#b8d4f0; --tag-fg:#1f4e79;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#16181c; --fg:#e3e3e3; --muted:#a3abb7; --line:#33373e; --head:#8db4e8; --accent:#6aa7e0;
+    --side:#1d2026; --card:#1f232b; --code:#1a1d23;
+    --hl:#5c4a12; --hl-bd:#e6c24d;
+    --chg:#ff6b6b; --on:#2c4a6b; --on-fg:#cfe4fb;
+    --user:#2f4a2a; --kern:#5a3624; --sleep:#33363c;
+    --ok:#81c784; --bad:#ef9a9a;
+    --tag-bg:#1e2e40; --tag-bd:#3a5c82; --tag-fg:#a5cdf5;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0; background:var(--bg); color:var(--fg);
+  font:15px/1.6 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; padding:12px 16px 12px;}
+.wrap{max-width:1360px; margin:0 auto;}
+button{font:inherit; cursor:pointer;}
+
+/* 顶栏 */
+.top{display:flex; align-items:center; gap:10px 14px; flex-wrap:wrap; margin-bottom:10px;}
+.top h1{font-size:21px; color:var(--head); margin:0 6px 0 0;}
+.tabs{display:flex; flex-wrap:wrap; gap:6px; flex:1;}
+.tabs button, .btn{font-size:14px; font-weight:600; padding:5px 12px; border-radius:7px;
+  border:1px solid var(--line); background:var(--bg); color:var(--fg);}
+.tabs button.cur{background:var(--accent); border-color:var(--accent); color:#fff;}
+.btn:disabled{opacity:.35; cursor:default;}
+.btn.pri{background:var(--accent); border-color:var(--accent); color:#fff;}
+
+/* 帧条 */
+.bar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;}
+.dots{display:flex; gap:4px; flex-wrap:wrap; flex:1; min-width:0;}
+.dots button{width:26px; height:26px; border-radius:50%; border:1.5px solid var(--accent); background:var(--card);
+  color:var(--accent); font-size:12px; font-weight:700; padding:0;}
+.dots button.q{border-style:dashed;}
+.dots button.cur{background:var(--accent); color:#fff;}
+.dots button.done{background:var(--tag-bg);}
+.keys{font-size:14px; color:var(--muted);}
+
+/* 三栏 */
+.grid{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,.8fr); gap:12px; align-items:start;}
+.panel{min-width:0; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:11px 13px;}
+.panel h3{margin:0 0 8px; font-size:15px; color:var(--head);}
+.panel h3 small{font-size:14px; font-weight:400; color:var(--muted); margin-left:6px;}
+
+/* 解说 */
+.say{border-left:4px solid var(--accent); background:var(--side); border-radius:0 8px 8px 0; padding:9px 12px; margin-bottom:12px; min-height:104px;}
+.say .no{font-size:14px; color:var(--muted); font-weight:600;}
+.say .txt{font-size:16.5px; line-height:1.6;}
+.say.ask{border-left-color:var(--hl-bd);}
+.say.ask .no{color:var(--hl-bd);}
+.say .q{font-weight:700;}
+.opts{display:flex; flex-direction:column; gap:6px; margin-top:8px;}
+.opts button{font-size:15px; text-align:left; padding:6px 11px; border-radius:7px; border:1px solid var(--line);
+  background:var(--card); color:var(--fg);}
+.opts button:hover{border-color:var(--accent);}
+.opts button.right{border:2px solid var(--ok); color:var(--ok); font-weight:700;}
+.opts button.wrong{border-color:var(--bad); color:var(--bad); text-decoration:line-through;}
+.skip{margin-top:8px; font-size:14.5px; color:var(--muted);}
+.skip a{color:var(--accent); font-weight:700; cursor:pointer; text-decoration:underline;}
+.why{margin-top:8px; font-size:15px;}
+.tags{margin-top:6px; display:flex; gap:5px; flex-wrap:wrap;}
+.tag{font-size:13px; font-weight:700; padding:0 8px; border-radius:5px; background:var(--tag-bg); border:1px solid var(--tag-bd); color:var(--tag-fg);}
+
+/* 状态 */
+.proc{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px; font-size:15px;}
+.badge{font-size:14px; font-weight:700; padding:2px 10px; border-radius:6px; border:2px solid transparent;}
+.badge.user{background:var(--user);} .badge.kern{background:var(--kern);} .badge.sleep{background:var(--sleep);}
+.badge.chg{border-color:var(--chg);}
+table.bits{border-collapse:separate; border-spacing:5px; margin:-5px;}
+table.bits th{font-weight:600; color:var(--muted); font-size:13.5px; text-align:center; line-height:1.3;}
+table.bits th.r{text-align:right; padding-right:4px; color:var(--fg); font-size:14.5px;}
+table.bits td{width:66px; height:36px; text-align:center; border:1.5px solid var(--line); border-radius:6px;
+  font:700 17px Menlo,"Courier New",monospace; transition:background .25s;}
+table.bits td.one{background:var(--on); color:var(--on-fg);}
+table.bits td.chg{border:3px solid var(--chg);}
+table.bits tr.pnb td{border-style:dashed;}
+table.bits tr.pnb.off td{opacity:.3;}
+.kids{display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;}
+.kid{border:1.5px solid var(--line); border-radius:8px; padding:3px 10px; font-size:15px; font-weight:700; min-width:84px; text-align:center;}
+.kid b{display:block; font-size:13px; font-weight:600; color:var(--muted);}
+.kid.run{background:var(--user);} .kid.zomb{background:var(--kern);} .kid.gone{background:var(--sleep); color:var(--muted);}
+.kid.chg{border:3px solid var(--chg);}
+
+/* 代码 */
+pre.code{margin:0; background:var(--code); border-radius:7px; padding:5px 0; overflow-x:auto;
+  font:12.8px/1.5 Menlo,"Courier New",monospace;}
+pre.code .ln{display:block; padding:0 10px 0 4px; border-left:4px solid transparent; white-space:pre;}
+pre.code .ln i{display:inline-block; width:1.7em; color:var(--muted); font-style:normal; text-align:right; margin-right:8px;}
+pre.code.small{font-size:11.8px;}
+pre.code .ln.hl{background:var(--hl); border-left-color:var(--hl-bd); font-weight:700;}
+.term{margin-top:8px; background:#1e1e1e; color:#e8e8e8; border-radius:7px; padding:5px 10px; min-height:52px;
+  font:13.5px/1.55 Menlo,"Courier New",monospace;}
+.term .new{color:#ffd54f; font-weight:700;}
+
+/* 规则卡 */
+.rules ol{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:6px;}
+.rules li{font-size:14.5px; line-height:1.45; padding:4px 9px; border-radius:7px; border:1.5px solid var(--line);}
+.rules li b{display:inline-block; min-width:2.2em; color:var(--accent);}
+.rules li em{font-style:normal; font-weight:700;}
+.rules li.use{background:var(--hl); border-color:var(--hl-bd);}
+
+.nav{display:flex; gap:8px; justify-content:flex-end; margin-top:10px;}
+
+/* 连环画 */
+.strip{display:none; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:10px;}
+.strip .fr{border:1px solid var(--line); border-radius:8px; padding:8px 10px; background:var(--card); font-size:14.5px;}
+.strip .fr .no{font-size:13.5px; color:var(--muted); font-weight:700;}
+.strip table.bits td{width:44px; height:26px; font-size:14px;}
+.strip .mini{margin-top:6px;}
+body.comic .live{display:none;} body.comic .strip{display:grid;}
+body.comic #liveBtn{display:inline-block !important;}
+
+@media (max-width:1000px){
+  .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+  .rules{grid-column:1 / -1;}
+}
+@media (max-width:700px){
+  .grid{grid-template-columns:minmax(0,1fr);}
+  .keys{display:none;}
+  .dots{flex-basis:100%;}
+  .top{flex-direction:column; align-items:flex-start;}
+}
+@media print{ .tabs,.bar,.nav,.btn{display:none !important;} }
+
+/* 等高三栏，填满一屏 */
+.grid{align-items:stretch;}
+.grid > .panel{display:flex; flex-direction:column; overflow:auto;}
+.codewrap{flex:1; display:flex; flex-direction:column; min-height:0;}
+pre.code{flex:1;}
+.rules ol{flex:1;}
+.rules li{flex:1; display:flex; align-items:center; gap:6px;}
+.rules li b{flex:none;}
+.tabs button{font-size:13px; padding:3px 7px;}
+.top h1{font-size:20px;}
+.intro h4{margin:6px 0 2px; font-size:14.5px; color:var(--head);}
+.intro p, .intro ul{margin:0 0 2px; font-size:15px;}
+.intro ul{padding-left:20px;}
+.say.intro{border-left-color:var(--ok);}
+.say.intro .no{color:var(--ok);}
+.procs{display:flex; flex-direction:column; gap:10px;}
+.vars{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;}
+.var{border:1.5px solid var(--line); border-radius:8px; padding:3px 10px; font-size:15px;}
+.var b{font-weight:600; color:var(--muted); margin-right:6px; font-size:14px;}
+.var span{font:700 15px Menlo,"Courier New",monospace;}
+.var.chg{border:3px solid var(--chg);}
+.badge.dead{background:var(--sleep); color:var(--muted);}
+pre.code .ln u{display:inline-block; width:1.2em; text-decoration:none; font-family:-apple-system,"PingFang SC",sans-serif; font-size:12px; font-weight:700; color:var(--hl-bd);}
+@media (max-width:1000px){ .grid{height:auto !important;} .grid > .panel{overflow:visible;} }
+.bar a.back{font-size:14px; font-weight:600; color:var(--accent,#2E75B6); text-decoration:none; white-space:nowrap;}
+.bar a.back:hover{text-decoration:underline;}
+
+/* 公共补充 */
+.midwrap{flex:1; display:flex; flex-direction:column; gap:10px; min-height:0;}
+.midwrap pre.code{flex:1;}
+.tbl{margin-top:10px;}
+.tbl .tt{font-size:14px; font-weight:700; color:var(--head); margin-bottom:4px;}
+table.grid-t{border-collapse:collapse; font-size:13.5px;}
+table.grid-t th{font-weight:600; color:var(--muted); font-size:13px; padding:2px 7px; text-align:center; border-bottom:1.5px solid var(--line);}
+table.grid-t td{padding:2px 7px; text-align:center; border:1px solid var(--line); font-family:Menlo,"Courier New",monospace;}
+table.grid-t tr.hi td{background:var(--hl);}
+table.grid-t td.chg{outline:3px solid var(--chg); outline-offset:-3px;}
+.ft{font-size:14.5px;}
+#topP{grid-column:1 / 3;}
+.grid.wide{grid-template-rows:auto minmax(0,1fr);}
+.grid.wide .rules{grid-row:1 / 3; grid-column:3;}
+.strip-w{overflow-x:auto; margin-top:8px;}
+.bits{display:grid; grid-template-columns:repeat(var(--n), minmax(0,1fr)); gap:3px; width:min(100%, calc(var(--n) * 34px)); min-width:calc(var(--n) * 17px);}
+.bc{height:38px; border:1.5px solid var(--line); border-radius:5px; display:flex; flex-direction:column; align-items:center; justify-content:center; font:700 16px Menlo,"Courier New",monospace; position:relative;}
+.bc i{font:700 11px -apple-system,sans-serif; font-style:normal; color:var(--bad); position:absolute; bottom:-15px;}
+.bc.s{background:#F8CBAD; color:#222;} .bc.e{background:#FFE699; color:#222;} .bc.f{background:#BDD7EE; color:#222;}
+.bc.k{background:#C5E0B4; color:#222;} .bc.d{background:var(--sleep); color:var(--muted);}
+.bc.dot{border:none; background:none; font-size:20px;}
+.bc.chg{border:3px solid var(--chg);}
+.bc.hl{box-shadow:0 0 0 3px var(--hl-bd);}
+.bits.grp{margin-top:4px;}
+.bits.grp div{text-align:center; font-size:13px; font-weight:700; border-top:2px solid; padding-top:1px; color:var(--muted);}
+.gl.s{border-color:#d9804a;} .gl.e{border-color:#c99a00;} .gl.f{border-color:#2E75B6;}
+.hx{border-color:var(--line) !important; font:700 15px Menlo,monospace !important; color:var(--head) !important;}
+.bits:has(.bc i){margin-bottom:16px;}
+.hhead{display:flex; gap:12px; align-items:baseline; flex-wrap:wrap; font-size:14px; color:var(--muted);}
+.hhead b{font-size:15px; color:var(--head);}
+.lg i{display:inline-block; width:12px; height:12px; border-radius:3px; vertical-align:-1px; margin:0 3px 0 8px; border:1px solid var(--line);}
+.lg i.s{background:#F8CBAD;} .lg i.e{background:#FFE699;} .lg i.f{background:#BDD7EE;} .lg i.k{background:#C5E0B4;} .lg i.d{background:var(--sleep);}
+.lines{display:flex; flex-direction:column; gap:6px;}
+.ln2{font-size:15.5px; line-height:1.55; padding:4px 10px; border-left:4px solid var(--line); border-radius:0 6px 6px 0; background:var(--side); overflow-wrap:anywhere;}
+.ln2.new{border-left-color:var(--chg); background:var(--hl);}
+.ln2 u{text-decoration:none; color:var(--bad); font-weight:700;}
+.ln2 .m{font-family:Menlo,monospace; font-size:13px; letter-spacing:-.3px;}
+.ln2 code{font:600 14px Menlo,monospace;}
+.ln2 .no{color:var(--bad);} .ln2 .yes{color:var(--ok);}
+.grid.wide{grid-template-columns:minmax(0,.95fr) minmax(0,1.3fr) minmax(0,.8fr);}
+@media (max-width:1000px){ .grid.wide{grid-template-columns:minmax(0,1fr) minmax(0,1fr);} .grid.wide .rules{grid-row:auto; grid-column:1 / -1;} #topP{grid-column:1 / -1;} }
+@media (max-width:700px){ .grid.wide{grid-template-columns:minmax(0,1fr);} }
+@media (prefers-color-scheme: dark){ .ln2.new{color:var(--fg);} }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1 id="h1"></h1>
+    <div class="tabs" id="tabs"></div>
+    <button class="btn" id="liveBtn" type="button" style="display:none">返回</button>
+  </div>
+  <div class="live">
+    <div class="bar">
+      <div class="dots" id="dots"></div>
+      <a class="back" href="../index.html#ics03">← 回到讲义</a><a class="back" href="../index.html#steps">全部专题</a>
+      <button class="btn" id="comicBtn" type="button">全部帧（可打印）</button>
+      <button class="btn" id="prev" type="button">← 上一帧</button>
+      <button class="btn pri" id="next" type="button">下一帧 →</button>
+    </div>
+    <div class="grid">
+      <div class="panel" id="topP" style="display:none"><div id="topBody"></div></div>
+      <div class="panel">
+        <div class="say" id="say" aria-live="polite"></div>
+        <div id="state"></div>
+      </div>
+      <div class="panel">
+        <h3 id="midT"></h3>
+        <div class="midwrap" id="mid"></div>
+      </div>
+      <div class="panel rules">
+        <h3>规则卡 <small>本帧用到的高亮</small></h3>
+        <ol id="rules"></ol>
+      </div>
+    </div>
+  </div>
+  <div class="strip" id="strip"></div>
+</div>
+<script>
+const TITLE = '浮点数专题';
+const WIDE = true;
+const RULES = {
+  R1:'<em>表示</em>：V = (−1)<sup>s</sup> × M × 2<sup>E</sup>；字段 s | exp | frac',
+  R2:'<em>规格化</em>（exp 非全 0 非全 1）：E = exp − Bias，M = 1.frac',
+  R3:'<em>非规格化</em>（exp 全 0）：E = 1 − Bias，M = 0.frac',
+  R4:'<em>特殊值</em>（exp 全 1）：frac = 0 为 ±∞，否则为 NaN',
+  R5:'<em>Bias</em> = 2<sup>k−1</sup> − 1：float 127，double 1023',
+  R6:'<em>向偶数舍入</em>：超过一半进位，不到一半舍去，恰好一半让最低位为 0',
+  R7:'<em>G、R、S</em>：R = 1 且（S = 1 或 G = 1）时进位',
+  R8:'<em>再规格化</em>：尾数进位成 10.0… 时右移一位，E 加 1',
+  R9:'<em>运算</em>：先求精确结果再舍入；加法先对阶；不满足结合律',
+  R10:'<em>类型转换</em>：int→float 可能舍入；int→double 精确；double→float 可能舍入',
+};
+
+/* 位串：cells = [{b, c, t}]，c 为样式（s、e、f、k、d、dot、x），t 为下方标签 */
+const bin = (n, w) => n.toString(2).padStart(w, '0');
+function fbits(hex, k, n) {
+  k = k || 8; n = n || 23;
+  const w = 1 + k + n, v = BigInt(hex), b = v.toString(2).padStart(w, '0');
+  return {cells:b.split('').map((x, i) => ({b:x, c:i === 0 ? 's' : i <= k ? 'e' : 'f'})), groups:[[0, 0, 's'], [1, k, 'exp'], [k + 1, w - 1, 'frac']], hex:w === 32};
+}
+function blank32() { return {cells:Array.from({length:32}, (_, i) => ({b:'', c:i === 0 ? 's' : i <= 8 ? 'e' : 'f'})), groups:[[0, 0, 's'], [1, 8, 'exp'], [9, 31, 'frac']], hex:true}; }
+/* 二进制小数：keep 位保留，后面的丢弃；tags 标出 G、R、S */
+function rbits(str, keepTo, tags) {
+  let idx = 0;
+  const cells = str.split('').map(ch => {
+    if (ch === '.' || ch === '|') return {b:ch, c:'dot'};
+    const c = {b:ch, c:idx < keepTo ? 'k' : 'd'}; idx++; return c;
+  });
+  let j = 0;
+  cells.forEach(c => { if (c.c !== 'dot') { const t = tags && tags[j]; if (t) c.t = t; j++; } });
+  return {cells, groups:[]};
+}
+
+function stripHtml(st, prev) {
+  if (!st) return '';
+  const P = prev && prev.cells.length === st.cells.length ? prev.cells : null;
+  let h = '<div class="bits">' + st.cells.map((c, i) =>
+    '<div class="bc ' + c.c + (P && P[i].b !== c.b ? ' chg' : '') + (c.hl ? ' hl' : '') + '"><span>' + (c.b === '' ? '&nbsp;' : c.b) + '</span>' + (c.t ? '<i>' + c.t + '</i>' : '') + '</div>').join('') + '</div>';
+  if (st.groups.length) {
+    h += '<div class="bits grp">' + st.groups.map(g => '<div class="gl ' + st.cells[g[0]].c + '" style="grid-column:' + (g[0] + 1) + ' / ' + (g[1] + 2) + '">' + g[2] + '</div>').join('') + '</div>';
+  }
+  if (st.hex && st.cells.every(c => c.b !== '')) {
+    const b = st.cells.map(c => c.b).join('');
+    h += '<div class="bits grp">' + [0, 1, 2, 3, 4, 5, 6, 7].map(i => '<div class="hx" style="grid-column:' + (4 * i + 1) + ' / ' + (4 * i + 5) + '">' + parseInt(b.slice(4 * i, 4 * i + 4), 2).toString(16).toUpperCase() + '</div>').join('') + '</div>';
+  }
+  return '<div class="strip-w" style="--n:' + st.cells.length + '">' + h + '</div>';
+}
+
+const T = {
+  init() { return {strip:null, vars:[], lines:[], title:''}; },
+  top(s, prev) { return '<div class="hhead"><b>' + (s.title || '位模式') + '</b><span class="lg"><i class="s"></i>符号 s <i class="e"></i>exp <i class="f"></i>frac <i class="k"></i>保留的位 <i class="d"></i>舍去的位</span></div>' + stripHtml(s.strip, prev && prev.strip); },
+  left(s, prev) { return chips(s.vars, prev && prev.vars); },
+  mid(s, prev) {
+    const n = prev ? prev.lines.length : s.lines.length;
+    return {title:'推导', html:'<div class="lines">' + s.lines.map((l, i) => '<div class="ln2' + (i >= n ? ' new' : '') + '">' + l + '</div>').join('') + '</div>'};
+  },
+  mini(s) { return s.strip ? stripHtml(s.strip, null) : ''; },
+};
+const V = (s, k, v) => { const i = s.vars.findIndex(x => x[0] === k); if (i < 0) s.vars.push([k, v]); else s.vars[i][1] = v; };
+const L = (s, t) => s.lines.push(t);
+const fill = (s, hex, from, to) => { const f = fbits(hex); for (let i = from; i <= to; i++) s.strip.cells[i].b = f.cells[i].b; };
+
+/* 微型格式（k = 4，n = 3，Bias = 7）的一帧 */
+const tiny = (bits, val, how) => s => { s.strip = fbits('0b' + bits, 4, 3); s.title = '8 位微型格式（k = 4，n = 3，Bias = 7）'; L(s, '<code>' + bits.slice(0, 1) + ' ' + bits.slice(1, 5) + ' ' + bits.slice(5) + '</code>：' + how + ' = <b>' + val + '</b>'); };
+
+const SCENES = [
+{name:'编码 15213.0', intro:{know:['十进制转二进制', '规格化：写成 1.xxx × 2^E', 'exp = E + Bias，frac 去掉开头的 1'],
+  why:'课件上的例子：整数 15213 转成 float。手算编码的每一步都在这里。',
+  exam:'给一个数，写出 float 的位模式或十六进制。'},
+ steps:[
+  {say:'把 15213 写成二进制：11101101101101，共 14 位。', rules:['R1'], f:s => { s.strip = blank32(); s.title = 'float 的 32 位'; L(s, '15213 = 11101101101101<sub>2</sub>'); }},
+  {say:'规格化：小数点左移 13 位，写成 1.1101101101101 × 2<sup>13</sup>。于是 M = 1.1101101101101<sub>2</sub>，E = 13。', rules:['R1', 'R2'],
+   f:s => { L(s, '= 1.1101101101101<sub>2</sub> × 2<sup>13</sup>　→　M = 1.1101101101101<sub>2</sub>，E = 13'); V(s, 'E', '13'); V(s, 'M', '1.1101101101101₂'); }},
+  {say:'正数，符号位 s = 0。', rules:['R1'], f:s => { fill(s, '0x466DB400', 0, 0); V(s, 's', '0'); L(s, 's = 0'); }},
+  {ask:'exp 字段的值是多少？', opts:['13', '140', '141', '126'], ans:1, why:'exp = E + Bias = 13 + 127 = 140。', rules:['R2', 'R5']},
+  {say:'exp = E + Bias = 13 + 127 = 140 = 10001100<sub>2</sub>。', rules:['R2', 'R5'], f:s => { fill(s, '0x466DB400', 1, 8); V(s, 'exp', '140'); L(s, 'exp = 13 + 127 = 140 = 10001100<sub>2</sub>'); }},
+  {say:'frac：去掉开头的 1，小数部分 1101101101101 共 13 位，后面补 10 个 0 凑满 23 位。', rules:['R2'],
+   f:s => { fill(s, '0x466DB400', 9, 31); L(s, 'frac = 1101101101101 0000000000'); }},
+  {say:'四位一组读出十六进制：<b>0x466DB400</b>。实测 15213.0f 的位模式正是如此。', rules:['R1'], f:s => { V(s, '十六进制', '0x466DB400'); L(s, '0100 0110 0110 1101 1011 0100 0000 0000 = <b>0x466DB400</b>'); }},
+ ]},
+
+{name:'解码', intro:{know:['按 1 + 8 + 23 切开', '先看 exp 判断类型', '规格化数的 E、M'],
+  why:'课件 p.18–20 的例 1：0xC0A00000。',
+  exam:'给十六进制位模式，求它表示的数。'},
+ steps:[
+  {say:'0xC0A00000 写成二进制，按 s | exp | frac 切开。', rules:['R1'], f:s => { s.strip = fbits('0xC0A00000'); s.title = 'float 0xC0A00000'; L(s, '0xC0A00000 = 1 10000001 01000000000000000000000'); }},
+  {say:'s = 1：负数。', rules:['R1'], f:s => { s.strip.cells[0].hl = 1; V(s, 's', '1'); L(s, 's = 1，负数'); }},
+  {ask:'这个数属于哪一类？', opts:['规格化数', '非规格化数', '特殊值'], ans:0, why:'exp = 10000001 = 129，既不全 0 也不全 1。', rules:['R2']},
+  {say:'exp = 10000001 = 129，既非全 0 也非全 1，是规格化数。E = 129 − 127 = 2。', rules:['R2', 'R5'],
+   f:s => { s.strip.cells.forEach((c, i) => c.hl = i >= 1 && i <= 8 ? 1 : 0); V(s, 'exp', '129'); V(s, 'E', '2'); L(s, 'exp = 129，规格化：E = 129 − 127 = 2'); }},
+  {say:'frac = 0100…0，M = 1.01<sub>2</sub> = 1.25。', rules:['R2'], f:s => { s.strip.cells.forEach((c, i) => c.hl = i >= 9 ? 1 : 0); V(s, 'M', '1.25'); L(s, 'M = 1.01<sub>2</sub> = 1 + 1/4 = 1.25'); }},
+  {say:'V = −1.25 × 2<sup>2</sup> = <b>−5.0</b>（实测一致）。', rules:['R1'], f:s => { s.strip.cells.forEach(c => c.hl = 0); V(s, 'V', '−5.0'); L(s, 'V = (−1)<sup>1</sup> × 1.25 × 2<sup>2</sup> = <b>−5.0</b>'); }},
+ ]},
+
+{name:'非规格化数', intro:{know:['exp 全 0 的非规格化数', 'E = 1 − Bias 而不是 −Bias', 'M 没有隐含的 1'],
+  why:'课件 p.21–22 的例 2：0x001C0000。（课件 p.21 残留了例 1 的文字，以 p.22 为准。）',
+  exam:'解码非规格化数；说明为什么 E 取 1 − Bias。'},
+ steps:[
+  {say:'0x001C0000 切开：s = 0，exp = 00000000，frac = 0011100…0。', rules:['R1'], f:s => { s.strip = fbits('0x001C0000'); s.title = 'float 0x001C0000'; L(s, '0x001C0000 = 0 00000000 00111000000000000000000'); V(s, 's', '0'); }},
+  {ask:'E 是多少？', opts:['−127', '−126', '0'], ans:1, why:'非规格化数 E = 1 − Bias = −126，与最小的规格化数相同，两类数才能平滑衔接。', rules:['R3']},
+  {say:'exp 全 0：<b>非规格化数</b>。E = 1 − 127 = −126（不是 0 − 127）。', rules:['R3', 'R5'], f:s => { s.strip.cells.forEach((c, i) => c.hl = i >= 1 && i <= 8 ? 1 : 0); V(s, 'E', '−126'); L(s, 'exp 全 0，非规格化：E = 1 − 127 = −126'); }},
+  {say:'M 没有隐含的 1：M = 0.00111<sub>2</sub> = 7/32。', rules:['R3'], f:s => { s.strip.cells.forEach((c, i) => c.hl = i >= 9 ? 1 : 0); V(s, 'M', '7/32'); L(s, 'M = 0.00111<sub>2</sub> = 7/32'); }},
+  {say:'V = 7/32 × 2<sup>−126</sup> = 7 × 2<sup>−131</sup> ≈ <b>2.571 × 10<sup>−39</sup></b>（实测一致）。', rules:['R1'],
+   f:s => { s.strip.cells.forEach(c => c.hl = 0); V(s, 'V', '7×2⁻¹³¹ ≈ 2.571e−39'); L(s, 'V = 7/32 × 2<sup>−126</sup> = 7 × 2<sup>−131</sup> ≈ <b>2.571 × 10<sup>−39</sup></b>'); }},
+ ]},
+
+{name:'特殊值与边界', intro:{know:['±∞、NaN、±0', '最小的非规格化数与最大的规格化数'],
+  why:'这些位模式是考试里的常客，逐个解码一遍。',
+  exam:'判断位模式代表什么；写出最大、最小的 float。'},
+ steps:[
+  {say:'exp 全 1、frac 全 0：<b>+∞</b>。1.0/0.0 的结果就是它。', rules:['R4'], f:s => { s.strip = fbits('0x7F800000'); s.title = 'float 0x7F800000'; L(s, '0x7F800000：exp 全 1，frac = 0 → <b>+∞</b>'); }},
+  {say:'符号位改成 1：<b>−∞</b>。', rules:['R4'], f:s => { s.strip = fbits('0xFF800000'); s.title = 'float 0xFF800000'; L(s, '0xFF800000 → <b>−∞</b>'); }},
+  {ask:'0x7F800001 表示什么？', opts:['+∞', 'NaN', '最大的规格化数'], ans:1, why:'exp 全 1 且 frac ≠ 0，就是 NaN。', rules:['R4']},
+  {say:'exp 全 1、frac ≠ 0：<b>NaN</b>。0.0/0.0、sqrt(−1) 得到 NaN（这里是 0x7FC00000）。', rules:['R4'], f:s => { s.strip = fbits('0x7FC00000'); s.title = 'float 0x7FC00000'; L(s, '0x7FC00000：exp 全 1，frac ≠ 0 → <b>NaN</b>'); }},
+  {say:'只有符号位是 1：<b>−0.0</b>。它与 +0.0 比较相等，但位模式不同。', rules:['R3'], f:s => { s.strip = fbits('0x80000000'); s.title = 'float 0x80000000'; L(s, '0x80000000 → <b>−0.0</b>'); }},
+  {say:'最小的正数：非规格化，frac 只有最低位是 1，2<sup>−23</sup> × 2<sup>−126</sup> = 2<sup>−149</sup> ≈ 1.4 × 10<sup>−45</sup>。', rules:['R3'],
+   f:s => { s.strip = fbits('0x00000001'); s.title = 'float 0x00000001'; L(s, '0x00000001 → 2<sup>−149</sup> ≈ <b>1.4 × 10<sup>−45</sup></b>'); }},
+  {say:'最大的有限数：exp = 254，frac 全 1，(2 − 2<sup>−23</sup>) × 2<sup>127</sup> ≈ 3.4 × 10<sup>38</sup>。', rules:['R2'],
+   f:s => { s.strip = fbits('0x7F7FFFFF'); s.title = 'float 0x7F7FFFFF'; L(s, '0x7F7FFFFF → (2 − 2<sup>−23</sup>) × 2<sup>127</sup> ≈ <b>3.4 × 10<sup>38</sup></b>'); }},
+ ]},
+
+{name:'8 位微型格式', intro:{know:['小格式里看清三类数的分布', '非规格化与规格化的衔接', '数轴上越远越稀'],
+  why:'课件 p.25–26 的 8 位格式（1 位符号、4 位 exp、3 位 frac）。位数少，所有值都能手算。',
+  exam:'给一个小格式（如 2.87 的半精度、自测题的 6 位格式），求最大、最小值或某个位模式的值。'},
+ steps:[
+  {say:'最小的正数：exp = 0000，非规格化，E = 1 − 7 = −6，M = 0.001<sub>2</sub> = 1/8。', rules:['R3', 'R5'], f:tiny('00000001', '1/512', '1/8 × 2<sup>−6</sup>')},
+  {say:'最大的非规格化数：M = 0.111<sub>2</sub> = 7/8。', rules:['R3'], f:tiny('00000111', '7/512', '7/8 × 2<sup>−6</sup>')},
+  {say:'最小的规格化数：exp = 0001，E = 1 − 7 = −6，M = 1.000。它比上一个数正好大 1/512——两类数平滑衔接，这正是非规格化数取 E = 1 − Bias 的原因。', rules:['R2', 'R3'], f:tiny('00001000', '8/512', '1 × 2<sup>−6</sup>')},
+  {say:'exp = 0110：E = 6 − 7 = −1，M = 1.110<sub>2</sub> = 1.75。', rules:['R2'], f:tiny('00110110', '7/8', '1.75 × 2<sup>−1</sup>')},
+  {say:'exp = 0111：E = 0，M = 1，值为 1。', rules:['R2'], f:tiny('00111000', '1', '1 × 2<sup>0</sup>')},
+  {ask:'这个格式能表示的最大有限数是多少？', opts:['224', '240', '256'], ans:1, why:'exp = 1110（1111 留给特殊值），E = 14 − 7 = 7；frac = 111，M = 1.875。1.875 × 128 = 240。', rules:['R2', 'R4']},
+  {say:'最大的有限数：exp = 1110，E = 7，M = 1.111<sub>2</sub> = 1.875，值为 240。', rules:['R2'], f:tiny('01110111', '240', '1.875 × 2<sup>7</sup>')},
+  {say:'exp = 1111、frac = 0：+∞。从 1/512 到 240，相邻数的间隔随 E 变大而变大。', rules:['R4'], f:tiny('01111000', '+∞', 'exp 全 1，frac = 0')},
+ ]},
+
+{name:'向偶数舍入', intro:{know:['四种舍入方式中默认的向偶数舍入', '“恰好一半”的判断', '二进制小数的舍入'],
+  why:'课件 p.33 的四个例子：都舍入到 1/4（小数点后 2 位）。',
+  exam:'把二进制小数舍入到指定位数；判断进位与否。'},
+ steps:[
+  {say:'十进制里，舍入到整数：1.40 → 1，1.60 → 2，1.50 → 2，2.50 → <b>2</b>，−1.50 → −2。恰好一半时取偶数。', rules:['R6'], f:s => { L(s, '1.40→1　1.60→2　1.50→2　2.50→<b>2</b>　−1.50→−2'); }},
+  {say:'2 3/32 = 10.00011<sub>2</sub>。保留两位小数，舍去的部分 011 不到一半：舍去。', rules:['R6'], f:s => { s.strip = rbits('10.00011', 4); s.title = '舍入到小数点后 2 位'; L(s, '2 3/32 = 10.00<u>011</u> → 10.00 = <b>2</b>（不到一半）'); }},
+  {say:'2 3/16 = 10.00110<sub>2</sub>。舍去部分 110 超过一半：进位。', rules:['R6'], f:s => { s.strip = rbits('10.00110', 4); L(s, '2 3/16 = 10.00<u>110</u> → 10.01 = <b>2 1/4</b>（超过一半）'); }},
+  {ask:'2 7/8 = 10.11100<sub>2</sub> 舍入到 2 位小数是多少？', opts:['10.11（2 3/4）', '11.00（3）'], ans:1, why:'舍去部分 100 恰好一半，保留部分最低位是 1（奇数），进位使它变成偶数：11.00。', rules:['R6']},
+  {say:'2 7/8 = 10.11100<sub>2</sub>。舍去部分 100 <b>恰好一半</b>，保留的最低位是 1，进位变成偶数：11.00 = 3。', rules:['R6'], f:s => { s.strip = rbits('10.11100', 4); L(s, '2 7/8 = 10.11<u>100</u> → 11.00 = <b>3</b>（恰好一半，进位成偶数）'); }},
+  {say:'2 5/8 = 10.10100<sub>2</sub>。也是恰好一半，但保留的最低位已经是 0：舍去，得 10.10 = 2 1/2。', rules:['R6'], f:s => { s.strip = rbits('10.10100', 4); L(s, '2 5/8 = 10.10<u>100</u> → 10.10 = <b>2 1/2</b>（恰好一半，已是偶数）'); }},
+ ]},
+
+{name:'G、R、S 舍入', intro:{know:['规格化、舍入、再规格化三步', 'G、R、S 三个位的含义', '进位后可能要再规格化'],
+  why:'课件附加页（p.44–47）把 8 位无符号整数转成微型格式（3 位 frac）。课件的几处笔误已按规则更正。',
+  exam:'给整数或运算结果，按 G、R、S 判断是否进位，写出最终的值。'},
+ steps:[
+  {say:'13 = 00001101 = 1.101<sub>2</sub> × 2<sup>3</sup>。frac 只有 3 位，舍去部分全是 0（R = 0、S = 0），不进位，结果 13。', rules:['R7'],
+   f:s => { s.strip = rbits('1.101|0000', 4, {3:'G', 4:'R', 5:'S', 6:'S', 7:'S'}); s.title = '规格化后的尾数（| 后面要舍去）'; s.vars = [['值', '13'], ['G R S', '1 0 0'], ['进位', '否']]; L(s, '13 = 1.101<u>0000</u> × 2<sup>3</sup> → 1.101 × 2<sup>3</sup> = <b>13</b>'); }},
+  {say:'17 = 1.0001<sub>2</sub> × 2<sup>4</sup>：R = 1、S = 0，恰好一半；G = 0 是偶数，舍去，结果 16。', rules:['R6', 'R7'],
+   f:s => { s.strip = rbits('1.000|1000', 4, {3:'G', 4:'R', 5:'S', 6:'S', 7:'S'}); s.vars = [['值', '17'], ['G R S', '0 1 0'], ['进位', '否']]; L(s, '17 = 1.000<u>1000</u> × 2<sup>4</sup> → 1.000 × 2<sup>4</sup> = <b>16</b>'); }},
+  {ask:'19 = 1.0011<sub>2</sub> × 2<sup>4</sup>，舍入到 3 位 frac 后是多少？', opts:['18', '19', '20'], ans:2, why:'G = 1、R = 1、S = 0：恰好一半且 G 为奇数，进位：1.010 × 2⁴ = 20。', rules:['R7']},
+  {say:'19：G = 1、R = 1、S = 0。恰好一半但 G 为奇，进位得 1.010 × 2<sup>4</sup> = 20。', rules:['R6', 'R7'],
+   f:s => { s.strip = rbits('1.001|1000', 4, {3:'G', 4:'R', 5:'S', 6:'S', 7:'S'}); s.vars = [['值', '19'], ['G R S', '1 1 0'], ['进位', '是']]; L(s, '19 = 1.001<u>1000</u> × 2<sup>4</sup> → 1.010 × 2<sup>4</sup> = <b>20</b>'); }},
+  {say:'138 = 1.0001010<sub>2</sub> × 2<sup>7</sup>：R = 1、S = 1，超过一半，进位得 1.001 × 2<sup>7</sup> = 144（课件写成 134，有误）。', rules:['R7'],
+   f:s => { s.strip = rbits('1.000|1010', 4, {3:'G', 4:'R', 5:'S', 6:'S', 7:'S'}); s.vars = [['值', '138'], ['G R S', '0 1 1'], ['进位', '是']]; L(s, '138 = 1.000<u>1010</u> × 2<sup>7</sup> → 1.001 × 2<sup>7</sup> = <b>144</b>'); }},
+  {say:'63 = 1.11111<sub>2</sub> × 2<sup>5</sup>：G R S 全是 1，进位后尾数变成 10.000——要<b>再规格化</b>：右移一位，E 加 1，得 1.000 × 2<sup>6</sup> = 64。', rules:['R7', 'R8'],
+   f:s => { s.strip = rbits('1.111|1100', 4, {3:'G', 4:'R', 5:'S', 6:'S', 7:'S'}); s.vars = [['值', '63'], ['G R S', '1 1 1'], ['进位', '是']]; L(s, '63 = 1.111<u>1100</u> × 2<sup>5</sup> → 10.000 × 2<sup>5</sup> = 1.000 × 2<sup>6</sup> = <b>64</b>'); }},
+ ]},
+
+{name:'位级加法', intro:{know:['对阶：小数的尾数右移', '相加后再规格化', '按 G、R、S 舍入'],
+  why:'讲义 3.10 节：16777215 + 2.5。16777215 = 2<sup>24</sup> − 1 恰好在 float 能精确表示全部整数的边界上，一次加法同时触发再规格化和舍入。',
+  exam:'给两个 float，按步骤求和，写出结果的位模式。'},
+ steps:[
+  {say:'x = 16777215 = 1.11…1<sub>2</sub>（小数点后 23 个 1）× 2<sup>23</sup>，位模式 0x4B7FFFFF。', rules:['R2'], f:s => { s.strip = fbits('0x4B7FFFFF'); s.title = 'x = 16777215（0x4B7FFFFF）'; V(s, 'x', '1.11…1₂ × 2²³'); L(s, 'x = 0x4B7FFFFF = 1.<span class="m">11111111111111111111111</span> × 2<sup>23</sup>'); }},
+  {say:'y = 2.5 = 1.01<sub>2</sub> × 2<sup>1</sup>，位模式 0x40200000。', rules:['R2'], f:s => { s.strip = fbits('0x40200000'); s.title = 'y = 2.5（0x40200000）'; V(s, 'y', '1.01₂ × 2¹'); L(s, 'y = 0x40200000 = 1.01 × 2<sup>1</sup>'); }},
+  {say:'对阶：指数相差 22，把 y 的尾数右移 22 位，写成 0.00…0101 × 2<sup>23</sup>。', rules:['R9'], f:s => { L(s, '对阶：y = 0.<span class="m">0000000000000000000001</span>01 × 2<sup>23</sup>'); }},
+  {say:'精确相加：和 = 16777217.5 = 10.000…0001 1<sub>2</sub> × 2<sup>23</sup>，整数部分进位成 10，右移一位规格化：1.000…0001 1 × 2<sup>24</sup>。', rules:['R8', 'R9'],
+   f:s => { V(s, '精确和', '16777217.5'); L(s, '精确和 = 16777217.5 = 1.<span class="m">00000000000000000000000</span>11 × 2<sup>24</sup>'); }},
+  {ask:'把精确和舍入成 float，结果是多少？', opts:['16777216', '16777217', '16777218', '16777217.5'], ans:2,
+   why:'2<sup>24</sup> 以上 float 的间隔是 2。16777217.5 落在 16777216 与 16777218 之间，离 16777218 更近（R = 1、S = 1）。', rules:['R7']},
+  {say:'23 位 frac 全是 0，G = 0；舍去的部分是 11：R = 1、S = 1，超过一半，进位。frac = 00…01。', rules:['R7'],
+   f:s => { s.strip = rbits('1.00000000000000000000000|11', 24, {23:'G', 24:'R', 25:'S'}); s.title = '规格化后的尾数（× 2²⁴）'; L(s, 'G = 0，R = 1，S = 1 → 进位：1.<span class="m">00000000000000000000001</span> × 2<sup>24</sup>'); }},
+  {say:'结果 = (1 + 2<sup>−23</sup>) × 2<sup>24</sup> = <b>16777218</b>，位模式 0x4B800001。实测 16777215.0f + 2.5f 正是如此。', rules:['R2', 'R9'],
+   f:s => { s.strip = fbits('0x4B800001'); s.title = 'x + y = 16777218（0x4B800001）'; V(s, '结果', '16777218'); L(s, 'exp = 24 + 127 = 151 → <b>0x4B800001 = 16777218</b>'); }},
+ ]},
+
+{name:'浮点谜题', intro:{know:['int、float、double 之间的转换', '哪些转换会丢精度', '浮点运算不满足结合律'],
+  why:'课件 p.41 的谜题形式。每个结论都用 C 程序实测过反例。',
+  exam:'判断 C 表达式对所有 x、f、d 是否恒为真；为假时给出反例。'},
+ steps:[
+  {ask:'int x：<code>x == (int)(float)x</code> 恒为真吗？', opts:['恒为真', '不一定'], ans:1, why:'float 只有 24 位有效位，超过 2²⁴ 的整数可能被舍入。', rules:['R10']},
+  {say:'<b>不一定</b>。x = 16777217 = 2<sup>24</sup> + 1，转成 float 舍入为 16777216。', rules:['R10'], f:s => { L(s, '<code>x == (int)(float)x</code>　<b class="no">否</b>　x = 16777217 → 16777216'); }},
+  {ask:'int x：<code>x == (int)(double)x</code> 恒为真吗？', opts:['恒为真', '不一定'], ans:0, why:'double 有 53 位有效位，32 位 int 都能精确表示。', rules:['R10']},
+  {say:'<b>恒为真</b>。double 有 53 位有效位，任何 int 都能精确表示（实测 INT_MAX、INT_MIN 都不变）。', rules:['R10'], f:s => { L(s, '<code>x == (int)(double)x</code>　<b class="yes">是</b>'); }},
+  {ask:'double d：<code>d == (double)(float)d</code> 恒为真吗？', opts:['恒为真', '不一定'], ans:1, why:'double 转 float 可能舍入。', rules:['R10']},
+  {say:'<b>不一定</b>。d = 0.1：(double)(float)0.1 = 0.10000000149011612。', rules:['R10'], f:s => { L(s, '<code>d == (double)(float)d</code>　<b class="no">否</b>　d = 0.1 → 0.10000000149011612'); }},
+  {ask:'<code>2/3 == 2/3.0</code> 为真吗？', opts:['为真', '为假'], ans:1, why:'2/3 是整数除法，结果 0；2/3.0 是 0.666…。', rules:['R10']},
+  {say:'<b>为假</b>。2/3 是整数除法，等于 0。', rules:['R10'], f:s => { L(s, '<code>2/3 == 2/3.0</code>　<b class="no">否</b>　2/3 = 0'); }},
+  {ask:'float f、double d：<code>(f + d) − f == d</code> 恒为真吗？', opts:['恒为真', '不一定'], ans:1, why:'大数加小数时小数被舍掉。', rules:['R9']},
+  {say:'<b>不一定</b>。f = 1e20、d = 1.0：f + d 舍入后仍是 1e20，再减 f 得 0。', rules:['R9'], f:s => { L(s, '<code>(f + d) − f == d</code>　<b class="no">否</b>　f = 1e20，d = 1 → 0'); }},
+  {ask:'float 运算 <code>(3.14 + 1e10) − 1e10</code> 与 <code>3.14 + (1e10 − 1e10)</code> 相等吗？', opts:['相等', '不相等'], ans:1, why:'浮点加法不满足结合律。', rules:['R9']},
+  {say:'<b>不相等</b>：前者是 0，后者是 3.14。3.14 加到 1e10 上时被舍掉了。', rules:['R9'], f:s => { L(s, '<code>(3.14 + 1e10) − 1e10</code> = 0，<code>3.14 + (1e10 − 1e10)</code> = 3.14'); }},
+ ]},
+];
+
+/* steps/core.js：专题逐帧页面的公共部分。
+   每个专题提供：TITLE、RULES、SCENES，以及对象 T：
+     T.init(sc)            初始状态（场景用 steps 时）
+     T.left(s, prev, sc)   左栏解说之下的状态 HTML
+     T.mid(s, prev, sc)    中栏 {title, html}
+     T.top(s, prev, sc)    （可选）横跨左、中两栏的一行，例如堆
+   场景：{name, intro:{know, why, exam}, steps:[{say, rules, f} | {ask, opts, ans, why, rules}]}
+         或者直接给出 frames（由脚本根据实测生成）。 */
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const clone = x => JSON.parse(JSON.stringify(x));
+
+function buildFrames(sc) {
+  if (sc.frames) return sc.frames;
+  let s = T.init(sc); const frames = [];
+  if (sc.intro) frames.push({intro:sc.intro, rules:[], s:clone(s), prev:null});
+  for (const st of sc.steps) {
+    if (st.ask) { frames.push({ask:st.ask, opts:st.opts, ans:st.ans, why:st.why, rules:st.rules || [], s:clone(s), prev:null}); continue; }
+    const prev = clone(s);
+    if (T.reset) T.reset(s);
+    st.f(s);
+    frames.push({say:st.say, rules:st.rules || [], s:clone(s), prev});
+  }
+  return frames;
+}
+
+/* 代码与终端 */
+function codeHtml(code, hl, small) {
+  const L = hl === null || hl === undefined ? [] : typeof hl === 'number' ? [[hl, '']] : hl;
+  const lab = {}; L.forEach(([l, t]) => lab[l] = (lab[l] || '') + t);
+  const two = L.length > 1;
+  return '<pre class="code' + (small ? ' small' : '') + '">' + code.split('\n').map((l, i) =>
+    '<span class="ln' + (i + 1 in lab ? ' hl' : '') + '"><i>' + (i + 1) + '</i>' + (two ? '<u>' + (lab[i + 1] || '') + '</u>' : '') + esc(l) + '</span>').join('') + '</pre>';
+}
+function termHtml(out, prevOut) {
+  const old = prevOut === null || prevOut === undefined ? out.length : prevOut.length;
+  const fmt = t => esc(t).replace(/\n/g, '<br>');
+  return '<div class="term">$ ./a.out<br>' + fmt(out.slice(0, old)) + '<span class="new">' + fmt(out.slice(old)) + '</span></div>';
+}
+/* 一组“名称 值”小块；值变了加红框 */
+function chips(vars, prevVars) {
+  if (!vars || !vars.length) return '';
+  return '<div class="vars">' + vars.map(([k, v]) => {
+    const q = prevVars && prevVars.find(x => x[0] === k);
+    return '<div class="var' + (prevVars && (!q || q[1] !== v) ? ' chg' : '') + '"><b>' + k + '</b><span>' + v + '</span></div>';
+  }).join('') + '</div>';
+}
+/* 小表格：{title, cols, rows, hi:[行号]}；与上一帧逐格比较 */
+function tableHtml(t, q) {
+  return '<div class="tbl"><div class="tt">' + t.title + '</div><table class="grid-t"><tr>' + t.cols.map(c => '<th>' + c + '</th>').join('') + '</tr>' +
+    t.rows.map((r, i) => '<tr class="' + ((t.hi || []).includes(i) ? 'hi' : '') + '">' + r.map((c, j) => {
+      const old = q && q.rows[i] ? q.rows[i][j] : undefined;
+      return '<td class="' + (q && old !== c ? 'chg' : '') + '">' + c + '</td>';
+    }).join('') + '</tr>').join('') + '</table></div>';
+}
+
+/* ---------- 渲染 ---------- */
+let sc = 0, fi = 0, answered = {};
+const SC = SCENES.map(x => ({...x, frames:buildFrames(x)}));
+document.title = TITLE;
+if (typeof WIDE !== 'undefined' && WIDE) document.querySelector('.grid').classList.add('wide');
+$('h1').textContent = TITLE;
+$('rules').innerHTML = Object.entries(RULES).map(([k, v]) => '<li id="rule-' + k + '"><b>' + k + '</b><span>' + v + '</span></li>').join('');
+$('tabs').innerHTML = SC.map((x, i) => '<button type="button" data-i="' + i + '">' + (i + 1) + ' ' + x.name + '</button>').join('');
+$('tabs').querySelectorAll('button').forEach(b => b.onclick = () => { sc = +b.dataset.i; fi = 0; render(); fit(); if (document.body.classList.contains('comic')) comic(); });
+
+function render() {
+  const S = SC[sc], F = S.frames[fi], s = F.s, prev = F.prev;
+  const num = []; let c = 0; S.frames.forEach(f => num.push(f.ask || f.intro ? 0 : ++c));
+  $('tabs').querySelectorAll('button').forEach((b, i) => b.classList.toggle('cur', i === sc));
+  $('dots').innerHTML = S.frames.map((f, i) =>
+    '<button type="button" class="' + (f.ask ? 'q ' : '') + (i === fi ? 'cur' : i < fi ? 'done' : '') + '" data-i="' + i + '" title="' + (f.intro ? '知识点概览' : f.ask ? '先猜一猜' : '第 ' + num[i] + ' 帧') + '">' + (f.intro ? '概' : f.ask ? '?' : num[i]) + '</button>').join('');
+  $('dots').querySelectorAll('button').forEach(b => b.onclick = () => { fi = +b.dataset.i; render(); });
+
+  const tags = r => r.length ? '<div class="tags">' + r.map(x => '<span class="tag">' + x + '</span>').join('') + '</div>' : '';
+  const say = $('say');
+  if (F.intro) {
+    say.className = 'say intro';
+    say.innerHTML = '<div class="no">知识点概览</div><div class="intro">' +
+      '<h4>涉及的知识点</h4><ul>' + F.intro.know.map(x => '<li>' + x + '</li>').join('') + '</ul>' +
+      '<h4>为什么用这个例子</h4><p>' + F.intro.why + '</p>' +
+      '<h4>考试怎么考</h4><p>' + F.intro.exam + '</p></div>';
+  } else if (F.ask) {
+    const key = sc + ':' + fi, a = answered[key];
+    say.className = 'say ask';
+    say.innerHTML = '<div class="no">先猜一猜（可以跳过）</div><div class="txt q">' + F.ask + '</div><div class="opts">' +
+      F.opts.map((o, i) => '<button type="button" data-i="' + i + '" class="' + (a === undefined ? '' : i === F.ans ? 'right' : i === a ? 'wrong' : '') + '">' + String.fromCharCode(65 + i) + '. ' + o + '</button>').join('') + '</div>' +
+      (a === undefined
+        ? '<div class="skip">不想猜？<a id="skip">直接看结果 →</a></div>'
+        : '<div class="why">' + (a === F.ans ? '✓ 对。' : '✗ 答案是 ' + String.fromCharCode(65 + F.ans) + '。') + F.why + '</div>' + tags(F.rules));
+    say.querySelectorAll('.opts button').forEach(b => b.onclick = () => { answered[key] = +b.dataset.i; render(); });
+    const sk = $('skip'); if (sk) sk.onclick = () => $('next').click();
+  } else {
+    say.className = 'say';
+    say.innerHTML = '<div class="no">第 ' + num[fi] + ' / ' + c + ' 帧</div><div class="txt">' + F.say + '</div>' + tags(F.rules);
+  }
+  const use = new Set(F.ask && answered[sc + ':' + fi] === undefined ? [] : F.rules);
+  Object.keys(RULES).forEach(k => $('rule-' + k).classList.toggle('use', use.has(k)));
+
+  $('state').innerHTML = T.left(s, prev, S);
+  const m = T.mid(s, prev, S);
+  $('midT').innerHTML = m.title;
+  $('mid').innerHTML = m.html;
+  if (T.top) { $('topP').style.display = ''; $('topBody').innerHTML = T.top(s, prev, S); }
+  fitCode();
+
+  $('prev').disabled = fi === 0;
+  $('next').disabled = fi === S.frames.length - 1;
+  $('next').textContent = F.ask ? '看结果 →' : F.intro ? '开始 →' : '下一帧 →';
+}
+$('prev').onclick = () => { if (fi > 0) { fi--; render(); } };
+$('next').onclick = () => { if (fi < SC[sc].frames.length - 1) { fi++; render(); } };
+document.addEventListener('keydown', e => {
+  if (document.body.classList.contains('comic')) return;
+  if (e.key === 'ArrowRight') $('next').click();
+  if (e.key === 'ArrowLeft') $('prev').click();
+});
+
+/* 代码字号随栏宽缩放，避免横向滚动（汉字按 2 个字符计） */
+function fitCode() {
+  document.querySelectorAll('.live pre.code').forEach(p => {
+    let fs = 12.8; p.style.fontSize = fs + 'px';
+    while (p.scrollWidth > p.clientWidth + 1 && fs > 10) { fs -= 0.3; p.style.fontSize = fs + 'px'; }
+  });
+}
+window.addEventListener('resize', fitCode);
+
+/* 三栏等高，填满窗口 */
+function fit() {
+  const g = document.querySelector('.grid');
+  if (window.innerWidth <= 1000) { g.style.height = ''; return; }
+  g.style.height = Math.max(560, window.innerHeight - g.getBoundingClientRect().top - window.scrollY - 14) + 'px';
+}
+window.addEventListener('resize', fit);
+
+/* 全部帧：同一份帧数据的静态版本，可打印 */
+function comic() {
+  const S = SC[sc];
+  $('strip').innerHTML = S.frames.filter(f => !f.ask && !f.intro).map((f, i) =>
+    '<div class="fr"><div class="no">' + (i + 1) + (f.rules.length ? ' · ' + f.rules.join(' ') : '') + '</div><div class="ft">' + f.say + '</div>' +
+    (T.mini ? T.mini(f.s, f.prev, S) : '') + '</div>').join('');
+}
+$('comicBtn').onclick = () => { document.body.classList.add('comic'); comic(); };
+$('liveBtn').onclick = () => { document.body.classList.remove('comic'); render(); fit(); };
+
+render(); fit();
+
+</script>
+<script data-goatcounter="https://aobakaoyangtui.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

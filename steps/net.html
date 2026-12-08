@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>专题</title>
+<style>
+
+:root{
+  --bg:#ffffff; --fg:#222; --muted:#5f6670; --line:#d9dee5; --head:#1F3864; --accent:#2E75B6;
+  --side:#f6f8fa; --card:#ffffff; --code:#f7f8fa;
+  --hl:#FFE699; --hl-bd:#c99a00;
+  --chg:#d32f2f; --on:#BDD7EE; --on-fg:#1f4e79;
+  --user:#C5E0B4; --kern:#F8CBAD; --sleep:#E7E6E6;
+  --ok:#2e7d32; --bad:#c62828;
+  --tag-bg:#eaf3fc; --tag-bd:#b8d4f0; --tag-fg:#1f4e79;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#16181c; --fg:#e3e3e3; --muted:#a3abb7; --line:#33373e; --head:#8db4e8; --accent:#6aa7e0;
+    --side:#1d2026; --card:#1f232b; --code:#1a1d23;
+    --hl:#5c4a12; --hl-bd:#e6c24d;
+    --chg:#ff6b6b; --on:#2c4a6b; --on-fg:#cfe4fb;
+    --user:#2f4a2a; --kern:#5a3624; --sleep:#33363c;
+    --ok:#81c784; --bad:#ef9a9a;
+    --tag-bg:#1e2e40; --tag-bd:#3a5c82; --tag-fg:#a5cdf5;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0; background:var(--bg); color:var(--fg);
+  font:15px/1.6 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; padding:12px 16px 12px;}
+.wrap{max-width:1360px; margin:0 auto;}
+button{font:inherit; cursor:pointer;}
+
+/* 顶栏 */
+.top{display:flex; align-items:center; gap:10px 14px; flex-wrap:wrap; margin-bottom:10px;}
+.top h1{font-size:21px; color:var(--head); margin:0 6px 0 0;}
+.tabs{display:flex; flex-wrap:wrap; gap:6px; flex:1;}
+.tabs button, .btn{font-size:14px; font-weight:600; padding:5px 12px; border-radius:7px;
+  border:1px solid var(--line); background:var(--bg); color:var(--fg);}
+.tabs button.cur{background:var(--accent); border-color:var(--accent); color:#fff;}
+.btn:disabled{opacity:.35; cursor:default;}
+.btn.pri{background:var(--accent); border-color:var(--accent); color:#fff;}
+
+/* 帧条 */
+.bar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;}
+.dots{display:flex; gap:4px; flex-wrap:wrap; flex:1; min-width:0;}
+.dots button{width:26px; height:26px; border-radius:50%; border:1.5px solid var(--accent); background:var(--card);
+  color:var(--accent); font-size:12px; font-weight:700; padding:0;}
+.dots button.q{border-style:dashed;}
+.dots button.cur{background:var(--accent); color:#fff;}
+.dots button.done{background:var(--tag-bg);}
+.keys{font-size:14px; color:var(--muted);}
+
+/* 三栏 */
+.grid{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,.8fr); gap:12px; align-items:start;}
+.panel{min-width:0; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:11px 13px;}
+.panel h3{margin:0 0 8px; font-size:15px; color:var(--head);}
+.panel h3 small{font-size:14px; font-weight:400; color:var(--muted); margin-left:6px;}
+
+/* 解说 */
+.say{border-left:4px solid var(--accent); background:var(--side); border-radius:0 8px 8px 0; padding:9px 12px; margin-bottom:12px; min-height:104px;}
+.say .no{font-size:14px; color:var(--muted); font-weight:600;}
+.say .txt{font-size:16.5px; line-height:1.6;}
+.say.ask{border-left-color:var(--hl-bd);}
+.say.ask .no{color:var(--hl-bd);}
+.say .q{font-weight:700;}
+.opts{display:flex; flex-direction:column; gap:6px; margin-top:8px;}
+.opts button{font-size:15px; text-align:left; padding:6px 11px; border-radius:7px; border:1px solid var(--line);
+  background:var(--card); color:var(--fg);}
+.opts button:hover{border-color:var(--accent);}
+.opts button.right{border:2px solid var(--ok); color:var(--ok); font-weight:700;}
+.opts button.wrong{border-color:var(--bad); color:var(--bad); text-decoration:line-through;}
+.skip{margin-top:8px; font-size:14.5px; color:var(--muted);}
+.skip a{color:var(--accent); font-weight:700; cursor:pointer; text-decoration:underline;}
+.why{margin-top:8px; font-size:15px;}
+.tags{margin-top:6px; display:flex; gap:5px; flex-wrap:wrap;}
+.tag{font-size:13px; font-weight:700; padding:0 8px; border-radius:5px; background:var(--tag-bg); border:1px solid var(--tag-bd); color:var(--tag-fg);}
+
+/* 状态 */
+.proc{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px; font-size:15px;}
+.badge{font-size:14px; font-weight:700; padding:2px 10px; border-radius:6px; border:2px solid transparent;}
+.badge.user{background:var(--user);} .badge.kern{background:var(--kern);} .badge.sleep{background:var(--sleep);}
+.badge.chg{border-color:var(--chg);}
+table.bits{border-collapse:separate; border-spacing:5px; margin:-5px;}
+table.bits th{font-weight:600; color:var(--muted); font-size:13.5px; text-align:center; line-height:1.3;}
+table.bits th.r{text-align:right; padding-right:4px; color:var(--fg); font-size:14.5px;}
+table.bits td{width:66px; height:36px; text-align:center; border:1.5px solid var(--line); border-radius:6px;
+  font:700 17px Menlo,"Courier New",monospace; transition:background .25s;}
+table.bits td.one{background:var(--on); color:var(--on-fg);}
+table.bits td.chg{border:3px solid var(--chg);}
+table.bits tr.pnb td{border-style:dashed;}
+table.bits tr.pnb.off td{opacity:.3;}
+.kids{display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;}
+.kid{border:1.5px solid var(--line); border-radius:8px; padding:3px 10px; font-size:15px; font-weight:700; min-width:84px; text-align:center;}
+.kid b{display:block; font-size:13px; font-weight:600; color:var(--muted);}
+.kid.run{background:var(--user);} .kid.zomb{background:var(--kern);} .kid.gone{background:var(--sleep); color:var(--muted);}
+.kid.chg{border:3px solid var(--chg);}
+
+/* 代码 */
+pre.code{margin:0; background:var(--code); border-radius:7px; padding:5px 0; overflow-x:auto;
+  font:12.8px/1.5 Menlo,"Courier New",monospace;}
+pre.code .ln{display:block; padding:0 10px 0 4px; border-left:4px solid transparent; white-space:pre;}
+pre.code .ln i{display:inline-block; width:1.7em; color:var(--muted); font-style:normal; text-align:right; margin-right:8px;}
+pre.code.small{font-size:11.8px;}
+pre.code .ln.hl{background:var(--hl); border-left-color:var(--hl-bd); font-weight:700;}
+.term{margin-top:8px; background:#1e1e1e; color:#e8e8e8; border-radius:7px; padding:5px 10px; min-height:52px;
+  font:13.5px/1.55 Menlo,"Courier New",monospace;}
+.term .new{color:#ffd54f; font-weight:700;}
+
+/* 规则卡 */
+.rules ol{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:4px;}
+.rules li{font-size:13.2px; line-height:1.38; padding:3px 8px; border-radius:6px; border:1.5px solid var(--line);}
+.rules li b{display:inline-block; min-width:2.2em; color:var(--accent);}
+.rules li em{font-style:normal; font-weight:700;}
+.rules li.use{background:var(--hl); border-color:var(--hl-bd);}
+
+.nav{display:flex; gap:8px; justify-content:flex-end; margin-top:10px;}
+
+/* 连环画 */
+.strip{display:none; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:10px;}
+.strip .fr{border:1px solid var(--line); border-radius:8px; padding:8px 10px; background:var(--card); font-size:14.5px;}
+.strip .fr .no{font-size:13.5px; color:var(--muted); font-weight:700;}
+.strip table.bits td{width:44px; height:26px; font-size:14px;}
+.strip .mini{margin-top:6px;}
+body.comic .live{display:none;} body.comic .strip{display:grid;}
+body.comic #liveBtn{display:inline-block !important;}
+
+@media (max-width:1000px){
+  .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+  .rules{grid-column:1 / -1;}
+}
+@media (max-width:700px){
+  .grid{grid-template-columns:minmax(0,1fr);}
+  .keys{display:none;}
+  .dots{flex-basis:100%;}
+  .top{flex-direction:column; align-items:flex-start;}
+}
+@media print{ .tabs,.bar,.nav,.btn{display:none !important;} }
+
+/* 等高三栏，填满一屏 */
+.grid{align-items:stretch;}
+.grid > .panel{display:flex; flex-direction:column; overflow:auto;}
+.codewrap{flex:1; display:flex; flex-direction:column; min-height:0;}
+pre.code{flex:1;}
+.rules ol{flex:1;}
+.rules li{flex:1; display:flex; align-items:center; gap:6px;}
+.rules li b{flex:none;}
+.tabs button{font-size:13px; padding:3px 7px;}
+.top h1{font-size:20px;}
+.intro h4{margin:6px 0 2px; font-size:14.5px; color:var(--head);}
+.intro p, .intro ul{margin:0 0 2px; font-size:15px;}
+.intro ul{padding-left:20px;}
+.say.intro{border-left-color:var(--ok);}
+.say.intro .no{color:var(--ok);}
+.procs{display:flex; flex-direction:column; gap:10px;}
+.vars{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;}
+.var{border:1.5px solid var(--line); border-radius:8px; padding:3px 10px; font-size:15px;}
+.var b{font-weight:600; color:var(--muted); margin-right:6px; font-size:14px;}
+.var span{font:700 15px Menlo,"Courier New",monospace;}
+.var.chg{border:3px solid var(--chg);}
+.badge.dead{background:var(--sleep); color:var(--muted);}
+pre.code .ln u{display:inline-block; width:1.2em; text-decoration:none; font-family:-apple-system,"PingFang SC",sans-serif; font-size:12px; font-weight:700; color:var(--hl-bd);}
+@media (max-width:1000px){ .grid{height:auto !important;} .grid > .panel{overflow:visible;} }
+.bar a.back{font-size:14px; font-weight:600; color:var(--accent,#2E75B6); text-decoration:none; white-space:nowrap;}
+.bar a.back:hover{text-decoration:underline;}
+.panel.rules{position:relative;}
+.rules-more{display:none; position:sticky; bottom:-11px; margin:4px -13px -11px; padding:12px 0 4px; text-align:center; font-size:12px; font-weight:600; color:var(--accent); pointer-events:none; background:linear-gradient(to bottom, transparent, var(--card) 55%);}
+.panel.rules.has-more .rules-more{display:block;}
+
+/* 公共补充 */
+.midwrap{flex:1; display:flex; flex-direction:column; gap:10px; min-height:0;}
+.midwrap pre.code{flex:1;}
+.tbl{margin-top:10px;}
+.tbl .tt{font-size:14px; font-weight:700; color:var(--head); margin-bottom:4px;}
+table.grid-t{border-collapse:collapse; font-size:13.5px;}
+table.grid-t th{font-weight:600; color:var(--muted); font-size:13px; padding:2px 7px; text-align:center; border-bottom:1.5px solid var(--line);}
+table.grid-t td{padding:2px 7px; text-align:center; border:1px solid var(--line); font-family:Menlo,"Courier New",monospace;}
+table.grid-t tr.hi td{background:var(--hl);}
+table.grid-t td.chg{outline:3px solid var(--chg); outline-offset:-3px;}
+.ft{font-size:14.5px;}
+#topP{grid-column:1 / 3;}
+.grid.wide{grid-template-rows:auto minmax(0,1fr);}
+.grid.wide .rules{grid-row:1 / 3; grid-column:3;}
+.L-app{background:#C5E0B4;} .L-udp,.L-tcp,.L-trn{background:#D9C3E9;} .L-ip,.L-net{background:#BDD7EE;} .L-eth,.L-lnk{background:#F8CBAD;} .L-phy{background:#E7E6E6;}
+@media (prefers-color-scheme: dark){
+  .L-app{background:#2f4a2a;} .L-udp,.L-tcp,.L-trn{background:#43345a;} .L-ip,.L-net{background:#2c4a6b;} .L-eth,.L-lnk{background:#5a3624;} .L-phy{background:#33363c;}
+}
+.npath{display:flex; align-items:center; margin-bottom:3px;}
+.ncap{font-size:12px; color:var(--muted); margin-bottom:8px;}
+.nnode{flex:1; min-width:0; border:1.5px solid var(--line); border-radius:8px; padding:4px; text-align:center;}
+.nnode.at{border:2.5px solid var(--accent);}
+.nnode .nn{font-size:12.5px; font-weight:700; color:var(--head); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.nl{font-size:11.5px; line-height:1.55; margin-top:2px; border-radius:3px; opacity:.5;}
+.nl.off{background:transparent; border:1px dashed var(--line); opacity:1; color:transparent;}
+.nl.on{opacity:1; font-weight:700; box-shadow:inset 0 0 0 2px var(--fg);}
+.nl.chg{box-shadow:inset 0 0 0 2.5px var(--chg);}
+.nlink{width:20px; flex:none; height:2px; background:var(--muted);}
+.nlink.on{background:var(--chg); height:4px; border-radius:2px;}
+.pdu{margin:6px 0 8px;}
+.pdu .tt{font-size:14px; font-weight:700; color:var(--head); margin-bottom:3px;}
+.pbar{display:flex; gap:2px;}
+.pp{font-size:12px; padding:3px 4px; border-radius:4px; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;}
+.pp.chg{box-shadow:inset 0 0 0 3px var(--chg);}
+.hex{font:13px/1.35 Menlo,"Courier New",monospace;}
+.hex.small{font-size:11px;}
+.hex .hr{display:flex; gap:2px; margin-bottom:2px; align-items:center;}
+.hex .hr i{font-style:normal; color:var(--muted); width:3.2em; flex:none;}
+.hex .hb{width:1.95em; text-align:center; border-radius:3px;}
+.hex .hb.gone{color:var(--line);}
+.hex .hb.sel{background:var(--hl); box-shadow:inset 0 0 0 1.5px var(--hl-bd);}
+.hex .hb.chg{box-shadow:inset 0 0 0 2.5px var(--chg); font-weight:700;}
+.muted{color:var(--muted); font-size:14px;}
+#state table.grid-t{width:100%;}
+#state table.grid-t td,#state table.grid-t th{font-size:12px; text-align:left; white-space:nowrap; padding:1px 5px;}
+#state table.grid-t td:last-child{white-space:normal;}
+#mid table.grid-t td,#mid table.grid-t th{font-size:12px; padding:0 6px; line-height:1.45;}
+#state table.grid-t td:first-child{text-align:center;}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1 id="h1"></h1>
+    <div class="tabs" id="tabs"></div>
+    <button class="btn" id="liveBtn" type="button" style="display:none">返回</button>
+  </div>
+  <div class="live">
+    <div class="bar">
+      <div class="dots" id="dots"></div>
+      <a class="back" href="../index.html#ics22">← 回到讲义</a><a class="back" href="../index.html#steps">全部专题</a>
+      <button class="btn" id="comicBtn" type="button">全部帧（可打印）</button>
+      <button class="btn" id="prev" type="button">← 上一帧</button>
+      <button class="btn pri" id="next" type="button">下一帧 →</button>
+    </div>
+    <div class="grid">
+      <div class="panel" id="topP" style="display:none"><div id="topBody"></div></div>
+      <div class="panel">
+        <div class="say" id="say" aria-live="polite"></div>
+        <div id="state"></div>
+      </div>
+      <div class="panel">
+        <h3 id="midT"></h3>
+        <div class="midwrap" id="mid"></div>
+      </div>
+      <div class="panel rules">
+        <h3>规则卡 <small>本帧用到的高亮</small></h3>
+        <ol id="rules"></ol>
+      </div>
+    </div>
+  </div>
+  <div class="strip" id="strip"></div>
+</div>
+<script>
+const TITLE = '分层与封装专题';
+const RULES = {
+  R1:'<em>封装</em>：每层在上层交下来的分组前加上本层首部：报文 → 报文段 → 数据报 → 帧',
+  R2:'<em>对等层</em>：某层的首部只由对方同一层的协议读取和处理',
+  R3:'<em>链路层只管一段</em>：帧的目的 MAC 地址是下一个结点，不是最终目的主机',
+  R4:'<em>交换机</em>：只处理到链路层，按目的 MAC 地址转发，帧原样不动',
+  R5:'<em>路由器</em>：解封到网络层，按目的 IP 地址查转发表，再为下一段链路重新封装',
+  R6:'<em>TTL</em>：每过一台路由器减 1，IP 首部校验和随之重算',
+  R7:'<em>网络字节序</em>：多字节字段在线路上高位字节在前（大端）',
+  R8:'<em>解封与分用</em>：按以太网类型、IP 协议号、端口号决定交给上面哪一个协议或进程',
+  R9:'<em>TCP 连接</em>：先用 3 个不带数据的报文段建立连接，再传数据',
+};
+
+/* ---------- 实测数据：实验网络中 tcpdump 抓到的帧（第 22 讲 22.6 节，sources/ics22work/sim/data/output.txt 的 e1、e3） ---------- */
+const H = s => s.replace(/\s+/g, '').match(/../g);
+const ETH = '0200 0000 0101 0200 0000 010a 0800';
+const FR = {
+  a: H(ETH + '4500 0021 010c 4000 4011 22ad 0a00 010a 0a00 020a 1388 270f 000d 6a57 6865 6c6c 6f'),
+  w: H('0200 0000 1202 0200 0000 1201 0800 4500 0021 010c 4000 3f11 23ad 0a00 010a 0a00 020a 1388 270f 000d 6a57 6865 6c6c 6f'),
+  s: H('0200 0000 020a 0200 0000 0201 0800 4500 0021 010c 4000 3e11 24ad 0a00 010a 0a00 020a 1388 270f 000d 6a57 6865 6c6c 6f'),
+  get: H(ETH + '4500 0060 6155 4000 4006 c22f 0a00 010a 0a00 020a 9c40 1f40 6994 4bdf 70bc 8bad 8018 003f c56a 0000 0101 080a 5af2 51f6' +
+    '0937 20bf 4745 5420 2f68 656c 6c6f 2e74 7874 2048 5454 502f 312e 300d 0a48 6f73 743a 2031 302e 302e 322e 3130 0d0a 0d0a'),
+};
+const LN = {eth:'以太网首部', ip:'IP 首部', udp:'UDP 首部', tcp:'TCP 首部', app:'应用数据'};
+const LS = {eth:'以太网', ip:'IP', udp:'UDP', tcp:'TCP', app:'应用'};
+const PDU = {app:'报文', udp:'报文段', tcp:'报文段', ip:'数据报', eth:'帧'};
+function parts(f) {
+  const n = FR[f].length;
+  return f === 'get' ? [['eth', 0, 14], ['ip', 14, 34], ['tcp', 34, 66], ['app', 66, n]]
+                     : [['eth', 0, 14], ['ip', 14, 34], ['udp', 34, 42], ['app', 42, n]];
+}
+const hx = (b, i, k) => b.slice(i, i + k).join('');
+const dec = (b, i, k) => parseInt(hx(b, i, k), 16);
+const mac = (b, i) => b.slice(i, i + 6).join(':');
+const ip4 = (b, i) => b.slice(i, i + 4).map(x => parseInt(x, 16)).join('.');
+const asc = (b, i, j) => b.slice(i, j).map(x => { const c = parseInt(x, 16); return c === 13 ? '\\r' : c === 10 ? '\\n' : String.fromCharCode(c); }).join('');
+const MACN = {'02:00:00:00:01:0a':'hA', '02:00:00:00:01:01':'r1 lan 口', '02:00:00:00:12:01':'r1 wan 口', '02:00:00:00:12:02':'r2 wan 口', '02:00:00:00:02:01':'r2 lan 口', '02:00:00:00:02:0a':'hS'};
+/* 字段：[层, 名称, 起始字节, 长度, 含义] */
+function fields(f) {
+  const b = FR[f], F = [], pr = dec(b, 23, 1);
+  F.push(['eth', '目的 MAC', 0, 6, '…' + mac(b, 0).slice(12) + '（' + MACN[mac(b, 0)] + '）'], ['eth', '源 MAC', 6, 6, '…' + mac(b, 6).slice(12) + '（' + MACN[mac(b, 6)] + '）'], ['eth', '类型', 12, 2, 'IPv4']);
+  F.push(['ip', '版本、首部长', 14, 1, 'v4，20 字节'], ['ip', '总长度', 16, 2, dec(b, 16, 2) + ' 字节'], ['ip', 'TTL', 22, 1, String(dec(b, 22, 1))],
+         ['ip', '协议号', 23, 1, pr + (pr === 17 ? '（UDP）' : '（TCP）')], ['ip', '首部校验和', 24, 2, ''],
+         ['ip', '源 IP', 26, 4, ip4(b, 26)], ['ip', '目的 IP', 30, 4, ip4(b, 30)]);
+  if (pr === 17) F.push(['udp', '源端口', 34, 2, String(dec(b, 34, 2))], ['udp', '目的端口', 36, 2, String(dec(b, 36, 2))],
+                        ['udp', '长度', 38, 2, dec(b, 38, 2) + ' 字节'], ['udp', '校验和', 40, 2, ''], ['app', '数据', 42, 5, '“' + asc(b, 42, 47) + '”']);
+  else F.push(['tcp', '源端口', 34, 2, String(dec(b, 34, 2))], ['tcp', '目的端口', 36, 2, String(dec(b, 36, 2))],
+              ['tcp', '首部长、标志', 46, 2, '32 字节；PSH、ACK'], ['tcp', '选项', 54, 12, '12 字节（时间戳）'],
+              ['app', 'HTTP 请求', 66, b.length - 66, '“' + asc(b, 66, 80) + '…”，' + (b.length - 66) + ' 字节']);
+  return F;
+}
+const isSel = (s, x) => s.hf && (s.hf.includes(x[1]) || s.hf.includes(x[0] + ':' + x[1]));
+
+/* ---------- 路径：主机实现五层，路由器到网络层，交换机到链路层 ---------- */
+const LAY = [['app', '应用'], ['trn', '运输'], ['net', '网络'], ['lnk', '链路'], ['phy', '物理']];
+const NODES = [['hA', 'hA', 5], ['sw', '交换机', 2], ['r1', 'r1', 3], ['r2', 'r2', 3], ['hS', 'hS', 5]];
+function pathHtml(s, prev) {
+  return '<div class="npath">' + NODES.map(([k, nm, d], ni) => {
+    const act = s.act[k] || [], was = prev && prev.act[k] || [];
+    const box = LAY.map(([lk, ln], i) => {
+      const has = i >= 5 - d, on = act.includes(lk);
+      return '<div class="nl ' + (has ? 'L-' + lk : 'off') + (on ? ' on' : '') + (on && !was.includes(lk) ? ' chg' : '') + '">' + (has ? ln : '·') + '</div>';
+    }).join('');
+    return (ni ? '<div class="nlink' + (s.wire === ni ? ' on' : '') + '"></div>' : '') +
+      '<div class="nnode' + (s.at === k ? ' at' : '') + '"><div class="nn">' + nm + '</div>' + box + '</div>';
+  }).join('') + '</div><div class="ncap">hA：主机；r1、r2：路由器；hS：服务器。深色框 = 这一帧在处理的层，虚线 = 该设备没有这一层</div>';
+}
+
+/* ---------- 分组的嵌套与字节 ---------- */
+function pduHtml(s) {
+  const P = parts(s.f).filter(p => s.have.includes(p[0]));
+  if (!P.length) return '';
+  const tot = P.reduce((a, p) => a + p[2] - p[1], 0);
+  return '<div class="pdu"><div class="tt">' + PDU[P[0][0]] + '：' + tot + ' 字节</div><div class="pbar">' +
+    P.map(([l, a, b]) => '<div class="pp L-' + l + (s.newL === l ? ' chg' : '') + '" style="flex:' + Math.max(b - a, 7) + '">' + LS[l] + ' ' + (b - a) + '</div>').join('') + '</div></div>';
+}
+function hexHtml(s, prev, small) {
+  const b = FR[s.f], P = parts(s.f), pb = prev && prev.have.length ? FR[prev.f] : null;
+  const lay = i => P.find(p => i >= p[1] && i < p[2])[0];
+  const fsel = fields(s.f).filter(x => isSel(s, x));
+  const inF = i => fsel.some(x => i >= x[2] && i < x[2] + x[3]);
+  let h = '<div class="hex' + (small ? ' small' : '') + '">', any = false;
+  for (let r = 0; r < b.length; r += 16) {
+    let row = '';
+    for (let i = r; i < Math.min(r + 16, b.length); i++) {
+      if (!s.have.includes(lay(i))) { row += '<span class="hb gone">··</span>'; continue; }
+      any = true;
+      const ch = pb && prev.have.includes(lay(i)) && pb[i] !== b[i];
+      row += '<span class="hb L-' + lay(i) + (inF(i) ? ' sel' : '') + (ch ? ' chg' : '') + '">' + b[i] + '</span>';
+    }
+    h += '<div class="hr"><i>' + r.toString(16).padStart(4, '0') + '</i>' + row + '</div>';
+  }
+  return any ? '<div class="tt" style="font-size:14px;font-weight:700;color:var(--head)">逐字节（偏移为十六进制）</div>' + h + '</div>' : '';
+}
+function fieldTable(s) {
+  const F = fields(s.f).filter(x => s.have.includes(x[0]));
+  return {title:'首部字段 <small>黄底 = 本帧讲到的字段</small>', cols:['层', '字段', '十六进制', '含义'],
+    rows:F.map(x => [LS[x[0]], x[1], x[3] > 4 && x[0] !== 'eth' ? hx(FR[s.f], x[2], 4) + '…' : x[0] === 'eth' && x[3] === 6 ? '…' + hx(FR[s.f], x[2] + 4, 2) : hx(FR[s.f], x[2], x[3]), x[4]]),
+    hi:F.map((x, i) => isSel(s, x) ? i : -1).filter(i => i >= 0)};
+}
+function xchgHtml(s) {
+  return tableHtml({title:'TCP 报文段（hA 端口 40000 ↔ hS 端口 8000）', cols:['方向', '标志', '数据'], rows:s.xchg, hi:[s.xchg.length - 1]}, null);
+}
+
+const T = {
+  init(sc) { return {f:sc.f, have:[], act:{}, at:'hA', wire:0, hf:null, newL:null, xchg:null}; },
+  reset(s) { s.newL = null; s.hf = null; },
+  left(s, prev) {
+    const t = fieldTable(s), q = prev && prev.have.length ? fieldTable(prev) : null;
+    return s.have.length ? tableHtml(t, q && q.rows.length === t.rows.length ? q : null) : '<p class="muted">还没有应用数据，也还没有加任何首部。</p>';
+  },
+  mid(s, prev) { return {title:'路径、分组与字节', html:pathHtml(s, prev) + pduHtml(s) + hexHtml(s, prev, s.xchg && s.xchg.length > 4) + (s.xchg ? xchgHtml(s) : '')}; },
+  mini(s, prev) { return pduHtml(s) + hexHtml(s, prev, true); },
+};
+
+/* ---------- 场景 ---------- */
+const ALL = ['app', 'udp', 'ip', 'eth'];
+const S1 = {name:'发送方逐层封装', f:'a', intro:{
+  know:['应用层报文交给运输层后，每层在前面加上本层首部','各层分组的名称：报文、报文段、数据报、帧','以太网 14 字节、IP 20 字节、UDP 8 字节首部中的主要字段','多字节字段按网络字节序（大端）存放'],
+  why:'实验网络中主机 hA 向服务器 hS 的 9999 端口发出 5 字节的 UDP 数据“hello”。这一帧只有 47 字节，每个字节都能对上字段。对应课件 p.36–40 的封装过程。',
+  exam:'给出报文长度求帧长或 IP 总长度字段；指出某个字段属于哪一层；判断帧的目的 MAC 地址是谁的。'},
+  steps:[
+  {say:'应用程序把 5 字节的“hello”交给运输层，要求发往 10.0.2.10 的 9999 端口。这时它还只是应用层的<b>报文</b> M，没有任何首部。', rules:['R1'],
+   f:s => { s.have = ['app']; s.act = {hA:['app']}; s.newL = 'app'; s.hf = ['数据']; }},
+  {say:'运输层（UDP）加上 8 字节首部 H<sub>t</sub>：源端口 0x1388 = 5000，目的端口 0x270f = 9999，长度 0x000d = 13（8 + 5），最后是校验和。得到 13 字节的<b>报文段</b>。端口号让对方的运输层知道该交给哪个进程。', rules:['R1','R2','R7'],
+   f:s => { s.have = ['app', 'udp']; s.act = {hA:['app', 'trn']}; s.newL = 'udp'; s.hf = ['udp:源端口', 'udp:目的端口', '长度']; }},
+  {ask:'网络层再加上 20 字节的 IP 首部。IP 首部中的“总长度”字段是多少？', opts:['13','33','47'], ans:1,
+   why:'总长度只算 IP 首部及其以内的部分：20 + 8 + 5 = 33，即 0x0021。以太网首部不算在内。', rules:['R1']},
+  {say:'网络层（IP）加上 20 字节首部 H<sub>n</sub>，得到 33 字节的<b>数据报</b>。0x45 表示 IPv4、首部长 5 个 32 位字；TTL 为 64；协议号 0x11 = 17 表示里面装的是 UDP；最后 8 字节是源、目的 IP 地址。', rules:['R1','R7'],
+   f:s => { s.have = ['app', 'udp', 'ip']; s.act = {hA:['app', 'trn', 'net']}; s.newL = 'ip'; s.hf = ['总长度', 'TTL', '协议号', '源 IP', '目的 IP']; }},
+  {ask:'链路层再加以太网首部。帧的目的 MAC 地址是谁的？', opts:['服务器 hS 的','路由器 r1 的','交换机的'], ans:1,
+   why:'hS 不在 hA 所在的局域网里，链路层只负责把帧送到下一个结点，即网关路由器 r1。交换机不是帧的目的地，它只负责转发。', rules:['R3']},
+  {say:'链路层加上 14 字节的以太网首部 H<sub>l</sub>：目的 MAC 是 r1 的网卡，源 MAC 是 hA 自己，类型 0x0800 表示里面是 IPv4 数据报。得到 47 字节的<b>帧</b>，即课件 p.38 的 [H<sub>l</sub> | H<sub>n</sub> | H<sub>t</sub> | M]。', rules:['R1','R3'],
+   f:s => { s.have = ALL.slice(); s.act = {hA:['app', 'trn', 'net', 'lnk']}; s.newL = 'eth'; s.hf = ['目的 MAC', '源 MAC', '类型']; }},
+  {say:'物理层把这 47 字节逐位送上 hA 到交换机的链路（抓包看到的帧不含物理层的前导码和帧尾的校验序列）。5 字节的数据带了 42 字节的首部：报文越小，首部所占的比例越大。', rules:['R1'],
+   f:s => { s.act = {hA:['app', 'trn', 'net', 'lnk', 'phy']}; s.wire = 1; }},
+]};
+
+const S2 = {name:'经过交换机和路由器', f:'a', intro:{
+  know:['交换机只处理到链路层，帧原样转发','路由器解封到网络层，按目的 IP 地址转发，再重新封装','每过一台路由器：MAC 地址换新、TTL 减 1、IP 首部校验和改变','IP 地址、运输层首部和数据从头到尾不变'],
+  why:'同一个 UDP 数据报在 hA 出口、r1 与 r2 之间、hS 入口三处被抓下来，逐字节比较就能看出每种设备处理到哪一层。对应课件 p.41 的端到端视图。',
+  exam:'问经过路由器后哪些字段会变；给出 TTL 初值和跳数求到达时的 TTL；区分交换机与路由器。'},
+  steps:[
+  {say:'hA 把 47 字节的帧发上链路，先到达交换机。', rules:['R1'],
+   f:s => { s.have = ALL.slice(); s.act = {hA:['app', 'trn', 'net', 'lnk', 'phy']}; s.wire = 1; }},
+  {say:'交换机只看以太网首部中的目的 MAC 地址，查自己的 MAC 地址表，从连着 r1 的端口送出去。在交换机的两个端口上各抓一次，两帧逐字节相同：它不改帧里的任何字节。', rules:['R4'],
+   f:s => { s.at = 'sw'; s.act = {sw:['lnk', 'phy']}; s.wire = 2; s.hf = ['目的 MAC']; }},
+  {say:'r1 收到帧：目的 MAC 是自己，于是去掉以太网首部，把数据报交给网络层。网络层看目的 IP 10.0.2.10，查转发表，得知要交给下一跳 r2。UDP 首部它不看。', rules:['R5','R2'],
+   f:s => { s.at = 'r1'; s.act = {r1:['net', 'lnk', 'phy']}; s.wire = 0; s.hf = ['目的 IP']; }},
+  {ask:'r1 把它转发出去时，下面哪组字段会变？', opts:['源 IP 地址和目的 IP 地址','两个 MAC 地址、TTL、IP 首部校验和','UDP 端口号和 UDP 校验和'], ans:1,
+   why:'IP 地址标识两端的主机，一路不变；MAC 地址只在一段链路上有效，要换成下一段两端的；TTL 减 1，校验和随之重算。', rules:['R3','R5','R6']},
+  {say:'r1 把 TTL 从 64 减为 63，重算 IP 首部校验和（0x22ad → 0x23ad），再为 r1–r2 这段链路封装新的以太网首部：源 MAC 是 r1 的 wan 口，目的 MAC 是 r2 的 wan 口。红框是与 hA 发出的帧相比变了的字节。', rules:['R5','R6','R3'],
+   f:s => { s.f = 'w'; s.act = {r1:['net', 'lnk', 'phy']}; s.wire = 3; s.hf = ['目的 MAC', '源 MAC', 'TTL', '首部校验和']; }},
+  {say:'校验和为什么正好加 0x0100？TTL 和协议号合成一个 16 位字 0x4011，TTL 减 1 后变成 0x3f11，这个字小了 0x0100；IP 首部校验和是各 16 位字之和取反，所以正好大了 0x0100。', rules:['R6'],
+   f:s => { s.hf = ['TTL', '协议号', '首部校验和']; }},
+  {say:'r2 做同样的事：TTL 63 → 62，校验和 0x23ad → 0x24ad，以太网首部换成 r2 lan 口到 hS 的地址。', rules:['R5','R6'],
+   f:s => { s.f = 's'; s.at = 'r2'; s.act = {r2:['net', 'lnk', 'phy']}; s.wire = 4; s.hf = ['目的 MAC', '源 MAC', 'TTL', '首部校验和']; }},
+  {say:'比较三处的帧：源、目的 IP 地址，UDP 首部（包括 UDP 校验和 0x6a57）和“hello”逐字节不变。路由器只动了以太网首部和 IP 首部中的 TTL、校验和。', rules:['R2','R5'],
+   f:s => { s.hf = ['源 IP', '目的 IP', 'udp:源端口', 'udp:目的端口', '长度', 'udp:校验和', '数据']; }},
+  {say:'hS 逐层解封：目的 MAC 是自己，类型 0x0800 → 交给 IP；目的 IP 是自己，协议号 17 → 交给 UDP；目的端口 9999 → 交给在这个端口上等待的进程。应用程序收到 5 字节的“hello”。', rules:['R8','R2'],
+   f:s => { s.at = 'hS'; s.wire = 0; s.act = {hS:['phy', 'lnk', 'net', 'trn', 'app']}; s.hf = ['类型', '协议号', 'udp:目的端口']; }},
+]};
+
+const XS = [['hA → hS', 'SYN', '0 字节'], ['hS → hA', 'SYN, ACK', '0 字节'], ['hA → hS', 'ACK', '0 字节'], ['hA → hS', 'PSH, ACK', '44 字节（GET 请求）'],
+  ['hS → hA', 'ACK', '0 字节'], ['hS → hA', 'PSH, ACK', '187 字节（响应头）'], ['hS → hA', 'PSH, ACK', '11 字节（文件内容）'], ['hS → hA', 'FIN, ACK', '0 字节']];
+const S3 = {name:'TCP 与 HTTP 请求', f:'get', intro:{
+  know:['访问网页要用到应用层的 HTTP 和运输层的 TCP','TCP 先用 3 个报文段建立连接，之后才传 HTTP 请求','TCP 首部最短 20 字节，带选项时更长','IP 协议号 6 表示 TCP'],
+  why:'hA 用 HTTP/1.0 向 hS 的 8000 端口请求 /hello.txt。这就是课件 p.12 右侧“TCP 连接请求、连接响应、GET、文件”的过程，这里每个报文段都是实测的。',
+  exam:'按层列出访问网页用到的协议；计算帧长；说出协议号、端口号的作用。'},
+  steps:[
+  {say:'发 HTTP 请求之前，TCP 要先建立连接：hA 发出带 SYN 标志、不带数据的报文段。', rules:['R9'],
+   f:s => { s.xchg = XS.slice(0, 1); s.act = {hA:['trn', 'net', 'lnk', 'phy']}; s.wire = 1; }},
+  {say:'hS 回 SYN+ACK，hA 再回 ACK，三次握手完成，连接建立。这 3 个报文段都只有首部，没有应用数据。', rules:['R9'],
+   f:s => { s.xchg = XS.slice(0, 3); s.act = {hA:['trn', 'net', 'lnk', 'phy'], hS:['trn', 'net', 'lnk', 'phy']}; s.wire = 0; }},
+  {say:'现在轮到应用层的 HTTP 请求：“GET /hello.txt HTTP/1.0”、“Host: 10.0.2.10”和一个空行，每行以 \\r\\n 结束，共 44 字节。', rules:['R1'],
+   f:s => { s.have = ['app']; s.act = {hA:['app']}; s.newL = 'app'; s.hf = ['HTTP 请求']; }},
+  {say:'TCP 加上首部：源端口 0x9c40 = 40000，目的端口 0x1f40 = 8000。首部长度字段为 8，即 8 × 4 = 32 字节，比最短的 20 字节多出 12 字节的选项（时间戳）。', rules:['R1','R7'],
+   f:s => { s.have = ['app', 'tcp']; s.act = {hA:['app', 'trn']}; s.newL = 'tcp'; s.hf = ['tcp:源端口', 'tcp:目的端口', '首部长、标志', '选项']; }},
+  {ask:'再加上 20 字节的 IP 首部和 14 字节的以太网首部，这一帧有多长？', opts:['78 字节','96 字节','110 字节'], ans:2,
+   why:'44 + 32 + 20 + 14 = 110。96 是 IP 总长度字段的值，不含以太网首部。', rules:['R1']},
+  {say:'IP 首部的协议号变成 6（TCP），总长度 0x0060 = 96；以太网首部与上一个例子相同。整帧 110 字节，从 hA 发出。', rules:['R1','R8'],
+   f:s => { s.have = ['app', 'tcp', 'ip', 'eth']; s.act = {hA:['app', 'trn', 'net', 'lnk', 'phy']}; s.newL = 'eth'; s.wire = 1; s.hf = ['协议号', '总长度']; s.xchg = XS.slice(0, 4); }},
+  {say:'它和 UDP 数据报走同一条路，被 hS 逐层解封：协议号 6 交给 TCP，目的端口 8000 交给 Web 服务器进程。', rules:['R8'],
+   f:s => { s.at = 'hS'; s.wire = 0; s.act = {hS:['phy', 'lnk', 'net', 'trn', 'app']}; s.hf = ['协议号', 'tcp:目的端口']; }},
+  {say:'服务器先回 ACK，再分两个报文段发回 187 字节的响应头和 11 字节的文件内容“hello, ICS\\n”，最后用 FIN 开始关闭连接。响应走的是反方向，封装过程完全相同。', rules:['R9','R1'],
+   f:s => { s.act = {hS:['app', 'trn', 'net', 'lnk', 'phy']}; s.xchg = XS.slice(); }},
+]};
+const SCENES = [S1, S2, S3];
+
+/* steps/core.js：专题逐帧页面的公共部分。
+   每个专题提供：TITLE、RULES、SCENES，以及对象 T：
+     T.init(sc)            初始状态（场景用 steps 时）
+     T.left(s, prev, sc)   左栏解说之下的状态 HTML
+     T.mid(s, prev, sc)    中栏 {title, html}
+     T.top(s, prev, sc)    （可选）横跨左、中两栏的一行，例如堆
+   场景：{name, intro:{know, why, exam}, steps:[{say, rules, f} | {ask, opts, ans, why, rules}]}
+         或者直接给出 frames（由脚本根据实测生成）。 */
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const clone = x => JSON.parse(JSON.stringify(x));
+
+function buildFrames(sc) {
+  if (sc.frames) return sc.frames;
+  let s = T.init(sc); const frames = [];
+  if (sc.intro) frames.push({intro:sc.intro, rules:[], s:clone(s), prev:null});
+  for (const st of sc.steps) {
+    if (st.ask) { frames.push({ask:st.ask, opts:st.opts, ans:st.ans, why:st.why, rules:st.rules || [], s:clone(s), prev:null}); continue; }
+    const prev = clone(s);
+    if (T.reset) T.reset(s);
+    st.f(s);
+    frames.push({say:st.say, rules:st.rules || [], s:clone(s), prev});
+  }
+  return frames;
+}
+
+/* 代码与终端 */
+function codeHtml(code, hl, small) {
+  const L = hl === null || hl === undefined ? [] : typeof hl === 'number' ? [[hl, '']] : hl;
+  const lab = {}; L.forEach(([l, t]) => lab[l] = (lab[l] || '') + t);
+  const two = L.length > 1;
+  return '<pre class="code' + (small ? ' small' : '') + '">' + code.split('\n').map((l, i) =>
+    '<span class="ln' + (i + 1 in lab ? ' hl' : '') + '"><i>' + (i + 1) + '</i>' + (two ? '<u>' + (lab[i + 1] || '') + '</u>' : '') + esc(l) + '</span>').join('') + '</pre>';
+}
+function termHtml(out, prevOut) {
+  const old = prevOut === null || prevOut === undefined ? out.length : prevOut.length;
+  const fmt = t => esc(t).replace(/\n/g, '<br>');
+  return '<div class="term">$ ./a.out<br>' + fmt(out.slice(0, old)) + '<span class="new">' + fmt(out.slice(old)) + '</span></div>';
+}
+/* 一组“名称 值”小块；值变了加红框 */
+function chips(vars, prevVars) {
+  if (!vars || !vars.length) return '';
+  return '<div class="vars">' + vars.map(([k, v]) => {
+    const q = prevVars && prevVars.find(x => x[0] === k);
+    return '<div class="var' + (prevVars && (!q || q[1] !== v) ? ' chg' : '') + '"><b>' + k + '</b><span>' + v + '</span></div>';
+  }).join('') + '</div>';
+}
+/* 小表格：{title, cols, rows, hi:[行号]}；与上一帧逐格比较 */
+function tableHtml(t, q) {
+  return '<div class="tbl"><div class="tt">' + t.title + '</div><table class="grid-t"><tr>' + t.cols.map(c => '<th>' + c + '</th>').join('') + '</tr>' +
+    t.rows.map((r, i) => '<tr class="' + ((t.hi || []).includes(i) ? 'hi' : '') + '">' + r.map((c, j) => {
+      const old = q && q.rows[i] ? q.rows[i][j] : undefined;
+      return '<td class="' + (q && old !== c ? 'chg' : '') + '">' + c + '</td>';
+    }).join('') + '</tr>').join('') + '</table></div>';
+}
+
+/* ---------- 渲染 ---------- */
+let sc = 0, fi = 0, answered = {};
+const SC = SCENES.map(x => ({...x, frames:buildFrames(x)}));
+document.title = TITLE;
+if (typeof WIDE !== 'undefined' && WIDE) document.querySelector('.grid').classList.add('wide');
+$('h1').textContent = TITLE;
+$('rules').innerHTML = Object.entries(RULES).map(([k, v]) => '<li id="rule-' + k + '"><b>' + k + '</b><span>' + v + '</span></li>').join('');
+$('tabs').innerHTML = SC.map((x, i) => '<button type="button" data-i="' + i + '">' + (i + 1) + ' ' + x.name + '</button>').join('');
+$('tabs').querySelectorAll('button').forEach(b => b.onclick = () => { sc = +b.dataset.i; fi = 0; const rulesPanel = document.querySelector('.panel.rules');
+if (rulesPanel && !rulesPanel.querySelector('.rules-more')) {
+  const hint = document.createElement('div');
+  hint.className = 'rules-more';
+  hint.textContent = '↓ 更多规则，可下滑';
+  rulesPanel.appendChild(hint);
+}
+function checkRulesOverflow() {
+  if (!rulesPanel) return;
+  const more = rulesPanel.scrollHeight > rulesPanel.clientHeight + 4 &&
+               rulesPanel.scrollTop + rulesPanel.clientHeight < rulesPanel.scrollHeight - 4;
+  rulesPanel.classList.toggle('has-more', more);
+}
+if (rulesPanel) rulesPanel.addEventListener('scroll', checkRulesOverflow, { passive: true });
+window.addEventListener('resize', checkRulesOverflow);
+window.addEventListener('message', e => {
+  if (e.data && e.data.type === 'ics-resize') { fit(); fitCode(); checkRulesOverflow(); }
+});
+render(); fit(); checkRulesOverflow(); if (document.body.classList.contains('comic')) comic(); });
+
+function render() {
+  const S = SC[sc], F = S.frames[fi], s = F.s, prev = F.prev;
+  const num = []; let c = 0; S.frames.forEach(f => num.push(f.ask || f.intro ? 0 : ++c));
+  $('tabs').querySelectorAll('button').forEach((b, i) => b.classList.toggle('cur', i === sc));
+  $('dots').innerHTML = S.frames.map((f, i) =>
+    '<button type="button" class="' + (f.ask ? 'q ' : '') + (i === fi ? 'cur' : i < fi ? 'done' : '') + '" data-i="' + i + '" title="' + (f.intro ? '知识点概览' : f.ask ? '先猜一猜' : '第 ' + num[i] + ' 帧') + '">' + (f.intro ? '概' : f.ask ? '?' : num[i]) + '</button>').join('');
+  $('dots').querySelectorAll('button').forEach(b => b.onclick = () => { fi = +b.dataset.i; render(); });
+
+  const tags = r => r.length ? '<div class="tags">' + r.map(x => '<span class="tag">' + x + '</span>').join('') + '</div>' : '';
+  const say = $('say');
+  if (F.intro) {
+    say.className = 'say intro';
+    say.innerHTML = '<div class="no">知识点概览</div><div class="intro">' +
+      '<h4>涉及的知识点</h4><ul>' + F.intro.know.map(x => '<li>' + x + '</li>').join('') + '</ul>' +
+      '<h4>为什么用这个例子</h4><p>' + F.intro.why + '</p>' +
+      '<h4>考试怎么考</h4><p>' + F.intro.exam + '</p></div>';
+  } else if (F.ask) {
+    const key = sc + ':' + fi, a = answered[key];
+    say.className = 'say ask';
+    say.innerHTML = '<div class="no">先猜一猜（可以跳过）</div><div class="txt q">' + F.ask + '</div><div class="opts">' +
+      F.opts.map((o, i) => '<button type="button" data-i="' + i + '" class="' + (a === undefined ? '' : i === F.ans ? 'right' : i === a ? 'wrong' : '') + '">' + String.fromCharCode(65 + i) + '. ' + o + '</button>').join('') + '</div>' +
+      (a === undefined
+        ? '<div class="skip">不想猜？<a id="skip">直接看结果 →</a></div>'
+        : '<div class="why">' + (a === F.ans ? '✓ 对。' : '✗ 答案是 ' + String.fromCharCode(65 + F.ans) + '。') + F.why + '</div>' + tags(F.rules));
+    say.querySelectorAll('.opts button').forEach(b => b.onclick = () => { answered[key] = +b.dataset.i; render(); });
+    const sk = $('skip'); if (sk) sk.onclick = () => $('next').click();
+  } else {
+    say.className = 'say';
+    say.innerHTML = '<div class="no">第 ' + num[fi] + ' / ' + c + ' 帧</div><div class="txt">' + F.say + '</div>' + tags(F.rules);
+  }
+  const use = new Set(F.ask && answered[sc + ':' + fi] === undefined ? [] : F.rules);
+  let firstRule = null;
+  Object.keys(RULES).forEach(k => {
+    const el = $('rule-' + k);
+    if (!el) return;
+    const hit = use.has(k);
+    el.classList.toggle('use', hit);
+    if (hit && !firstRule) firstRule = el;
+  });
+  if (firstRule) firstRule.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+
+  $('state').innerHTML = T.left(s, prev, S);
+  const m = T.mid(s, prev, S);
+  $('midT').innerHTML = m.title;
+  $('mid').innerHTML = m.html;
+  if (T.top) { $('topP').style.display = ''; $('topBody').innerHTML = T.top(s, prev, S); }
+  fitCode();
+
+  $('prev').disabled = fi === 0;
+  $('next').disabled = fi === S.frames.length - 1;
+  $('next').textContent = F.ask ? '看结果 →' : F.intro ? '开始 →' : '下一帧 →';
+}
+$('prev').onclick = () => { if (fi > 0) { fi--; render(); } };
+$('next').onclick = () => { if (fi < SC[sc].frames.length - 1) { fi++; render(); } };
+document.addEventListener('keydown', e => {
+  if (document.body.classList.contains('comic')) return;
+  if (e.key === 'ArrowRight') $('next').click();
+  if (e.key === 'ArrowLeft') $('prev').click();
+});
+
+/* 代码字号随栏宽缩放，避免横向滚动（汉字按 2 个字符计） */
+function fitCode() {
+  document.querySelectorAll('.live pre.code').forEach(p => {
+    let fs = 12.8; p.style.fontSize = fs + 'px';
+    while (p.scrollWidth > p.clientWidth + 1 && fs > 10) { fs -= 0.3; p.style.fontSize = fs + 'px'; }
+  });
+}
+window.addEventListener('resize', fitCode);
+
+/* 三栏等高，填满窗口 */
+function fit() {
+  const g = document.querySelector('.grid');
+  if (window.innerWidth <= 1000) { g.style.height = ''; return; }
+  g.style.height = Math.max(560, window.innerHeight - g.getBoundingClientRect().top - window.scrollY - 14) + 'px';
+}
+window.addEventListener('resize', fit);
+
+/* 全部帧：同一份帧数据的静态版本，可打印 */
+function comic() {
+  const S = SC[sc];
+  $('strip').innerHTML = S.frames.filter(f => !f.ask && !f.intro).map((f, i) =>
+    '<div class="fr"><div class="no">' + (i + 1) + (f.rules.length ? ' · ' + f.rules.join(' ') : '') + '</div><div class="ft">' + f.say + '</div>' +
+    (T.mini ? T.mini(f.s, f.prev, S) : '') + '</div>').join('');
+}
+$('comicBtn').onclick = () => { document.body.classList.add('comic'); comic(); };
+$('liveBtn').onclick = () => { document.body.classList.remove('comic'); render(); fit(); };
+
+render(); fit();
+
+</script>
+<script data-goatcounter="https://aobakaoyangtui.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

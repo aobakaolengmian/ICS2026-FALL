@@ -14602,7 +14602,7 @@ user=alice&amp;password=ics2025</code></pre></figure>
 <p>程序用到的名字也可能来自本机。比如课件 p.16 的 hostname 显示本机设置的主机名 <code>whaleshark.ics.cs.cmu.edu</code>，有的系统只显示短名。至于实验中用到的 localhost，系统从本机的主机表就能查出 <code>::1</code> 和 <code>127.0.0.1</code>，所以即使断开外网，<a class="xref" href="#ics23/ics23-s29"><span style="color:#2E75B6">第 23.11 节</span></a>的 <code>hostinfo localhost</code> 仍能列出这两个地址。</p>
 <h3 id="ics23-s8">23.4　客户端、服务器与连接四元组（课件 p.18–21）<a class="anchor" href="#ics23-s8">#</a></h3>
 <p>即使名字只查出一个地址，客户端还得说明想使用哪项服务。设课件 p.19 中的 <code>128.2.194.242</code> 同时运行 Web 服务器和回显服务器。浏览器与回显客户端发出的数据都能到达这台主机，内核靠什么把请求分开？只要两个服务分别在 <span class="term" data-term="netp_tcpip" tabindex="0">TCP</span> <span class="term" data-term="netp_cs_port" tabindex="0">端口</span> 80 和 7 监听，浏览器就把目的地写成 <code>128.2.194.242:80</code>，回显客户端则写成 <code>128.2.194.242:7</code>。</p>
-<p>在<strong>客户端与服务器模型</strong>（client-server model）中，主动发起请求的进程叫作客户端（client），等待并处理请求、送回响应的进程叫作服务器（server）。同样是处理请求，Web 服务器可能要从磁盘取出网页，回显服务器只需把收到的字节原样<span class="term" data-term="write_policy" tabindex="0">写回</span>。若 Web 服务器为了生成页面又向别的服务发起请求，它在那次交互中就成了客户端。</p>
+<p>在<strong>客户端与服务器模型</strong>（client-server model）中，主动发起请求的进程叫作客户端（client），等待并处理请求、送回响应的进程叫作服务器（server）。同样是处理请求，Web 服务器可能要从磁盘取出网页，回显服务器只需把收到的字节原样写回。若 Web 服务器为了生成页面又向别的服务发起请求，它在那次交互中就成了客户端。</p>
 <p>教材 11.1 节把一次请求、处理和响应合称为一次事务（transaction）。这里说的事务只表示一轮交互，不涉及数据库事务的原子性。比如连续发两行、每发一行等一次回显，就完成了两次事务，却可以始终用同一条 TCP 连接。</p>
 <p><strong>端口号</strong>（port number）是 16 位无符号数，范围为 0–65 535。客户端要能主动发起连接，双方就得预先约好服务器用哪个端口。像 HTTP 的 80 这样，大家约定供某项服务使用的端口叫作<strong>知名端口</strong>（well-known port），常见例子列在 <a class="xref" href="#ics23/ics23-tbl7"><span style="color:#2E75B6">表 7</span></a> 中。至于客户端这一头，服务器收到连接请求时自然能知道它从哪里来，所以客户端通常让内核在建连时挑一个<strong>临时端口</strong>（ephemeral port）。</p>
 <p class="cap" id="ics23-tbl7"><span style="color:#1F3864"><strong>表 7　课件 p.20 的常见 TCP 服务及本讲示例</strong></span></p>
@@ -14721,7 +14721,7 @@ void echo(int connfd)
     }
     /* [3] 返回外层循环, 由持有 connfd 的调用者关闭它。 */
 }</code></pre></figure>
-<p>两边都要把 buf 写出去，为什么客户端算 <code>strlen(buf)</code>，服务器却直接用 n？因为 n 已经是这一次实际读到的字节数。例如服务器收到 <code>41 00 42 0A</code>，实测 n 是 4，而 <code>strlen(buf)</code> 一碰到中间的 00 就停了，只得到 1。按 n <span class="term" data-term="write_policy" tabindex="0">写回</span>才能保住后面的字节。客户端仍用 strlen 和 Fputs，所以这一对程序合起来只适合约定好的文本。</p>
+<p>两边都要把 buf 写出去，为什么客户端算 <code>strlen(buf)</code>，服务器却直接用 n？因为 n 已经是这一次实际读到的字节数。例如服务器收到 <code>41 00 42 0A</code>，实测 n 是 4，而 <code>strlen(buf)</code> 一碰到中间的 00 就停了，只得到 1。按 n 写回才能保住后面的字节。客户端仍用 strlen 和 Fputs，所以这一对程序合起来只适合约定好的文本。</p>
 <p>若想把这段程序换成小写的 RIO 函数，还要留意 n 的类型。小写 rio_readlineb 用有符号的 ssize_t 返回字节数，出错时还会返回 −1。课件用的是大写<span class="term" data-term="syscall" tabindex="0">包装函数</span>，它遇到错误会直接结束程序，所以这里才可以用无符号的 size_t 保存结果。</p>
 <h4 id="ics23-s15">同样七个字节为什么有两种读法<a class="anchor" href="#ics23-s15">#</a></h4>
 <p>假如把 <code>Hi!\n</code> 和 <code>OK\n</code> 连在一起发出去，<span class="term" data-term="netp_tcpip" tabindex="0">TCP</span> 依次传递七个字节。接收端想拿到两行，能不能直接调用两次 read？实验故意先只发 Hi，等对方读完再送余下五个字节。虽然两次都让 read 最多读 16 字节，第一次只拿到两个，第二次却把第一行的后半和整个第二行一起拿到了。<a class="xref" href="#ics23/ics23-fig11"><span style="color:#2E75B6">图 11</span></a> 把这个结果和按行读取的结果按字节位置对齐。</p>
@@ -14753,7 +14753,7 @@ int connect(int clientfd, const SA *addr, socklen_t addrlen);</code></pre></figu
 <p class="cap" id="ics23-fig13"><span style="color:#1F3864"><strong>图 13　时间向下。两端内核为 B 建连时，服务器进程仍在处理 A</strong></span></p>
 <p>沿 <a class="xref" href="#ics23/ics23-fig13"><span style="color:#2E75B6">图 13</span></a> 中间的三支箭头，就能把一次 connect 和两端内核的动作对应起来。B 调用 connect，本机内核发出请求（SYN）。服务器进程先前已经用 listen 把 8080 交给内核监听，因而即使它正忙着处理 A，服务器内核也能自行应答（SYN + ACK）。B 的内核收到应答后再发回确认（ACK），这三个动作合起来就是 TCP 的<strong><span class="term" data-term="netp_conn" tabindex="0">三次握手</span></strong>（three-way handshake）。</p>
 <p>到这一步，B 这一端已经可以收发数据，阻塞在 connect 里的程序就能继续往下走。服务器内核收到最后的确认后，把 B 的连接放进已完成连接队列，等服务器进程处理完 A，再由下一次 accept 把 B 取出来。两端进程各自运行，客户端无须等到服务器进程从 accept 返回。</p>
-<div class="box key"><p class="box-title"><span style="color:#2E75B6"><strong>★ 要点　已经连上，为什么还没有回显？</strong></span></p><p>B 可以先把一行写进连接，这些字节到达后就留在服务器内核的接收缓冲区里。可真正把这一行读出来、再<span class="term" data-term="write_policy" tabindex="0">写回</span>去的是服务器进程。只要它还在等 A 的下一行，B 就可能已经从 connect 返回，却又停在等待回显的 read 上。</p></div>
+<div class="box key"><p class="box-title"><span style="color:#2E75B6"><strong>★ 要点　已经连上，为什么还没有回显？</strong></span></p><p>B 可以先把一行写进连接，这些字节到达后就留在服务器内核的接收缓冲区里。可真正把这一行读出来、再写回去的是服务器进程。只要它还在等 A 的下一行，B 就可能已经从 connect 返回，却又停在等待回显的 read 上。</p></div>
 <p>这几个<span class="term" data-term="net_encap" tabindex="0">报文段</span>在真实的网线上也能看到。<a class="xref" href="#ics22"><span style="color:#2E75B6">第 22 讲</span></a>搭建的实验网络中，客户端 hA（10.0.1.10）所在的<span class="term" data-term="net_lanwan" tabindex="0">局域网</span>经两台路由器连到服务器 hS（10.0.2.10），每台主机都是一个 Linux 网络命名空间。在 hS 上运行<a class="xref" href="#ics23/ics23-s22"><span style="color:#2E75B6">第 23.9 节</span></a>的 echoserveri（端口 15213），在 hA 上用 echoclient 发两行后按 Ctrl-D 结束，同时在 hS 上用 tcpdump 抓包，只保留每个报文段的方向、标志和数据长度：</p>
 <figure class="code"><div class="code-title"><span style="color:#7F7F7F"><strong>一次回显会话的全部 TCP 报文段（hS 上 tcpdump，默认环境实测）</strong></span></div><pre><code>10.0.1.10.38474 &gt; 10.0.2.10.15213: Flags [S], length 0
 10.0.2.10.15213 &gt; 10.0.1.10.38474: Flags [S.], length 0
@@ -14830,7 +14830,7 @@ addr.sin_addr.s_addr = htonl(INADDR_ANY);
 bind(fd, (struct sockaddr *)&amp;addr, sizeof(addr));  /* 尚未开始监听 */</code></pre></figure>
 <p>这里 <span class="term" data-term="netp_sock_api" tabindex="0">INADDR_ANY</span> 对应的 <code>0.0.0.0</code> 是通配地址。假如服务器既接了网线又连着 Wi-Fi，绑定它就能在本机各个 IPv4 地址的 8080 端口接收连接。若只想让本机的客户端访问，把绑定地址换成 <code>127.0.0.1</code> 即可。通配的是服务器愿意在哪些本地地址上接收请求，客户端发起连接时仍要指明实际目的地址。</p>
 <p>bind 选好本地端点，listen 才把<span class="term" data-term="netp_socket" tabindex="0">套接字</span>变成<span class="term" data-term="netp_listen_conn" tabindex="0">监听套接字</span>。还记得前面 B 连上以后要排队吗？listen 的第二个参数 backlog 就是告诉内核，这支队伍最多可以排多长。Linux 把已经完成<span class="term" data-term="netp_conn" tabindex="0">三次握手</span>、还没被服务器进程用 accept 取走的连接排在这里，正在握手的请求另行管理。</p>
-<div class="box warn"><p class="box-title"><span style="color:#C55A11"><strong>⚠ 课件 p.45–46、p.49　listen 返回状态，不能覆盖原 fd</strong></span></p><p>p.46 和 p.49 创建了 listenfd，末行却写成 <code>listenfd = listen(fd, 128);</code>。把未声明的 fd 改成 listenfd 还不够，左边的赋值也要去掉。因为 listen 成功返回的是 0，若把它<span class="term" data-term="write_policy" tabindex="0">写回</span>变量，原来存放的描述符就丢了。回送实验中 socket 返回 3，bind 和 listen 都返回 0，接下来应当拿 3 去调用 accept。</p><p>至于第二个参数，p.45 举例用 128，配套库的 LISTENQ 则是 1024。二者限制的都是排队长度，服务器能同时处理几条连接还得看程序怎样写。内核会限制队列的实际容量，队满后新请求可能被拒绝，也可能留待重试。</p></div>
+<div class="box warn"><p class="box-title"><span style="color:#C55A11"><strong>⚠ 课件 p.45–46、p.49　listen 返回状态，不能覆盖原 fd</strong></span></p><p>p.46 和 p.49 创建了 listenfd，末行却写成 <code>listenfd = listen(fd, 128);</code>。把未声明的 fd 改成 listenfd 还不够，左边的赋值也要去掉。因为 listen 成功返回的是 0，若把它写回变量，原来存放的描述符就丢了。回送实验中 socket 返回 3，bind 和 listen 都返回 0，接下来应当拿 3 去调用 accept。</p><p>至于第二个参数，p.45 举例用 128，配套库的 LISTENQ 则是 1024。二者限制的都是排队长度，服务器能同时处理几条连接还得看程序怎样写。内核会限制队列的实际容量，队满后新请求可能被拒绝，也可能留待重试。</p></div>
 <p>把程序改成只供本机实验时，可以像下面这样先用 <code>{0}</code> 清空整个结构，再把主机序的 INADDR_LOOPBACK 转成网络序。这样 bind 和 listen 只负责改变同一个套接字的状态，listenfd 里自始至终保存着它的编号。</p>
 <figure class="code"><div class="code-title"><span style="color:#7F7F7F"><strong>固定 IPv4 的监听路径（在 main 中，后接 accept 循环）</strong></span></div><pre><code>/* [1] 创建失败时没有 fd 需要清理。fd 为 0 也可能成功。 */
 int listenfd = socket(AF_INET, SOCK_STREAM, 0);
@@ -14869,7 +14869,7 @@ accept(3) = 5, len 128 -&gt; 16, local 127.0.0.1:8080, peer 127.0.0.1:55658</cod
 <p>日志里两次 accept 都返回了 5，难道又取到了 A？沿图的最后两行看，实验保留了客户端 A 的 4，却先关掉了服务器和 A 通信的 5。这个位置空出来，下一次 accept 就能把它分给 B。用 getpeername 问“对端是谁”，两次分别得到端口 55648 和 55658。用 getsockname 问“本地是谁”，两次却都是 <code>127.0.0.1:8080</code>。这两个函数也都用地址缓冲区和长度指针写回结果。</p>
 <div class="box qa"><p class="box-title"><span style="color:#7030A0"><strong>常见问题：能不能直接用 listenfd 读客户端发来的一行？</strong></span></p><p>不能。监听套接字面对整个队列，单拿着 3，内核无从知道想读 A 的一行还是 B 的一行。accept 取出一条连接以后，connfd 才指向有确定对端、能独立收发的套接字。关闭它不会妨碍服务器继续监听。反过来，关掉监听套接字以后，已经取出的连接仍能读写。</p><p>实验特意让两端共用一张<span class="term" data-term="fd" tabindex="0">描述符表</span>。若换成两个进程，客户端的 clientfd 和服务器的 listenfd 完全可以都等于 3，因为各自的 3 只在本进程的描述符表里有意义。</p></div>
 <h3 id="ics23-s22">23.9　迭代回显服务器与连接结束（课件 p.50–52）<a class="anchor" href="#ics23-s22">#</a></h3>
-<p>现在手里有了代表一条连接的 <span class="term" data-term="netp_listen_conn" tabindex="0">connfd</span>，服务器该读到哪里才回信？课件 p.50 给了一个比逐行回显更简单的办法。外层 while 每轮取一条连接，内层每次 read 只要拿到数据就立即<span class="term" data-term="write_policy" tabindex="0">写回</span>，连换行都不用找。</p>
+<p>现在手里有了代表一条连接的 <span class="term" data-term="netp_listen_conn" tabindex="0">connfd</span>，服务器该读到哪里才回信？课件 p.50 给了一个比逐行回显更简单的办法。外层 while 每轮取一条连接，内层每次 read 只要拿到数据就立即写回，连换行都不用找。</p>
 <figure class="code"><div class="code-title"><span style="color:#7F7F7F"><strong>课件 p.50　按块回显的服务器循环</strong></span></div><pre><code>while (1) {
     /* [1] 课件省略返回值检查。accept 失败时不能进入读写循环。 */
     int connfd = accept(listenfd, NULL, NULL);
@@ -14990,7 +14990,7 @@ if (rc != 0) {
 int getnameinfo(const SA *sa, socklen_t salen,
                 char *host, socklen_t hostlen,
                 char *serv, socklen_t servlen, int flags);</code></pre></figure>
-<p>把它和 accept 接起来看，salen 就填刚才<span class="term" data-term="write_policy" tabindex="0">写回</span>的实际地址长度。另外两个长度却是留给输出字符串的容量，要把末尾的零也算进去。若只想知道主机地址，服务一侧传 <code>NULL, 0</code> 就行。至于想看名字还是数字，由最后的 flags 决定。</p>
+<p>把它和 accept 接起来看，salen 就填刚才写回的实际地址长度。另外两个长度却是留给输出字符串的容量，要把末尾的零也算进去。若只想知道主机地址，服务一侧传 <code>NULL, 0</code> 就行。至于想看名字还是数字，由最后的 flags 决定。</p>
 <p>不指定标志时，函数优先尝试名字，查不到时通常会退回数字。若一定要查到主机名，可以加 NI_NAMEREQD。回显日志只需要看清两端的地址和<span class="term" data-term="netp_cs_port" tabindex="0">端口</span>，直接把 NI_NUMERICHOST 与 NI_NUMERICSERV 按位或起来，既省去反查，也避免同一个端口有时打印名字、有时打印数字。</p>
 <div class="box example"><p class="box-title"><span style="color:#548235"><strong>同一个 <span class="term" data-term="netp_ipv46" tabindex="0">IPv4</span> 端点的两种日志</strong></span></p><p>仍用 <code>127.0.0.1:80</code>，实测 flags 为 0 时得到 localhost 和 http，加上两个数字标志后得到 <code>127.0.0.1</code> 和 <code>80</code>。若把主机缓冲区缩到 3 字节，连数字地址都放不下，函数就返回 EAI_OVERFLOW，此时不能再打印里面的旧内容。p.58 的 NUMERICHOST 在 C 代码中要写全为 NI_NUMERICHOST，长度参数的类型也以系统头文件为准。</p></div>
 <h4 id="ics23-s30">hostinfo 怎样遍历整张表<a class="anchor" href="#ics23-s30">#</a></h4>
@@ -15234,7 +15234,7 @@ IP 10.0.1.30.51236 &gt; 10.0.2.10.15213: Flags [S]</code></pre></figure>
 <div class="box warn"><p class="box-title"><span style="color:#C55A11"><strong>⚠ 注意：代理和 VPN 的运营者能看到什么</strong></span></p><p>代理、VPN 服务器和节点处在通信路径的中间。所有流量都经过它们，它们能看到你连接了哪些服务器、什么时候、传了多少数据；没有经过端到端加密的内容（例如 http:// 开头的网页）则能被完整看到，甚至被修改。HTTPS 的内容在浏览器和网站之间加密，中间的服务器看不到，但仍能看到访问的域名（代理模式下客户端在 SOCKS5 <code>ATYP = 3</code> 或 HTTP CONNECT 握手中明文把域名交给了代理；VPN 模式下，经过隧道的 DNS 查询以及 TLS 握手开头的 SNI 字段通常也会暴露目标域名）。订阅提供的配置文件还决定了哪些连接走代理、走哪个节点。因此，使用来历不明的免费节点或订阅，相当于把自己的全部网络流量交给了陌生人。</p></div>
 <p>最后说明一点法律上的事实。《中华人民共和国计算机信息网络国际联网管理暂行规定》第六条规定：“计算机信息网络直接进行国际联网，必须使用邮电部国家公用电信网提供的国际出入口信道。任何单位和个人不得自行建立或者使用其他信道进行国际联网。”本节只介绍这些技术的工作原理。</p>
 <h3 id="ics23-s40">23.14　小结<a class="anchor" href="#ics23-s40">#</a></h3>
-<p>回到开头的 <code>Hi!</code>，这次客户端在三个字符后面补上换行，写进连接的是 <code>48 69 21 0A</code>。服务器的 Rio_readlineb 一见到最后的 <code>0A</code>，就把凑齐的四个字节交给 echo 原样<span class="term" data-term="write_policy" tabindex="0">写回</span>。沿 <a class="xref" href="#ics23/ics23-fig21"><span style="color:#2E75B6">图 21</span></a> 中的橙色箭头再走一轮，双方仍然使用原来的两个<span class="term" data-term="netp_listen_conn" tabindex="0">已连接描述符</span>，既不用重新查地址，也不用重新握手。</p>
+<p>回到开头的 <code>Hi!</code>，这次客户端在三个字符后面补上换行，写进连接的是 <code>48 69 21 0A</code>。服务器的 Rio_readlineb 一见到最后的 <code>0A</code>，就把凑齐的四个字节交给 echo 原样写回。沿 <a class="xref" href="#ics23/ics23-fig21"><span style="color:#2E75B6">图 21</span></a> 中的橙色箭头再走一轮，双方仍然使用原来的两个<span class="term" data-term="netp_listen_conn" tabindex="0">已连接描述符</span>，既不用重新查地址，也不用重新握手。</p>
 <figure class="fig"><img src="img/ics23/img21.png" alt="" loading="lazy" style="width:95%"></figure>
 <p class="cap" id="ics23-fig21"><span style="color:#1F3864"><strong>图 21　回显程序的两层循环。橙色表示同一连接再交换一行，绿色表示服务器另取一条连接</strong></span></p>
 <p>如果把行末的 <code>0A</code> 去掉，客户端可能已经在等回答，服务器却还在等这一行的下文。若客户端此时结束发送，服务器就会先交出已有的三个字节，下一次读才得到 0，沿紫色折线关闭 connfd。同样是屏幕上没有回答，程序可能停在完全不同的地方。<a class="xref" href="#ics23/ics23-tbl19"><span style="color:#2E75B6">表 19</span></a> 给出了区分这些情况的办法。</p>

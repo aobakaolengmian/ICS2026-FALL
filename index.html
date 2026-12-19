@@ -430,7 +430,7 @@ body.no-terms .term{border-bottom:none;cursor:inherit;background:none!important}
 .km-lead strong{color:var(--head);font-weight:600}
 .km-lead code{font-size:.92em}
 
-.km-line{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px 3px;position:relative;margin-top:4px}
+.km-line{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px 3px;position:relative;margin-top:4px}
 .km-st{
   position:relative;background:none;border:0;padding:1px 2px 3px;cursor:pointer;
   text-align:center;font:inherit;color:var(--fg);border-radius:7px;transition:background .15s;
@@ -440,7 +440,7 @@ body.no-terms .term{border-bottom:none;cursor:inherit;background:none!important}
   content:'';position:absolute;top:14px;left:calc(50% + 14px);right:calc(-50% + 14px);
   height:2px;background:var(--km-pill-bd);z-index:0;pointer-events:none;
 }
-.km-st:nth-child(6)::after,.km-st:last-child::after{display:none}
+.km-st:nth-child(7)::after,.km-st:last-child::after{display:none}
 .km-st.done::after{background:var(--accent)}
 .km-st .km-dot{
   display:flex;align-items:center;justify-content:center;margin:1px auto 2px;
@@ -543,7 +543,7 @@ body.no-terms .term{border-bottom:none;cursor:inherit;background:none!important}
 @media (max-width:740px){
   .km-card-cols{grid-template-columns:1fr;gap:6px}
   .km-line{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .km-st:nth-child(6)::after{display:block}
+  .km-st:nth-child(7)::after{display:block}
   .km-st:nth-child(4n)::after{display:none}
   .km-nav .km-hint{display:none}
 }
@@ -862,7 +862,7 @@ mark.ics-hl.ics-hl-flash{
     </div>
   </div>
   <div class="km-content">
-    <p class="km-lead">整门课二十多讲都在回答：<strong>一个普通的 <code>hello.c</code> 是怎样从磁盘文本变成输出、最终结束运行的？</strong>点击下方站号或图中部件即可切换并直达讲义与 Lab。</p>
+    <p class="km-lead">整门课 26 讲都在回答：<strong>一个普通的 <code>hello.c</code> 是怎样从磁盘文本变成运行中的程序、响应信号、再扩展成并发网络服务的？</strong>点击下方站号或图中部件即可切换并直达讲义与 Lab。</p>
     <div class="km-line" id="km-line" role="tablist"></div>
     <div class="km-prog" id="km-prog"><i></i></div>
     <div class="km-body">
@@ -907,13 +907,13 @@ mark.ics-hl.ics-hl-flash{
           <g class="km-rg" data-r="term"><title>显示器与终端</title><rect x="240" y="254" width="116" height="46"/><text x="298" y="275" text-anchor="middle">显示器/终端</text><text class="km-ts" x="298" y="292" text-anchor="middle">hello, world</text></g>
 
           <path class="km-wire" data-w="net" d="M418 242 V 254"/>
-          <g class="km-rg todo-rg" data-r="net"><title>网络适配器（第 22 讲起）</title><rect x="366" y="254" width="104" height="46"/><text x="418" y="275" text-anchor="middle">网卡</text><text class="km-ts" x="418" y="292" text-anchor="middle">L22+ 套接字</text></g>
+          <g class="km-rg" data-r="net"><title>网络适配器（网卡与套接字）</title><rect x="366" y="254" width="104" height="46"/><text x="418" y="275" text-anchor="middle">网卡</text><text class="km-ts" x="418" y="292" text-anchor="middle">套接字 · TCP/IP</text></g>
 
           <!-- 虚拟地址空间（紧凑无多余空白） -->
           <text class="km-th" x="520" y="19" text-anchor="start">hello 的虚拟地址空间</text>
           <text class="km-ts" x="730" y="19" text-anchor="end">高地址</text>
           <g class="km-rg sw" data-r="kern"><title>内核虚拟内存</title><rect x="520" y="26" width="210" height="44"/><text x="625" y="45" text-anchor="middle">内核</text><text class="km-ts" x="625" y="63" text-anchor="middle">进程 · 信号 · 文件 · 页表</text></g>
-          <g class="km-rg sw" data-r="stack"><title>用户栈</title><rect x="520" y="75" width="210" height="31"/><text x="625" y="96" text-anchor="middle">用户栈 ↓</text></g>
+          <g class="km-rg sw" data-r="stack"><title>用户栈（多线程时每线程各自一份）</title><rect x="520" y="75" width="210" height="31"/><text x="625" y="96" text-anchor="middle">用户栈 ↓</text></g>
           <rect x="520" y="110" width="210" height="10" fill="none" stroke="var(--km-sw-bd)" stroke-dasharray="3 3" rx="3"/>
           <g class="km-rg sw" data-r="shlib"><title>共享库映射区（libc）</title><rect x="520" y="124" width="210" height="31"/><text x="625" y="145" text-anchor="middle">共享库（libc）</text></g>
           <rect x="520" y="159" width="210" height="10" fill="none" stroke="var(--km-sw-bd)" stroke-dasharray="3 3" rx="3"/>
@@ -937,7 +937,7 @@ mark.ics-hl.ics-hl-flash{
     </div>
     <div class="km-foot">
       <span>紫色标签为配套 Lab；支持键盘 ← / → 切站。</span>
-      <span>其他入口：<a href="#lab-l0">L0 工具</a> · <a href="#sprint-2-8">第 1 次测验冲刺</a> · <a href="#sprint-9-17">第 2 次测验冲刺</a></span>
+      <span>其他入口：<a href="#lab-l0">L0 工具</a> · <a href="#sprint-2-8">第 1 次测验冲刺</a> · <a href="#sprint-9-17">第 2 次测验冲刺</a> · <a href="#ics-lab-l0-l7">Lab 测验冲刺</a></span>
     </div>
   </div>
 </section>
@@ -29558,7 +29558,7 @@ unsigned float_greater(unsigned x, unsigned y) {
     {nm:'申请堆内存',lc:'第 21 讲',r:['heap','kern'],w:[],
      now:'<b>需要大小在运行时才知道的内存时调用 malloc</b>：分配器在堆里找合适的空闲块，堆不够时用 sbrk 向内核要更多虚拟内存。',
      q:['隐式、显式、分离空闲链表各怎样找到空闲块？','放置、分割、合并怎样做，边界标记有什么用？','常见的内存错误有哪些，垃圾收集怎样找到不可达的块？'],
-     links:[['L21','#ics21']]},
+     links:[['L21','#ics21'],['Malloc Lab','#lab-malloclab',1]]},
     {nm:'输出到终端',lc:'第 18 讲',r:['kern','term'],w:['bridge','iobus','term'],
      now:'<b>printf 先把字符放进 stdout 的缓冲区</b>：输出到终端时是行缓冲，遇到换行才调用 write，由内核写到终端。',
      q:['描述符表、打开文件表、v-node 表是什么关系？','dup2 怎样实现重定向？','RIO 与标准 I/O 各在什么场合使用？'],
@@ -29567,10 +29567,18 @@ unsigned float_greater(unsigned x, unsigned y) {
      now:'<b>运行时按下 Ctrl-C</b>：内核向前台进程组发送 SIGINT，hello 按默认行为终止；shell 用 waitpid 回收它（第 16 讲）。',
      q:['待处理位与阻塞位怎样决定信号何时被接收？','处理程序怎样写才安全，怎样避免竞争？','sigsuspend 与 setjmp/longjmp 用在哪里？'],
      links:[['L17','#ics17'],['Shell Lab','#lab-shelllab',1]]},
-    {nm:'网络与并发',lc:'第 22 讲起',r:['net','kern'],w:['bridge','iobus','net'],todo:true,
-     now:'<b>如果 hello 是一个网络服务器</b>：它要通过套接字与客户端通信，还要同时服务很多客户端。这部分开讲后补上。',
-     q:['套接字接口与客户端-服务器模型','进程、I/O 多路复用、线程三种并发方式','共享变量与同步'],
-     links:[['开讲后补齐','',2]]}
+    {nm:'连上网络',tt:'通过网络收发数据',lc:'第 22–23 讲',r:['net','kern'],w:['bridge','iobus','net'],
+     now:'<b>如果 hello 变成网络程序</b>：数据按五层协议逐层封装后经网卡发出；客户端与服务器通过套接字和四元组建立 TCP 连接，像读写文件一样收发字节流。',
+     q:['因特网的五层协议栈怎样分层封装，分组时延由哪几部分组成（第 22 讲）？','IP 地址、子网掩码（CIDR）、DNS 与网络字节序怎样配合定位主机（第 23 讲）？','socket、bind、listen、accept、connect 与 getaddrinfo 怎样串联成客户端与服务器？'],
+     links:[['L22','#ics22'],['L23','#ics23']]},
+    {nm:'并发服务',tt:'同时服务多个客户端',lc:'第 24 讲',r:['net','kern','stack','regs'],w:['bridge','iobus','net'],
+     now:'<b>迭代服务器一次只能应付一个客户</b>：改用多进程、基于 <code>select</code> 的 I/O 多路复用或 POSIX 线程，就能在等待慢速连接时继续服务其他客户端。',
+     q:['迭代服务器究竟堵在哪些阻塞点，并发与并行有什么区别？','多进程、事件驱动（select）与多线程三种并发模型各自怎样组织、如何权衡？','多线程共享地址空间但各自拥有独立栈，为什么传递参数容易引发无意共享与竞争？'],
+     links:[['L24','#ics24']]},
+    {nm:'同步与互斥',tt:'共享数据与同步安全',lc:'第 25–26 讲',r:['alu','regs','data','heap','kern'],w:['mem'],
+     now:'<b>多个线程同时改写同一份共享数据时，指令交错会悄悄算错结果</b>：用信号量、互斥锁与读写锁划定临界区，才能同时避免竞争、饥饿与死锁。',
+     q:['怎样按变量实例判断哪些变量被多线程共享，进度图怎样刻画不安全区（第 25 讲）？','信号量的 P/V 原子操作怎样实现互斥与生产者-消费者环形缓冲区（第 25 讲）？','读者-写者问题如何权衡公平性，怎样用统一加锁次序防死锁并识别线程不安全函数（第 26 讲）？'],
+     links:[['L25','#ics25'],['L26','#ics26']]}
   ];
   var line=document.getElementById('km-line'),card=document.getElementById('km-card'),svg=document.getElementById('km-sys');
   var prog=document.getElementById('km-prog'),progBar=prog.querySelector('i');
@@ -29648,7 +29656,7 @@ unsigned float_greater(unsigned x, unsigned y) {
   }
   play.addEventListener('click',function(){
     if(timer){stop();return;}
-    var lastActive=STEPS.length-2;
+    var lastActive=STEPS.length-1;
     if(cur>=lastActive)show(0);
     play.textContent='❚❚ 暂停';play.classList.add('playing');
     animProg();
